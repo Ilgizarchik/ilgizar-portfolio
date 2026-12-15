@@ -22,9 +22,9 @@ const YA_METRIKA_ID = 105719382
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Портфолио для работодателей — Илгизар Мухамадиев',
+  title: 'Илгизар Мухамадиев — AI Automation & Integration Engineer, Системный аналитик, AI PM',
   description:
-    'Портфолио AI-Native разработчика и аналитика автоматизации: AI-assisted development, бизнес-логика, CRM, Telegram/API, n8n, Supabase и тестирование сценариев.',
+    'Портфолио AI Automation & Integration Engineer и системного аналитика: AI-assisted engineering, RAG-контуры, мультиагентные системы, API/CRM-интеграции, PostgreSQL/Supabase и автотестирование.',
   applicationName: SITE_NAME,
   robots: {
     index: true,
@@ -38,9 +38,9 @@ export const metadata: Metadata = {
     locale: 'ru_RU',
     url: `${SITE_URL}/portfolio`,
     siteName: SITE_NAME,
-    title: 'Портфолио для работодателей — Илгизар Мухамадиев',
+    title: 'Илгизар Мухамадиев — AI Automation & Integration Engineer',
     description:
-      'Кейсы и рабочий подход кандидата на роли AI Automation Specialist, AI Business Analyst и CRM Marketing Automation Specialist.',
+      'Коммерческие кейсы и инженерный подход на роли AI Automation & Integration Engineer, Системного/Бизнес-аналитика и AI PM.',
     images: [
       {
         url: '/ilgizar-hero.jpg',
@@ -52,15 +52,15 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Портфолио для работодателей — Илгизар Мухамадиев',
+    title: 'Илгизар Мухамадиев — AI Automation & Integration Engineer',
     description:
-      'Кейсы и рабочий подход кандидата на роли AI Automation Specialist, AI Business Analyst и CRM Marketing Automation Specialist.',
+      'Коммерческие кейсы и инженерный подход на роли AI Automation & Integration Engineer, Системного/Бизнес-аналитика и AI PM.',
     images: ['/ilgizar-hero.jpg'],
   },
   icons: {
-    icon: [{ url: '/favicon.svg?v=2', type: 'image/svg+xml' }],
-    shortcut: '/favicon.svg?v=2',
-    apple: '/favicon.svg?v=2',
+    icon: [{ url: '/favicon.png?v=3', type: 'image/png', sizes: '64x64' }],
+    shortcut: '/favicon.png?v=3',
+    apple: [{ url: '/apple-touch-icon.png?v=3', sizes: '180x180', type: 'image/png' }],
   },
 }
 
