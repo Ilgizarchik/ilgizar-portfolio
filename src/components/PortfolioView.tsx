@@ -46,7 +46,7 @@ function LocalReveal({ children, delay = 0 }: { children: React.ReactNode; delay
           observer.unobserve(entry.target)
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.02 }
     )
     if (ref.current) observer.observe(ref.current)
     return () => observer.disconnect()
@@ -55,8 +55,8 @@ function LocalReveal({ children, delay = 0 }: { children: React.ReactNode; delay
   return (
     <div
       ref={ref}
-      className={`transition-all duration-1000 ease-out ${
-        isIntersecting ? 'opacity-100 translate-y-0 filter blur-0' : 'opacity-0 translate-y-8 filter blur-[2px]'
+      className={`transition-all duration-500 ease-out ${
+        isIntersecting ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
       }`}
       style={{ transitionDelay: `${delay}ms` }}
     >
@@ -91,29 +91,32 @@ export function PortfolioView() {
 
   useEffect(() => {
     const handleScroll = () => {
-      const headerHeight = 90
-      let currentActiveId = activeId
+      if (window.scrollY < 120) {
+        setActiveId('hero-intro')
+        return
+      }
 
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80) {
+        setActiveId(TOC_SECTIONS[TOC_SECTIONS.length - 1].id)
+        return
+      }
+
+      let currentActiveId = TOC_SECTIONS[0].id
       for (const section of TOC_SECTIONS) {
         const el = document.getElementById(section.id)
-        if (el) {
-          const rect = el.getBoundingClientRect()
-          if (rect.top <= headerHeight + 100 && rect.bottom >= headerHeight) {
-            currentActiveId = section.id
-          }
+        if (el && el.getBoundingClientRect().top <= 160) {
+          currentActiveId = section.id
         }
       }
 
-      if (currentActiveId !== activeId) {
-        setActiveId(currentActiveId)
-      }
+      setActiveId(currentActiveId)
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true })
     handleScroll()
 
     return () => window.removeEventListener('scroll', handleScroll)
-  }, [activeId, activeRole])
+  }, [])
 
   // Контент под разные роли (адаптированный под штатного сотрудника)
   const roleContent = {
@@ -121,6 +124,7 @@ export function PortfolioView() {
       title: 'AI-Native Fullstack & Automation Engineer',
       description: 'Разрабатываю и внедряю ИИ-агентов, автоматизированные CRM-сценарии, внутренние веб-сервисы и интеграции. Работаю в парадигме AI-assisted development, поставляя готовые фичи и функциональные MVP в 3-5 раз быстрее традиционных подходов за счет оркестрации генеративных инструментов.',
       themeColor: 'from-amber-400 via-orange-500 to-yellow-500',
+      activeTabClass: 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-[0_4px_20px_rgba(245,158,11,0.25)] border-t border-white/20',
       shadowColor: 'rgba(245,158,11,0.15)',
       badge: 'Автоматизация & Разработка',
       strengths: [
@@ -136,6 +140,7 @@ export function PortfolioView() {
       title: 'Бизнес-аналитик / Системный аналитик',
       description: 'Транслирую требования бизнеса и стейкхолдеров в чёткую техническую архитектуру. Специализируюсь на детальной декомпозиции процессов, проектировании логических схем, составлении спецификаций для ИИ-агентов/разработчиков и приемке готового функционала.',
       themeColor: 'from-cyan-400 via-blue-500 to-indigo-500',
+      activeTabClass: 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-[0_4px_20px_rgba(6,182,212,0.25)] border-t border-white/20',
       shadowColor: 'rgba(6,182,212,0.15)',
       badge: 'Системный & Бизнес Анализ',
       strengths: [
@@ -151,6 +156,7 @@ export function PortfolioView() {
       title: 'Специалист по CRM и автоматизации маркетинга',
       description: 'Проектирую и автоматизирую сквозные воронки продаж, системы квалификации лидов и триггерные коммуникации. Интегрирую ИИ в CRM, мессенджеры и рекламные кабинеты для ускорения обработки обращений.',
       themeColor: 'from-emerald-400 via-teal-500 to-green-500',
+      activeTabClass: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-[0_4px_20px_rgba(16,185,129,0.25)] border-t border-white/20',
       shadowColor: 'rgba(16,185,129,0.15)',
       badge: 'CRM & Маркетинг-автоматизация',
       strengths: [
@@ -250,25 +256,25 @@ export function PortfolioView() {
       title: 'AI & Orchestration',
       icon: Brain,
       colorClass: 'text-amber-400 bg-amber-500/5 border-amber-500/10',
-      items: ['OpenAI API', 'Claude API', 'Gemini API', 'RAG (Retrieval-Augmented Gen)'],
+      items: ['OpenAI API', 'Claude API', 'Gemini API', 'LangGraph', 'RAG / pgvector'],
     },
     {
       title: 'Frontend & UI Core',
       icon: Code2,
       colorClass: 'text-cyan-400 bg-cyan-500/5 border-cyan-500/10',
-      items: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
+      items: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'ReactFlow'],
     },
     {
       title: 'Database & Cloud',
       icon: Database,
       colorClass: 'text-emerald-400 bg-emerald-500/5 border-emerald-500/10',
-      items: ['PostgreSQL', 'Supabase', 'Docker', 'Vercel'],
+      items: ['PostgreSQL', 'Supabase', 'Docker', 'Vercel', 'Prisma'],
     },
     {
-      title: 'Automation & Scripting',
+      title: 'Automation & CRM',
       icon: Settings,
       colorClass: 'text-rose-400 bg-rose-500/5 border-rose-500/10',
-      items: ['n8n / low-code', 'Telegram Bot API', 'Python', 'Playwright'],
+      items: ['n8n', 'Bitrix24 / amoCRM', 'Telegram Bot API', 'Python', 'Playwright'],
     },
   ]
 
@@ -283,12 +289,39 @@ export function PortfolioView() {
 
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-white/10 bg-slate-950/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-wider text-white">
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <a
+            href="#hero-intro"
+            className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-wider text-white transition hover:opacity-90"
+          >
             <span className="rounded-full bg-gradient-to-r from-amber-500 to-orange-500 p-1 text-white shadow-[0_0_10px_rgba(245,158,11,0.3)]">
               <Zap className="h-4 w-4" />
             </span>
-            ILGIZAR AUTOMATION
+            <span className="whitespace-nowrap">ILGIZAR AUTOMATION</span>
+          </a>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="hidden md:inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-300">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              Открыт к предложениям
+            </span>
+            <a
+              href={resumeDownloadUrl}
+              download
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/40 hover:bg-white/[0.08]"
+            >
+              <Download className="h-3.5 w-3.5 text-cyan-400" />
+              <span className="hidden sm:inline">Резюме</span>
+            </a>
+            <a
+              href={TELEGRAM_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-3 py-1.5 text-xs font-bold text-white shadow-[0_2px_12px_rgba(245,158,11,0.25)] transition hover:from-amber-400 hover:to-orange-400"
+            >
+              <MessageCircleMore className="h-3.5 w-3.5" />
+              <span>Telegram</span>
+            </a>
           </div>
         </div>
       </header>
@@ -304,6 +337,7 @@ export function PortfolioView() {
               <a
                 key={s.id}
                 href={`#${s.id}`}
+                onClick={() => setActiveId(s.id)}
                 className={`block rounded-lg px-3 py-2.5 text-xs font-semibold tracking-wide transition-all ${
                   activeId === s.id
                     ? 'bg-amber-400/10 text-amber-300 font-bold border-l-2 border-amber-400'
@@ -320,25 +354,25 @@ export function PortfolioView() {
         <main className="min-w-0 flex-1 px-4 sm:px-6 lg:px-0 lg:pr-8 pb-24">
 
           {/* Hero Section & Role Switcher */}
-          <section id="hero-intro" className="scroll-mt-20 border-b border-white/10 pb-12 pt-10">
+          <section id="hero-intro" className="scroll-mt-20 border-b border-white/10 pb-10 sm:pb-12 pt-6 sm:pt-10">
 
-            <div className="grid lg:grid-cols-[1.35fr_0.65fr] gap-8 items-center">
+            <div className="grid lg:grid-cols-[1.35fr_0.65fr] gap-6 sm:gap-8 items-center">
               <div>
-                <LocalReveal>
+                <div>
                   <h1 className="font-display text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-400 sm:text-5xl lg:text-6xl">
                     Илгизар Мухамадиев
                   </h1>
-                  <p className="mt-3 text-xs font-bold uppercase tracking-[0.25em] text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-400">
+                  <p className="mt-2.5 sm:mt-3 text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] sm:tracking-[0.25em] text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-400">
                     AI-Native Development / Automation / BA
                   </p>
-                </LocalReveal>
+                </div>
 
                 {/* Interactive Tabs/Role Switcher (Glassmorphic) */}
-                <div className="mt-8">
-                  <p className="text-[0.65rem] font-bold uppercase tracking-widest text-slate-500 mb-4 px-1">Выберите интересующее вас направление:</p>
-                  <div className="flex flex-col md:flex-row gap-2 rounded-2xl bg-white/[0.02] p-2 border border-white/5 backdrop-blur-md">
+                <div className="mt-6 sm:mt-8">
+                  <p className="text-[0.65rem] font-bold uppercase tracking-widest text-slate-500 mb-3 sm:mb-4 px-1">Выберите интересующее вас направление:</p>
+                  <div className="flex flex-col md:flex-row gap-1.5 sm:gap-2 rounded-2xl bg-white/[0.02] p-1.5 sm:p-2 border border-white/5 backdrop-blur-md">
                     {[
-                      { id: 'ai-automation', label: 'AI Automation / Fullstack', icon: Bot },
+                      { id: 'ai-automation', label: 'AI Automation', icon: Bot },
                       { id: 'business-analyst', label: 'Business Analyst', icon: Search },
                       { id: 'crm-marketing', label: 'CRM & Marketing', icon: TrendingUp },
                     ].map((tab) => {
@@ -348,13 +382,13 @@ export function PortfolioView() {
                         <button
                           key={tab.id}
                           onClick={() => setActiveRole(tab.id as RoleType)}
-                          className={`flex items-center justify-center gap-3 rounded-xl py-3 px-5 text-xs font-bold transition-all duration-300 flex-1 ${
+                          className={`flex items-center justify-center gap-2.5 rounded-xl py-2.5 px-3 sm:py-3 sm:px-4 text-xs font-bold whitespace-nowrap transition-all duration-300 flex-1 ${
                             active
-                              ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-[0_4px_20px_rgba(245,158,11,0.25)] border-t border-white/20'
+                              ? currentContent.activeTabClass
                               : 'text-slate-400 border border-transparent hover:border-white/5 hover:bg-white/[0.03] hover:text-white'
                           }`}
                         >
-                          <Icon className={`h-4 w-4 ${active ? 'text-white' : 'text-slate-400'}`} />
+                          <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-slate-400'}`} />
                           {tab.label}
                         </button>
                       )
@@ -364,8 +398,8 @@ export function PortfolioView() {
               </div>
 
               {/* Правая колонка с премиальным фото */}
-              <div className="flex justify-center lg:justify-end mt-6 lg:mt-0">
-                <LocalReveal delay={150}>
+              <div className="flex justify-center lg:justify-end mt-2 lg:mt-0">
+                <div>
                   <div className="relative group p-2 rounded-3xl border border-white/10 bg-white/[0.02] backdrop-blur-md transition-all duration-500 hover:border-amber-400/30 hover:shadow-[0_0_40px_rgba(245,158,11,0.15)]">
                     {/* Неоновый фон сзади фото, меняющий цвет под роль */}
                     <div
@@ -378,21 +412,23 @@ export function PortfolioView() {
                             : '#10b981'
                       }}
                     />
-                    <div className="relative h-[280px] w-[230px] sm:h-[320px] sm:w-[260px] overflow-hidden rounded-2xl border border-white/5">
+                    <div className="relative h-[230px] w-[190px] sm:h-[310px] sm:w-[255px] overflow-hidden rounded-2xl border border-white/5">
                       <img
                         src="/ilgizar-portfolio-photo.webp"
                         alt="Илгизар Мухамадиев"
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-slate-950/15" />
+                      <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
                     </div>
                   </div>
-                </LocalReveal>
+                </div>
               </div>
             </div>
 
             {/* Dynamic Intro Description */}
-            <LocalReveal delay={100}>
-              <div className="mt-8 relative overflow-hidden rounded-2xl border border-white/8 bg-gradient-to-br from-white/[0.03] to-transparent p-6 sm:p-8 backdrop-blur-md shadow-2xl">
+            <div>
+              <div className="mt-6 sm:mt-8 relative overflow-hidden rounded-2xl border border-white/8 bg-gradient-to-br from-white/[0.03] to-transparent p-6 sm:p-8 backdrop-blur-md shadow-2xl">
                 {/* Подсветка активной темы */}
                 <div
                   className="absolute top-0 right-0 h-40 w-40 rounded-full blur-[60px] -z-10 transition-colors duration-500"
@@ -428,7 +464,7 @@ export function PortfolioView() {
                   </a>
                 </div>
               </div>
-            </LocalReveal>
+            </div>
           </section>
 
           {/* Strengths Section */}
@@ -528,6 +564,11 @@ export function PortfolioView() {
             </LocalReveal>
 
             <div className="mt-8 space-y-4">
+              <div className="hidden md:grid md:grid-cols-[1.2fr_1fr_1.1fr] gap-4 px-5 pb-1 text-[0.65rem] font-bold uppercase tracking-[0.2em]">
+                <span className="text-slate-500">Критерий</span>
+                <span className="text-slate-400 text-center">Традиционный подход</span>
+                <span className="text-amber-400 text-center">AI-Native подход</span>
+              </div>
               {[
                 {
                   label: 'Сборка MVP / Прототипирование',
@@ -578,8 +619,8 @@ export function PortfolioView() {
                       </div>
 
                       {/* Middle: Classic */}
-                      <div className="rounded-xl border border-white/5 bg-white/[0.005] p-3 text-center text-xs text-slate-500 flex items-center justify-center gap-2 font-normal">
-                        <Clock3 className="h-3.5 w-3.5 opacity-60 text-slate-500" />
+                      <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center text-xs text-slate-300 flex items-center justify-center gap-2 font-medium">
+                        <Clock3 className="h-3.5 w-3.5 text-slate-400" />
                         <span>{item.classic}</span>
                       </div>
 

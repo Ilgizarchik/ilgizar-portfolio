@@ -106,7 +106,7 @@ export function CaseDetailsDrawer({ caseData, isOpen, locale = 'ru', onClose }: 
                         <div className="flex-1 overflow-y-auto">
 
                             {/* Header с фоном и десктопной кнопкой X */}
-                            <div className="p-8 pb-12 relative overflow-hidden min-h-[280px] flex flex-col justify-end">
+                            <div className="p-6 sm:p-8 pb-8 relative overflow-hidden min-h-[210px] flex flex-col justify-end">
                                 {caseData.bgImage ? (
                                     <>
                                         <div
@@ -116,7 +116,10 @@ export function CaseDetailsDrawer({ caseData, isOpen, locale = 'ru', onClose }: 
                                         <div className="absolute inset-0 bg-gradient-to-t from-neutral-900 via-neutral-900/80 to-black/85" />
                                     </>
                                 ) : (
-                                    <div className={`absolute inset-0 bg-gradient-to-br ${caseData.accentColor}`} />
+                                    <>
+                                        <div className={`absolute inset-0 bg-gradient-to-br ${caseData.accentColor} opacity-35`} />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-neutral-900 via-neutral-900/75 to-slate-950/60" />
+                                    </>
                                 )}
 
                                 {/* Десктопная кнопка закрытия */}
@@ -129,10 +132,10 @@ export function CaseDetailsDrawer({ caseData, isOpen, locale = 'ru', onClose }: 
                                 </button>
 
                                 <div className="relative z-10">
-                                    <span className="inline-block px-3 py-1 mb-6 rounded-full text-[10px] font-bold uppercase tracking-widest bg-white/20 text-white backdrop-blur-md border border-white/10">
+                                    <span className="inline-block px-3 py-1 mb-3 rounded-full text-[10px] font-bold uppercase tracking-widest bg-black/45 text-white backdrop-blur-md border border-white/20">
                                         {caseData.category}
                                     </span>
-                                    <h2 className="text-3xl md:text-5xl font-black text-white leading-tight drop-shadow-xl">
+                                    <h2 className="text-2xl md:text-3xl font-extrabold text-white leading-tight drop-shadow-xl">
                                         {caseData.title}
                                     </h2>
                                 </div>
