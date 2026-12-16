@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { SpotlightCard } from '@/components/ui/MotionPrimitives'
+import type { Locale } from '@/lib/site'
 
 type ViewMode = 'compare' | 'before' | 'after'
 
@@ -15,58 +16,138 @@ interface TeamValueRow {
   artifact: string
 }
 
-const TEAM_VALUE_ROWS: TeamValueRow[] = [
+const TEAM_VALUE_COPY: Record<
+  Locale,
   {
-    code: '01',
-    tag: 'MVP',
-    label: 'Проверка гипотез и сборка MVP',
-    before: 'Долгие согласования до первого рабочего демо',
-    after: 'Рабочий прототип за 2-5 дней для быстрой валидации',
-    artifact: '2-5 дней',
+    headerBadge: string
+    tablistAria: string
+    colTask: string
+    colBefore: string
+    colAfter: string
+    deliverablesLabel: string
+    deliverables: readonly string[]
+    viewModes: { id: ViewMode; label: string }[]
+    rows: TeamValueRow[]
+  }
+> = {
+  ru: {
+    headerBadge: 'МАТРИЦА ВЗАИМОДЕЙСТВИЯ · 5 ЗОН ОТВЕТСТВЕННОСТИ',
+    tablistAria: 'Режим просмотра матрицы',
+    colTask: 'Задача в команде',
+    colBefore: 'Без AI-контура',
+    colAfter: 'В связке с командой',
+    deliverablesLabel: 'Артефакты на передаче в команду:',
+    deliverables: ['ТЗ + контракты API', 'SQL-миграции + автотесты', 'Логи + документация'],
+    viewModes: [
+      { id: 'compare', label: 'Сравнение' },
+      { id: 'before', label: 'Узкое место' },
+      { id: 'after', label: 'В связке с командой' },
+    ],
+    rows: [
+      {
+        code: '01',
+        tag: 'MVP',
+        label: 'Проверка гипотез и сборка MVP',
+        before: 'Долгие согласования до первого рабочего демо',
+        after: 'Рабочий прототип за 2-5 дней для быстрой валидации',
+        artifact: '2-5 дней',
+      },
+      {
+        code: '02',
+        tag: 'ТЗ И СХЕМЫ',
+        label: 'Перевод запросов бизнеса в ТЗ',
+        before: 'Разрыв между ожиданиями бизнеса и разработкой',
+        after: 'Схемы BPMN, контракты API и логическая структура БД',
+        artifact: 'BPMN · API · БД',
+      },
+      {
+        code: '03',
+        tag: 'ИНТЕГРАЦИИ',
+        label: 'Интеграции AI, RAG и внешних API',
+        before: 'Отвлекает основную разработку от продукта',
+        after: 'Выделенный контур интеграций, очередей и автоматизаций',
+        artifact: 'Разгрузка команды',
+      },
+      {
+        code: '04',
+        tag: 'КАЧЕСТВО LLM',
+        label: 'Надежность и контроль ответов LLM',
+        before: 'Ручная проверка промптов на глаз без метрик',
+        after: 'Двухэтапная валидация (ИИ-критик), Human-in-the-Loop и автотесты',
+        artifact: 'Критик · Автотесты',
+      },
+      {
+        code: '05',
+        tag: 'ПЕРЕДАЧА',
+        label: 'Передача и сопровождение',
+        before: '«Черный ящик» без логов, миграций и документации',
+        after: 'SQL-миграции, журнал задач и понятная документация для команды',
+        artifact: 'Миграции · Логи',
+      },
+    ],
   },
-  {
-    code: '02',
-    tag: 'ТЗ И СХЕМЫ',
-    label: 'Перевод запросов бизнеса в ТЗ',
-    before: 'Разрыв между ожиданиями бизнеса и разработкой',
-    after: 'Схемы BPMN, контракты API и логическая структура БД',
-    artifact: 'BPMN · API · БД',
+  en: {
+    headerBadge: 'COLLABORATION MATRIX · 5 OWNERSHIP AREAS',
+    tablistAria: 'Matrix view mode',
+    colTask: 'Team Responsibility',
+    colBefore: 'Without AI Loop',
+    colAfter: 'Paired with Your Team',
+    deliverablesLabel: 'Handoff deliverables to engineering:',
+    deliverables: ['Specs + API Contracts', 'SQL Migrations + Autotests', 'Logs + Documentation'],
+    viewModes: [
+      { id: 'compare', label: 'Compare' },
+      { id: 'before', label: 'Bottleneck' },
+      { id: 'after', label: 'With Your Team' },
+    ],
+    rows: [
+      {
+        code: '01',
+        tag: 'MVP',
+        label: 'Hypothesis validation & MVP assembly',
+        before: 'Long alignment cycles before the first working demo',
+        after: 'Functional prototype in 2–5 days for rapid validation',
+        artifact: '2–5 days',
+      },
+      {
+        code: '02',
+        tag: 'SPECS & DIAGRAMS',
+        label: 'Translating business needs into specs',
+        before: 'Gap between stakeholder expectations and engineering',
+        after: 'BPMN workflows, API contracts, and logical DB design',
+        artifact: 'BPMN · API · DB',
+      },
+      {
+        code: '03',
+        tag: 'INTEGRATIONS',
+        label: 'AI, RAG & external API wiring',
+        before: 'Pulls core engineers away from roadmap features',
+        after: 'Dedicated loop for integrations, queues, and workflows',
+        artifact: 'Team Focus Saved',
+      },
+      {
+        code: '04',
+        tag: 'LLM QUALITY',
+        label: 'Reliability & LLM output guardrails',
+        before: 'Ad-hoc eyeballing of prompts without metrics',
+        after: 'Two-stage AI-critic evaluation, HITL gates, and autotests',
+        artifact: 'Critic · Autotests',
+      },
+      {
+        code: '05',
+        tag: 'HANDOFF',
+        label: 'Handoff & operational maintainability',
+        before: 'Unlogged black box lacking migrations or docs',
+        after: 'Clean SQL migrations, diagnostic job logs, and clear docs',
+        artifact: 'Migrations · Logs',
+      },
+    ],
   },
-  {
-    code: '03',
-    tag: 'ИНТЕГРАЦИИ',
-    label: 'Интеграции AI, RAG и внешних API',
-    before: 'Отвлекает основную разработку от продукта',
-    after: 'Выделенный контур интеграций, очередей и автоматизаций',
-    artifact: 'Разгрузка команды',
-  },
-  {
-    code: '04',
-    tag: 'КАЧЕСТВО LLM',
-    label: 'Надежность и контроль ответов LLM',
-    before: 'Ручная проверка промптов на глаз без метрик',
-    after: 'Двухэтапная валидация (ИИ-критик), Human-in-the-Loop и автотесты',
-    artifact: 'Критик · Автотесты',
-  },
-  {
-    code: '05',
-    tag: 'ПЕРЕДАЧА',
-    label: 'Передача и сопровождение',
-    before: '«Черный ящик» без логов, миграций и документации',
-    after: 'SQL-миграции, журнал задач и понятная документация для команды',
-    artifact: 'Миграции · Логи',
-  },
-]
+}
 
-const VIEW_MODES: { id: ViewMode; label: string }[] = [
-  { id: 'compare', label: 'Сравнение' },
-  { id: 'before', label: 'Узкое место' },
-  { id: 'after', label: 'В связке с командой' },
-]
-
-export function TeamValueMatrix() {
+export function TeamValueMatrix({ locale = 'ru' }: { locale?: Locale }) {
   const [viewMode, setViewMode] = useState<ViewMode>('compare')
   const [hoveredRow, setHoveredRow] = useState<number | null>(null)
+  const copy = TEAM_VALUE_COPY[locale]
 
   return (
     <SpotlightCard
@@ -85,16 +166,16 @@ export function TeamValueMatrix() {
           <div className="flex items-center gap-2.5">
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
             <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-300">
-              МАТРИЦА ВЗАИМОДЕЙСТВИЯ · 5 ЗОН ОТВЕТСТВЕННОСТИ
+              {copy.headerBadge}
             </span>
           </div>
 
           <div
             role="tablist"
-            aria-label="Режим просмотра матрицы"
-            className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-slate-950/90 p-1"
+            aria-label={copy.tablistAria}
+            className="flex w-full flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-slate-950/90 p-1 sm:inline-flex sm:w-auto sm:shrink-0 sm:flex-nowrap"
           >
-            {VIEW_MODES.map((mode) => {
+            {copy.viewModes.map((mode) => {
               const active = viewMode === mode.id
               return (
                 <button
@@ -129,13 +210,13 @@ export function TeamValueMatrix() {
 
         {/* Заголовки колонок на desktop */}
         <div className="hidden grid-cols-[1.15fr_1fr_1.35fr] gap-6 border-b border-white/[0.06] bg-slate-950/35 px-6 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] md:grid">
-          <span className="text-slate-500">Задача в команде</span>
+          <span className="text-slate-500">{copy.colTask}</span>
           <span
             className={`transition-colors duration-200 ${
               viewMode === 'before' ? 'text-rose-300' : 'text-slate-400'
             }`}
           >
-            Без AI-контура
+            {copy.colBefore}
           </span>
           <span
             className={`transition-colors duration-200 ${
@@ -146,13 +227,13 @@ export function TeamValueMatrix() {
                   : 'text-amber-300'
             }`}
           >
-            В связке с командой
+            {copy.colAfter}
           </span>
         </div>
 
         {/* Единая сетка 5 строк без вложенных рамок */}
         <div className="divide-y divide-white/[0.06]">
-          {TEAM_VALUE_ROWS.map((row, idx) => {
+          {copy.rows.map((row, idx) => {
             const isHovered = hoveredRow === idx
             return (
               <div
@@ -194,7 +275,7 @@ export function TeamValueMatrix() {
                 {/* Колонка 2: Узкое место без AI-контура */}
                 <div className="pl-7 md:pl-0">
                   <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-slate-500 md:hidden">
-                    Без AI-контура
+                    {copy.colBefore}
                   </div>
                   <div className="flex items-start gap-2.5">
                     <span
@@ -228,7 +309,7 @@ export function TeamValueMatrix() {
                   }`}
                 >
                   <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-amber-300/80 md:hidden">
-                    В связке с командой
+                    {copy.colAfter}
                   </div>
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                     <div className="flex items-start gap-2.5">
@@ -267,9 +348,9 @@ export function TeamValueMatrix() {
 
         {/* Нижняя полоса конкретных артефактов на передаче */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-slate-950/55 px-5 py-3.5 text-xs text-slate-400 sm:px-6">
-          <span>Артефакты на передаче в команду:</span>
+          <span>{copy.deliverablesLabel}</span>
           <div className="flex flex-wrap gap-2">
-            {['ТЗ + контракты API', 'SQL-миграции + автотесты', 'Логи + документация'].map((tag) => (
+            {copy.deliverables.map((tag) => (
               <span
                 key={tag}
                 className="rounded-md border border-white/[0.08] bg-slate-900/80 px-2.5 py-1 font-mono text-[11px] text-slate-300"

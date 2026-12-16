@@ -3,14 +3,15 @@
 import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
-import { CONTACT_EMAIL } from '@/lib/site'
+import { CONTACT_EMAIL, type Locale } from '@/lib/site'
 
 interface LegalModalProps {
   activeModal: 'policy' | 'cookie' | null
   onClose: () => void
+  locale?: Locale
 }
 
-export function LegalModal({ activeModal, onClose }: LegalModalProps) {
+export function LegalModal({ activeModal, onClose, locale = 'ru' }: LegalModalProps) {
   const modalRef = useRef<HTMLDivElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const onCloseRef = useRef(onClose)
@@ -122,12 +123,102 @@ export function LegalModal({ activeModal, onClose }: LegalModalProps) {
               type="button"
               onClick={onClose}
               className="absolute top-4 right-4 rounded-full border border-white/10 bg-white/5 p-2 text-slate-400 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
-              aria-label="Закрыть"
+              aria-label={locale === 'en' ? 'Close' : 'Закрыть'}
             >
               <X className="h-4 w-4" />
             </button>
 
-            {activeModal === 'policy' ? (
+            {locale === 'en' ? (
+              activeModal === 'policy' ? (
+                <div className="flex h-full flex-col overflow-hidden">
+                  <h3
+                    id="legal-modal-title"
+                    className="mb-4 shrink-0 border-b border-white/10 pr-8 pb-3 font-display text-xl font-bold text-white"
+                  >
+                    Privacy Policy (152-FZ)
+                  </h3>
+                  <div className="scrollbar-thin flex-1 space-y-4 overflow-y-auto pr-2 text-sm text-slate-300">
+                    <p>
+                      This privacy policy is prepared in accordance with Federal Law No. 152-FZ of July 27, 2006
+                      “On Personal Data” and governs data handling on <strong>https://ilgizar.ru</strong>.
+                    </p>
+                    <h4 className="mt-4 text-sm font-bold text-white">1. Data Controller</h4>
+                    <p>
+                      The data controller is <strong>Ilgizar Bulatovich Mukhamadiev</strong> (Naberezhnye Chelny,
+                      Republic of Tatarstan, Russia; contact email: <strong>{CONTACT_EMAIL}</strong>).
+                    </p>
+                    <h4 className="mt-4 text-sm font-bold text-white">2. Data Collected</h4>
+                    <p>
+                      This website is a personal portfolio and <strong>does not contain any web forms</strong> that
+                      collect personal data. Direct contact regarding hiring or collaboration happens solely on your
+                      initiative via external channels (Telegram <strong>@ilgizarchik</strong> or email at{' '}
+                      <strong>{CONTACT_EMAIL}</strong>).
+                    </p>
+                    <p>
+                      Web fonts (Manrope, Rubik, JetBrains Mono) are self-hosted inside the static bundle with zero
+                      third-party font requests.
+                    </p>
+                    <h4 className="mt-4 text-sm font-bold text-white">
+                      3. Yandex.Metrika Analytics & Local Processing
+                    </h4>
+                    <p>
+                      The site uses <strong>Yandex.Metrika</strong> web analytics (counter ID <strong>115133656</strong>,
+                      YANDEX LLC, Russia). Collection of anonymized traffic, session replay, and clickmap metrics starts{' '}
+                      <strong>only after your explicit consent</strong> via the “Accept” button on the cookie banner.
+                    </p>
+                    <p>
+                      Analytics data is processed and stored on servers located inside the Russian Federation without
+                      cross-border personal data transfers.
+                    </p>
+                    <h4 className="mt-4 text-sm font-bold text-white">4. User Rights & Consent Withdrawal</h4>
+                    <p>
+                      Under Articles 9 and 14 of Law No. 152-FZ, you may withdraw consent at any time using{' '}
+                      <strong>“Cookie Settings”</strong> in the footer (analytics stops and <code>_ym_*</code> cookies
+                      are deleted immediately) or by emailing <strong>{CONTACT_EMAIL}</strong>.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex h-full flex-col overflow-hidden">
+                  <h3
+                    id="legal-modal-title"
+                    className="mb-4 shrink-0 border-b border-white/10 pr-8 pb-3 font-display text-xl font-bold text-white"
+                  >
+                    Cookie Policy
+                  </h3>
+                  <div className="scrollbar-thin flex-1 space-y-4 overflow-y-auto pr-2 text-sm text-slate-300">
+                    <h4 className="text-sm font-bold text-white">1. What Cookies & Local Storage Are</h4>
+                    <p>
+                      Cookies and <code>localStorage</code> are small pieces of data stored by your browser to remember
+                      preferences (language choice, consent status) and power opt-in web analytics.
+                    </p>
+                    <h4 className="mt-4 text-sm font-bold text-white">2. Storage Keys & Cookies Used</h4>
+                    <ul className="list-disc space-y-2 pl-5">
+                      <li>
+                        <strong>Essential localStorage keys (always active):</strong>{' '}
+                        <code>ilgizar_cookie_consent_v1</code> (stores your Accept / Essential-only choice) and{' '}
+                        <code>ilgizar_locale_v1</code> (stores your RU / EN interface language preference). Neither key is
+                        shared with third parties.
+                      </li>
+                      <li>
+                        <strong>Yandex.Metrika analytics cookies (opt-in only):</strong> <code>_ym_uid</code>,{' '}
+                        <code>_ym_d</code>, <code>_ym_isad</code>, <code>_ym_visorc</code> (counter{' '}
+                        <strong>115133656</strong>, YANDEX LLC, Russia), loaded strictly after consent to evaluate
+                        visits and UI usability.
+                      </li>
+                    </ul>
+                    <h4 className="mt-4 text-sm font-bold text-white">3. How to Change or Revoke Consent</h4>
+                    <p>
+                      You can change your choice anytime by clicking <strong>“Cookie Settings”</strong> in the footer or
+                      managing cookies in your browser settings.
+                    </p>
+                    <p className="mt-4 border-t border-white/5 pt-3 text-slate-400">
+                      Data controller contact: <strong>{CONTACT_EMAIL}</strong>.
+                    </p>
+                  </div>
+                </div>
+              )
+            ) : activeModal === 'policy' ? (
               <div className="flex h-full flex-col overflow-hidden">
                 <h3
                   id="legal-modal-title"
@@ -197,9 +288,10 @@ export function LegalModal({ activeModal, onClose }: LegalModalProps) {
                   <h4 className="mt-4 text-sm font-bold text-white">2. Какие данные использует сайт</h4>
                   <ul className="list-disc space-y-2 pl-5">
                     <li>
-                      <strong>Техническое локальное хранилище (всегда активно):</strong> ключ{' '}
-                      <code>ilgizar_cookie_consent_v1</code> в <code>localStorage</code>. Хранит только ваш выбор
-                      согласия («Принять» или «Только необходимые») и не передается третьим лицам.
+                      <strong>Техническое локальное хранилище (всегда активно):</strong> ключи{' '}
+                      <code>ilgizar_cookie_consent_v1</code> (выбор согласия «Принять» или «Только необходимые») и{' '}
+                      <code>ilgizar_locale_v1</code> (выбранный язык интерфейса RU / EN) в <code>localStorage</code>.
+                      Не передаются третьим лицам.
                     </li>
                     <li>
                       <strong>Аналитические cookie Яндекс.Метрики (только после согласия):</strong> файлы{' '}
@@ -226,7 +318,7 @@ export function LegalModal({ activeModal, onClose }: LegalModalProps) {
                 onClick={onClose}
                 className="rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-extrabold text-slate-950 transition duration-300 hover:bg-amber-300 cursor-pointer"
               >
-                Понятно, закрыть
+                {locale === 'en' ? 'Got it, close' : 'Понятно, закрыть'}
               </button>
             </div>
           </div>

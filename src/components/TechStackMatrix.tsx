@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { SpotlightCard } from '@/components/ui/MotionPrimitives'
+import type { Locale } from '@/lib/site'
 
 type TierType = 'core' | 'ai-assisted'
 type TierFilter = 'all' | TierType
@@ -20,96 +21,222 @@ interface TechCategory {
   items: TechItem[]
 }
 
-const CASE_LABELS: Record<string, string> = {
-  ainews: 'AI News Control Center',
-  medbot: 'AI-Регистратура',
-  'sales-agent': 'Мультиагентный конвейер',
-  'saas-hub': 'Central Automation Hub',
-  'urfirma-ai': 'Legal AI Consultant',
-  drevo: 'Genealogy Viz Platform',
+const CASE_LABELS_BY_LOCALE: Record<Locale, Record<string, string>> = {
+  ru: {
+    ainews: 'AI News Control Center',
+    medbot: 'AI-Регистратура',
+    'sales-agent': 'Мультиагентный конвейер',
+    'saas-hub': 'Central Automation Hub',
+    'urfirma-ai': 'Legal AI Consultant',
+    drevo: 'Genealogy Viz Platform',
+  },
+  en: {
+    ainews: 'AI News Control Center',
+    medbot: 'AI Receptionist',
+    'sales-agent': 'Multi-Agent Pipeline',
+    'saas-hub': 'Central Automation Hub',
+    'urfirma-ai': 'Legal AI Consultant',
+    drevo: 'Genealogy Viz Platform',
+  },
 }
 
 // Строго Tier A (core) + Tier B (ai-assisted), без Tier C
-const TECH_CATEGORIES: TechCategory[] = [
-  {
-    code: '01',
-    title: 'Анализ, Архитектура и PM',
-    dotClass: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]',
-    items: [
-      { name: 'ТЗ / User Stories', tier: 'core', cases: ['ainews', 'saas-hub'] },
-      { name: 'BPMN 2.0', tier: 'core', cases: ['medbot', 'urfirma-ai'] },
-      { name: 'RAG-контуры', tier: 'core', cases: ['ainews', 'sales-agent', 'urfirma-ai'] },
-      { name: 'Human-in-the-Loop', tier: 'core', cases: ['ainews', 'sales-agent'] },
-      { name: 'UAT / Приемка', tier: 'core', cases: ['ainews', 'medbot'] },
-      { name: 'Scrum / Kanban', tier: 'core', cases: ['ainews', 'saas-hub'] },
-    ],
-  },
-  {
-    code: '02',
-    title: 'AI и Оркестрация',
-    dotClass: 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]',
-    items: [
-      { name: 'LLM API / OpenRouter', tier: 'core', cases: ['ainews', 'medbot', 'urfirma-ai'] },
-      { name: 'Prompt Engineering', tier: 'core', cases: ['ainews', 'sales-agent', 'urfirma-ai'] },
-      { name: 'LangGraph', tier: 'ai-assisted', cases: ['sales-agent'] },
-      { name: 'Pydantic AI', tier: 'ai-assisted', cases: ['sales-agent'] },
-      { name: 'pgvector', tier: 'ai-assisted', cases: ['ainews', 'sales-agent'] },
-      { name: 'Langfuse', tier: 'ai-assisted', cases: ['sales-agent'] },
-    ],
-  },
-  {
-    code: '03',
-    title: 'Интеграции и Автоматизация',
-    dotClass: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]',
-    items: [
-      { name: 'n8n', tier: 'core', cases: ['medbot'] },
-      { name: 'Telegram Bot API', tier: 'core', cases: ['medbot', 'sales-agent', 'ainews'] },
-      { name: 'REST API / Webhooks', tier: 'core', cases: ['ainews', 'urfirma-ai', 'medbot'] },
-      { name: 'Python 3.11 / 3.13', tier: 'ai-assisted', cases: ['ainews', 'sales-agent'] },
-      { name: 'Playwright', tier: 'ai-assisted', cases: ['ainews', 'sales-agent'] },
-      { name: 'Pyrogram MTProto', tier: 'ai-assisted', cases: ['ainews'] },
-    ],
-  },
-  {
-    code: '04',
-    title: 'Веб, БД и Инфраструктура',
-    dotClass: 'bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.8)]',
-    items: [
-      {
-        name: 'PostgreSQL',
-        tier: 'ai-assisted',
-        cases: ['ainews', 'medbot', 'sales-agent', 'saas-hub', 'urfirma-ai', 'drevo'],
-      },
-      { name: 'Supabase + RLS', tier: 'ai-assisted', cases: ['ainews', 'urfirma-ai', 'drevo'] },
-      { name: 'SQLite', tier: 'ai-assisted', cases: ['sales-agent'] },
-      { name: 'Next.js / React', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'urfirma-ai', 'drevo'] },
-      { name: 'TypeScript', tier: 'ai-assisted', cases: ['ainews', 'drevo'] },
-      { name: 'Docker / VPS', tier: 'ai-assisted', cases: ['ainews', 'sales-agent', 'saas-hub'] },
-    ],
-  },
-]
+const TECH_CATEGORIES_BY_LOCALE: Record<Locale, TechCategory[]> = {
+  ru: [
+    {
+      code: '01',
+      title: 'Анализ, Архитектура и PM',
+      dotClass: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]',
+      items: [
+        { name: 'ТЗ / User Stories', tier: 'core', cases: ['ainews', 'saas-hub'] },
+        { name: 'BPMN 2.0', tier: 'core', cases: ['medbot', 'urfirma-ai'] },
+        { name: 'RAG-контуры', tier: 'core', cases: ['ainews', 'sales-agent', 'urfirma-ai'] },
+        { name: 'Human-in-the-Loop', tier: 'core', cases: ['ainews', 'sales-agent'] },
+        { name: 'UAT / Приемка', tier: 'core', cases: ['ainews', 'medbot'] },
+        { name: 'Scrum / Kanban', tier: 'core', cases: ['ainews', 'saas-hub'] },
+      ],
+    },
+    {
+      code: '02',
+      title: 'AI и Оркестрация',
+      dotClass: 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]',
+      items: [
+        { name: 'LLM API / OpenRouter', tier: 'core', cases: ['ainews', 'medbot', 'urfirma-ai'] },
+        { name: 'Prompt Engineering', tier: 'core', cases: ['ainews', 'sales-agent', 'urfirma-ai'] },
+        { name: 'LangGraph', tier: 'ai-assisted', cases: ['sales-agent'] },
+        { name: 'Pydantic AI', tier: 'ai-assisted', cases: ['sales-agent'] },
+        { name: 'pgvector', tier: 'ai-assisted', cases: ['ainews', 'sales-agent'] },
+        { name: 'Langfuse', tier: 'ai-assisted', cases: ['sales-agent'] },
+      ],
+    },
+    {
+      code: '03',
+      title: 'Интеграции и Автоматизация',
+      dotClass: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]',
+      items: [
+        { name: 'n8n', tier: 'core', cases: ['medbot'] },
+        { name: 'Telegram Bot API', tier: 'core', cases: ['medbot', 'sales-agent', 'ainews'] },
+        { name: 'REST API / Webhooks', tier: 'core', cases: ['ainews', 'urfirma-ai', 'medbot'] },
+        { name: 'Python 3.11 / 3.13', tier: 'ai-assisted', cases: ['ainews', 'sales-agent'] },
+        { name: 'Playwright', tier: 'ai-assisted', cases: ['ainews', 'sales-agent'] },
+        { name: 'Pyrogram MTProto', tier: 'ai-assisted', cases: ['ainews'] },
+      ],
+    },
+    {
+      code: '04',
+      title: 'Веб, БД и Инфраструктура',
+      dotClass: 'bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.8)]',
+      items: [
+        {
+          name: 'PostgreSQL',
+          tier: 'ai-assisted',
+          cases: ['ainews', 'medbot', 'sales-agent', 'saas-hub', 'urfirma-ai', 'drevo'],
+        },
+        { name: 'Supabase + RLS', tier: 'ai-assisted', cases: ['ainews', 'urfirma-ai', 'drevo'] },
+        { name: 'SQLite', tier: 'ai-assisted', cases: ['sales-agent'] },
+        { name: 'Next.js / React', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'urfirma-ai', 'drevo'] },
+        { name: 'TypeScript', tier: 'ai-assisted', cases: ['ainews', 'drevo'] },
+        { name: 'Docker / VPS', tier: 'ai-assisted', cases: ['ainews', 'sales-agent', 'saas-hub'] },
+      ],
+    },
+  ],
+  en: [
+    {
+      code: '01',
+      title: 'Analysis, Architecture & PM',
+      dotClass: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]',
+      items: [
+        { name: 'Specs / User Stories', tier: 'core', cases: ['ainews', 'saas-hub'] },
+        { name: 'BPMN 2.0', tier: 'core', cases: ['medbot', 'urfirma-ai'] },
+        { name: 'RAG Loops', tier: 'core', cases: ['ainews', 'sales-agent', 'urfirma-ai'] },
+        { name: 'Human-in-the-Loop', tier: 'core', cases: ['ainews', 'sales-agent'] },
+        { name: 'UAT / Acceptance', tier: 'core', cases: ['ainews', 'medbot'] },
+        { name: 'Scrum / Kanban', tier: 'core', cases: ['ainews', 'saas-hub'] },
+      ],
+    },
+    {
+      code: '02',
+      title: 'AI & Orchestration',
+      dotClass: 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]',
+      items: [
+        { name: 'LLM API / OpenRouter', tier: 'core', cases: ['ainews', 'medbot', 'urfirma-ai'] },
+        { name: 'Prompt Engineering', tier: 'core', cases: ['ainews', 'sales-agent', 'urfirma-ai'] },
+        { name: 'LangGraph', tier: 'ai-assisted', cases: ['sales-agent'] },
+        { name: 'Pydantic AI', tier: 'ai-assisted', cases: ['sales-agent'] },
+        { name: 'pgvector', tier: 'ai-assisted', cases: ['ainews', 'sales-agent'] },
+        { name: 'Langfuse', tier: 'ai-assisted', cases: ['sales-agent'] },
+      ],
+    },
+    {
+      code: '03',
+      title: 'Integrations & Automation',
+      dotClass: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]',
+      items: [
+        { name: 'n8n', tier: 'core', cases: ['medbot'] },
+        { name: 'Telegram Bot API', tier: 'core', cases: ['medbot', 'sales-agent', 'ainews'] },
+        { name: 'REST API / Webhooks', tier: 'core', cases: ['ainews', 'urfirma-ai', 'medbot'] },
+        { name: 'Python 3.11 / 3.13', tier: 'ai-assisted', cases: ['ainews', 'sales-agent'] },
+        { name: 'Playwright', tier: 'ai-assisted', cases: ['ainews', 'sales-agent'] },
+        { name: 'Pyrogram MTProto', tier: 'ai-assisted', cases: ['ainews'] },
+      ],
+    },
+    {
+      code: '04',
+      title: 'Web, Databases & Infra',
+      dotClass: 'bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.8)]',
+      items: [
+        {
+          name: 'PostgreSQL',
+          tier: 'ai-assisted',
+          cases: ['ainews', 'medbot', 'sales-agent', 'saas-hub', 'urfirma-ai', 'drevo'],
+        },
+        { name: 'Supabase + RLS', tier: 'ai-assisted', cases: ['ainews', 'urfirma-ai', 'drevo'] },
+        { name: 'SQLite', tier: 'ai-assisted', cases: ['sales-agent'] },
+        { name: 'Next.js / React', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'urfirma-ai', 'drevo'] },
+        { name: 'TypeScript', tier: 'ai-assisted', cases: ['ainews', 'drevo'] },
+        { name: 'Docker / VPS', tier: 'ai-assisted', cases: ['ainews', 'sales-agent', 'saas-hub'] },
+      ],
+    },
+  ],
+}
 
-const ALL_ITEMS = TECH_CATEGORIES.flatMap((c) => c.items)
-const CORE_COUNT = ALL_ITEMS.filter((i) => i.tier === 'core').length
-const ASSISTED_COUNT = ALL_ITEMS.filter((i) => i.tier === 'ai-assisted').length
+const TOTAL_COUNT = TECH_CATEGORIES_BY_LOCALE.ru.flatMap((c) => c.items).length
+const CORE_COUNT = TECH_CATEGORIES_BY_LOCALE.ru
+  .flatMap((c) => c.items)
+  .filter((i) => i.tier === 'core').length
+const ASSISTED_COUNT = TECH_CATEGORIES_BY_LOCALE.ru
+  .flatMap((c) => c.items)
+  .filter((i) => i.tier === 'ai-assisted').length
 
-const FILTER_TABS: { id: TierFilter; label: string }[] = [
-  { id: 'all', label: `Весь стек (${ALL_ITEMS.length})` },
-  { id: 'core', label: `Основной · сам (${CORE_COUNT})` },
-  { id: 'ai-assisted', label: `Сборка с ИИ (${ASSISTED_COUNT})` },
-]
+const STACK_COPY: Record<
+  Locale,
+  {
+    headerBadge: string
+    tablistAria: string
+    filterTabs: { id: TierFilter; label: string }[]
+    tierCoreBadge: string
+    tierAssistedBadge: string
+    usedInCases: string
+    legendCoreLabel: string
+    legendCoreText: string
+    legendAssistedLabel: string
+    legendAssistedText: string
+    legendHint: string
+  }
+> = {
+  ru: {
+    headerBadge: `МАТРИЦА СТЕКА · ${TOTAL_COUNT} ТЕХНОЛОГИИ`,
+    tablistAria: 'Фильтр стека по уровню владения',
+    filterTabs: [
+      { id: 'all', label: `Весь стек (${TOTAL_COUNT})` },
+      { id: 'core', label: `Основной · сам (${CORE_COUNT})` },
+      { id: 'ai-assisted', label: `Сборка с ИИ (${ASSISTED_COUNT})` },
+    ],
+    tierCoreBadge: 'Основной · делаю сам',
+    tierAssistedBadge: 'Сборка с ИИ',
+    usedInCases: 'используется в кейсах:',
+    legendCoreLabel: 'Основной стек:',
+    legendCoreText: 'проектирую и защищаю сам',
+    legendAssistedLabel: 'Сборка с ИИ:',
+    legendAssistedText: 'собираю с ИИ, тестирую и контролирую архитектуру',
+    legendHint: 'Нажмите на технологию -> кейс',
+  },
+  en: {
+    headerBadge: `TECH MATRIX · ${TOTAL_COUNT} CAPABILITIES`,
+    tablistAria: 'Filter tech stack by mastery tier',
+    filterTabs: [
+      { id: 'all', label: `Full Stack (${TOTAL_COUNT})` },
+      { id: 'core', label: `Core · Hands-on (${CORE_COUNT})` },
+      { id: 'ai-assisted', label: `AI-assisted (${ASSISTED_COUNT})` },
+    ],
+    tierCoreBadge: 'Core · Hands-on',
+    tierAssistedBadge: 'AI-assisted build',
+    usedInCases: 'used in case studies:',
+    legendCoreLabel: 'Core stack:',
+    legendCoreText: 'architected & defended personally',
+    legendAssistedLabel: 'AI-assisted:',
+    legendAssistedText: 'built with AI tools, tested & governed end-to-end',
+    legendHint: 'Click a capability -> case',
+  },
+}
 
 interface TechStackMatrixProps {
   onOpenCase: (caseId: string) => void
+  locale?: Locale
 }
 
-export function TechStackMatrix({ onOpenCase }: TechStackMatrixProps) {
+export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixProps) {
   const [tierFilter, setTierFilter] = useState<TierFilter>('all')
   const [selectedTechName, setSelectedTechName] = useState<string | null>(null)
   const [hoveredTechName, setHoveredTechName] = useState<string | null>(null)
 
+  const categories = TECH_CATEGORIES_BY_LOCALE[locale]
+  const allItems = categories.flatMap((c) => c.items)
+  const caseLabels = CASE_LABELS_BY_LOCALE[locale]
+  const copy = STACK_COPY[locale]
+
   const activeName = hoveredTechName ?? selectedTechName
-  const activeTech = activeName ? ALL_ITEMS.find((item) => item.name === activeName) ?? null : null
+  const activeTech = activeName ? allItems.find((item) => item.name === activeName) ?? null : null
 
   return (
     <SpotlightCard
@@ -128,16 +255,16 @@ export function TechStackMatrix({ onOpenCase }: TechStackMatrixProps) {
           <div className="flex items-center gap-2.5">
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
             <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-300">
-              МАТРИЦА СТЕКА · {ALL_ITEMS.length} ТЕХНОЛОГИИ
+              {copy.headerBadge}
             </span>
           </div>
 
           <div
             role="tablist"
-            aria-label="Фильтр стека по уровню владения"
+            aria-label={copy.tablistAria}
             className="flex w-full flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-slate-950/90 p-1 sm:inline-flex sm:w-auto sm:shrink-0 sm:flex-nowrap"
           >
-            {FILTER_TABS.map((tab) => {
+            {copy.filterTabs.map((tab) => {
               const active = tierFilter === tab.id
               return (
                 <button
@@ -172,7 +299,7 @@ export function TechStackMatrix({ onOpenCase }: TechStackMatrixProps) {
 
         {/* Единая 2x2 сетка с тонкими разделителями 1px */}
         <div className="grid grid-cols-1 md:grid-cols-2">
-          {TECH_CATEGORIES.map((cat, idx) => {
+          {categories.map((cat, idx) => {
             const matchedCount = cat.items.filter(
               (item) => tierFilter === 'all' || item.tier === tierFilter
             ).length
@@ -180,7 +307,7 @@ export function TechStackMatrix({ onOpenCase }: TechStackMatrixProps) {
             const borderClasses = [
               idx < 2 ? 'md:border-b' : '',
               idx % 2 === 0 ? 'md:border-r' : '',
-              idx < TECH_CATEGORIES.length - 1 ? 'border-b md:border-b-0' : '',
+              idx < categories.length - 1 ? 'border-b md:border-b-0' : '',
             ]
               .filter(Boolean)
               .join(' ')
@@ -261,9 +388,9 @@ export function TechStackMatrix({ onOpenCase }: TechStackMatrixProps) {
                       : 'border-cyan-400/35 bg-cyan-400/12 text-cyan-200'
                   }`}
                 >
-                  {activeTech.tier === 'core' ? 'Основной · делаю сам' : 'Сборка с ИИ'}
+                  {activeTech.tier === 'core' ? copy.tierCoreBadge : copy.tierAssistedBadge}
                 </span>
-                <span className="text-slate-400">используется в кейсах:</span>
+                <span className="text-slate-400">{copy.usedInCases}</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -274,7 +401,7 @@ export function TechStackMatrix({ onOpenCase }: TechStackMatrixProps) {
                     onClick={() => onOpenCase(caseId)}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-200 transition hover:border-amber-400/45 hover:bg-amber-400/10 hover:text-amber-200 cursor-pointer"
                   >
-                    <span>{CASE_LABELS[caseId] ?? caseId}</span>
+                    <span>{caseLabels[caseId] ?? caseId}</span>
                     <span aria-hidden="true" className="text-amber-400">
                       {'->'}
                     </span>
@@ -288,20 +415,19 @@ export function TechStackMatrix({ onOpenCase }: TechStackMatrixProps) {
                 <span className="inline-flex items-center gap-2">
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-400" />
                   <span>
-                    <strong className="font-semibold text-slate-200">Основной стек:</strong> проектирую и защищаю сам
+                    <strong className="font-semibold text-slate-200">{copy.legendCoreLabel}</strong>{' '}
+                    {copy.legendCoreText}
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
                   <span>
-                    <strong className="font-semibold text-slate-200">Сборка с ИИ:</strong> собираю с ИИ, тестирую и
-                    контролирую архитектуру
+                    <strong className="font-semibold text-slate-200">{copy.legendAssistedLabel}</strong>{' '}
+                    {copy.legendAssistedText}
                   </span>
                 </span>
               </div>
-              <span className="font-mono text-[11px] text-slate-500">
-                Нажмите на технологию {'->'} кейс
-              </span>
+              <span className="font-mono text-[11px] text-slate-500">{copy.legendHint}</span>
             </>
           )}
         </div>

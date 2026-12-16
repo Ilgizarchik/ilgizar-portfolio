@@ -4,6 +4,7 @@ import React from 'react'
 import { motion } from 'framer-motion'
 import { ArrowUpRight, Sparkles } from 'lucide-react'
 import type { CaseStudy } from '@/data/cases'
+import type { Locale } from '@/lib/site'
 import { SpotlightCard } from '@/components/ui/MotionPrimitives'
 import { CaseVisualPreview } from './CaseVisualPreview'
 import { TechBadge } from './TechBadge'
@@ -15,6 +16,36 @@ interface CaseBentoCardProps {
   spotlightColor: string
   onOpen: (caseId: string) => void
   featured?: boolean
+  locale?: Locale
+}
+
+const CARD_COPY: Record<
+  Locale,
+  {
+    openAriaPrefix: string
+    flagshipBadge: string
+    beforeLabel: string
+    afterAiLabel: string
+    afterArchLabel: string
+    ctaLabel: string
+  }
+> = {
+  ru: {
+    openAriaPrefix: 'Открыть кейс:',
+    flagshipBadge: 'Флагман · Коммерческая поставка',
+    beforeLabel: 'До: ',
+    afterAiLabel: 'После ИИ: ',
+    afterArchLabel: 'После: ',
+    ctaLabel: 'Разбор и анимация',
+  },
+  en: {
+    openAriaPrefix: 'Open case study:',
+    flagshipBadge: 'Flagship · Commercial Delivery',
+    beforeLabel: 'Before: ',
+    afterAiLabel: 'With AI: ',
+    afterArchLabel: 'After: ',
+    ctaLabel: 'Details & Animation',
+  },
 }
 
 export function CaseBentoCard({
@@ -24,7 +55,9 @@ export function CaseBentoCard({
   spotlightColor,
   onOpen,
   featured = false,
+  locale = 'ru',
 }: CaseBentoCardProps) {
+  const copy = CARD_COPY[locale]
   const isAiCase = (project.comparisonType ?? 'ai') === 'ai'
   const visibleTechs = project.technologies.slice(0, featured ? 6 : 4)
   const hiddenTechCount = Math.max(0, project.technologies.length - visibleTechs.length)
@@ -38,7 +71,7 @@ export function CaseBentoCard({
       <SpotlightCard
         role="button"
         tabIndex={0}
-        aria-label={`Открыть кейс: ${project.title}`}
+        aria-label={`${copy.openAriaPrefix} ${project.title}`}
         onClick={() => onOpen(project.id)}
         onKeyDown={(event) => {
           if (event.key === 'Enter' || event.key === ' ') {
@@ -67,7 +100,7 @@ export function CaseBentoCard({
               {project.isFlagship ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-slate-950/85 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300 backdrop-blur-md">
                   <Sparkles className="h-3 w-3" />
-                  Флагман · Коммерческая поставка
+                  {copy.flagshipBadge}
                 </span>
               ) : (
                 <span className="inline-flex items-center rounded-full border border-white/15 bg-slate-950/80 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-200 backdrop-blur-md">
@@ -122,7 +155,7 @@ export function CaseBentoCard({
               <div className="flex items-start gap-1.5 text-slate-400">
                 <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-400/75" />
                 <span>
-                  <span className="font-mono text-[10px] uppercase text-slate-500">До: </span>
+                  <span className="font-mono text-[10px] uppercase text-slate-500">{copy.beforeLabel}</span>
                   {project.heroMetric.beforeShort}
                 </span>
               </div>
@@ -148,7 +181,7 @@ export function CaseBentoCard({
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
               <span>
                 <span className="font-mono text-[10px] font-semibold uppercase text-emerald-300/90">
-                  {isAiCase ? 'После ИИ: ' : 'После: '}
+                  {isAiCase ? copy.afterAiLabel : copy.afterArchLabel}
                 </span>
                 {project.heroMetric.afterShort}
               </span>
@@ -169,7 +202,7 @@ export function CaseBentoCard({
             </div>
 
             <span className="ml-auto inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400 transition-colors group-hover:text-amber-300">
-              Разбор и анимация
+              {copy.ctaLabel}
               <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
           </div>

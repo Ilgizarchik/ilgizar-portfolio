@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
+import type { Locale } from '@/lib/site'
 
 export const YA_METRIKA_ID = 115133656
 const CONSENT_STORAGE_KEY = 'ilgizar_cookie_consent_v1'
@@ -81,6 +82,47 @@ interface CookieConsentMetrikaProps {
   onCloseForceOpen?: () => void
   onOpenPolicy: () => void
   onOpenCookiePolicy: () => void
+  locale?: Locale
+}
+
+const CONSENT_COPY: Record<
+  Locale,
+  {
+    asideAria: string
+    badge: string
+    closeAria: string
+    textBefore: string
+    policyLink: string
+    textAnd: string
+    cookieLink: string
+    accept: string
+    decline: string
+  }
+> = {
+  ru: {
+    asideAria: 'Уведомление о cookie и аналитике по 152-ФЗ',
+    badge: '152-ФЗ · COOKIE И АНАЛИТИКА',
+    closeAria: 'Закрыть настройки cookie',
+    textBefore:
+      'Сайт использует файлы cookie и сервис Яндекс.Метрика (РФ) для анализа посещаемости и улучшения интерфейса. Встроенных форм сбора персональных данных на сайте нет. Подробнее в',
+    policyLink: 'Политике конфиденциальности',
+    textAnd: 'и',
+    cookieLink: 'Политике cookie',
+    accept: 'Принять',
+    decline: 'Только необходимые',
+  },
+  en: {
+    asideAria: 'Cookie and 152-FZ analytics notice',
+    badge: '152-FZ · COOKIES & ANALYTICS',
+    closeAria: 'Close cookie settings',
+    textBefore:
+      'This site uses cookies and Yandex.Metrika (Russia) to measure traffic and improve UX. There are no embedded personal data forms here. Learn more in the',
+    policyLink: 'Privacy Policy',
+    textAnd: 'and',
+    cookieLink: 'Cookie Policy',
+    accept: 'Accept',
+    decline: 'Essential only',
+  },
 }
 
 export function CookieConsentMetrika({
@@ -88,8 +130,10 @@ export function CookieConsentMetrika({
   onCloseForceOpen,
   onOpenPolicy,
   onOpenCookiePolicy,
+  locale = 'ru',
 }: CookieConsentMetrikaProps) {
   const [consent, setConsent] = useState<ConsentState>('loading')
+  const copy = CONSENT_COPY[locale]
 
   useEffect(() => {
     try {
@@ -138,7 +182,7 @@ export function CookieConsentMetrika({
       {isVisible && (
         <motion.aside
           key="cookie-consent-banner"
-          aria-label="Уведомление о cookie и аналитике по 152-ФЗ"
+          aria-label={copy.asideAria}
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 14 }}
@@ -153,7 +197,7 @@ export function CookieConsentMetrika({
                   className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]"
                 />
                 <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-300">
-                  152-ФЗ · COOKIE И АНАЛИТИКА
+                  {copy.badge}
                 </span>
               </div>
 
@@ -161,7 +205,7 @@ export function CookieConsentMetrika({
                 <button
                   type="button"
                   onClick={onCloseForceOpen}
-                  aria-label="Закрыть настройки cookie"
+                  aria-label={copy.closeAria}
                   className="rounded-full border border-white/10 bg-white/5 p-1 text-slate-400 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -170,22 +214,21 @@ export function CookieConsentMetrika({
             </div>
 
             <p className="mt-2.5 text-xs leading-relaxed text-slate-300 sm:text-[13px]">
-              Сайт использует файлы cookie и сервис Яндекс.Метрика (РФ) для анализа посещаемости и улучшения
-              интерфейса. Встроенных форм сбора персональных данных на сайте нет. Подробнее в{' '}
+              {copy.textBefore}{' '}
               <button
                 type="button"
                 onClick={onOpenPolicy}
                 className="font-semibold text-amber-300 underline decoration-amber-400/40 underline-offset-2 transition hover:text-amber-200 cursor-pointer"
               >
-                Политике конфиденциальности
+                {copy.policyLink}
               </button>{' '}
-              и{' '}
+              {copy.textAnd}{' '}
               <button
                 type="button"
                 onClick={onOpenCookiePolicy}
                 className="font-semibold text-cyan-300 underline decoration-cyan-400/40 underline-offset-2 transition hover:text-cyan-200 cursor-pointer"
               >
-                Политике cookie
+                {copy.cookieLink}
               </button>
               .
             </p>
@@ -196,14 +239,14 @@ export function CookieConsentMetrika({
                 onClick={handleAccept}
                 className="flex-1 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 transition hover:bg-amber-300 cursor-pointer"
               >
-                Принять
+                {copy.accept}
               </button>
               <button
                 type="button"
                 onClick={handleDecline}
                 className="flex-1 rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-white/25 hover:bg-white/[0.08] cursor-pointer"
               >
-                Только необходимые
+                {copy.decline}
               </button>
             </div>
           </div>

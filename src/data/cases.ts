@@ -1,3 +1,5 @@
+import type { Locale } from '@/lib/site'
+
 export type ImpactMetric = {
   label: string
   beforeValue: string
@@ -720,3 +722,676 @@ export const CASES_DATA: CaseStudy[] = [
     ],
   },
 ]
+
+export const CASES_DATA_EN: CaseStudy[] = [
+  {
+    id: 'ainews',
+    shortTitle: 'AI News Control Center',
+    title: 'AI News Control Center: Commercial AI Platform',
+    description:
+      'Commercial full-cycle AI platform delivered to specification: Hybrid RAG with workspace isolation, async publish_jobs queue with retries, and 10+ external API/CMS integrations.',
+    category: 'Commercial AI Platform · Flagship',
+    isFlagship: true,
+    roleSummary:
+      'Designed PostgreSQL & Hybrid RAG architecture, wrote technical specs, integrated 10+ external APIs/CMS, built the publish_jobs retry queue, configured RLS/RBAC, and covered core logic with 60+ automated tests.',
+    accentColor: 'from-amber-400 to-orange-500',
+    accentHex: '#f59e0b',
+    heroMetric: {
+      value: 'Up to 90%',
+      label: 'manual team time saved',
+      beforeShort: 'Manual workflow across 10+ channels',
+      afterShort: 'publish_jobs queue < 60 sec',
+      beforeBar: 96,
+      afterBar: 12,
+      deltaBadge: '-90% routine',
+    },
+    impactComparison: {
+      headline: 'From manual multi-channel routine to a controlled AI platform',
+      summary:
+        'Built an isolated closed-loop system to technical spec: sources pass through AI Gate and Hybrid RAG, editors approve drafts via Human-in-the-Loop, and an async queue dispatches releases with retries and event logs.',
+      metrics: [
+        {
+          label: 'Share of manual team work',
+          beforeValue: '100% manual prep & copy-pasting',
+          afterValue: 'Up to 90% time saved',
+          beforePercent: 98,
+          afterPercent: 12,
+          deltaBadge: '-90% time',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Release across 10+ APIs & CMS',
+          beforeValue: 'Sequential manual posting',
+          afterValue: '< 60 sec via publish_jobs queue',
+          beforePercent: 92,
+          afterPercent: 14,
+          deltaBadge: '< 60 sec',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Release & schema governance',
+          beforeValue: 'Manual edits without autotests',
+          afterValue: '60+ autotests & 50+ SQL migrations',
+          beforePercent: 18,
+          afterPercent: 96,
+          deltaBadge: '59 test files',
+          direction: 'higher-is-better',
+        },
+      ],
+      pipelineSteps: [
+        {
+          id: 'ingest',
+          stage: '01',
+          title: 'Sources & Hybrid RAG',
+          detail:
+            'PDF, RSS, and TGStat ingestion into pgvector with strict workspace isolation enforced by Supabase RLS and RBAC.',
+          tag: 'pgvector · RLS',
+        },
+        {
+          id: 'gate',
+          stage: '02',
+          title: 'AI Gate & Adaptation',
+          detail:
+            'Relevance scoring and multi-format content adaptation matching each target channel constraints and formatting rules.',
+          tag: 'AI SDK · OpenRouter',
+        },
+        {
+          id: 'hitl',
+          stage: '03',
+          title: 'Human-in-the-Loop',
+          detail:
+            'Multi-stage editorial sign-off (draft -> review -> publish) and fixed_schedule dispatch without uncontrolled auto-posting.',
+          tag: 'Quality control',
+        },
+        {
+          id: 'publish',
+          stage: '04',
+          title: 'publish_jobs Queue',
+          detail:
+            'Async delivery with retries, status tracking, and publish_job_events logs across 10+ APIs/CMS (Telegram MTProto, VK, Dzen CDP, OpenCart, etc.).',
+          tag: '10+ API / CMS',
+        },
+      ],
+    },
+    problem:
+      'Delivered under commercial technical specifications and addenda: the team needed a reliable AI platform for source ingestion, isolated corporate knowledge bases, editorial approval, and distribution to 10+ channels and CMS platforms with strict workspace isolation.',
+    solution: [
+      'Hybrid RAG & workspace isolation: Configured PDF/document ingestion into pgvector, strict workspace isolation via Supabase RLS and RBAC, and scoped API key management.',
+      'AI Gate & 10+ external API/CMS integrations: Implemented relevance scoring, multi-format adaptation, and publishing to Telegram (MTProto via Pyrogram + Bot API fallback), VK, Yandex Dzen (isolated Playwright/CDP profiles for publishing and analytics), OpenCart CMS, Threads, Facebook, X, MAX, RSS, and TGStat.',
+      'Async publish_jobs queue & Human-in-the-Loop: Built a retryable task queue with blocked/partial/cancelled statuses, diagnostic logs (publish_job_events), fixed schedules, and step-by-step approval.',
+    ],
+    results: [
+      { label: 'Team time saved', value: 'Up to 90%' },
+      { label: '10+ API / CMS release', value: '< 60 sec' },
+      { label: 'Autotests / Migrations', value: '60+ / 50+' },
+    ],
+    technologies: [
+      'Next.js 16',
+      'React 19',
+      'TypeScript',
+      'Supabase (PostgreSQL, pgvector, RLS)',
+      'AI SDK / OpenRouter',
+      'Python',
+      'Playwright',
+      'Pyrogram MTProto',
+      'Docker',
+    ],
+    architectureOptions: [
+      'Commercial delivery under specs & addenda with controlled release discipline',
+      'Hybrid RAG (pgvector) with workspace isolation via Supabase RLS / RBAC',
+      'Async publish_jobs queue with retries, statuses, and publish_job_events diagnostics',
+      'Python Bridge: Telegram MTProto (Pyrogram), isolated Playwright/CDP profiles for Dzen and OpenCart CMS',
+      '50+ SQL migrations and 59 test files (60+ automated tests on Node test runner)',
+    ],
+  },
+  {
+    id: 'medbot',
+    shortTitle: 'AI Receptionist',
+    title: 'AI Receptionist for a Private Medical Center',
+    description:
+      'Telegram clinic assistant: 24/7 handling of text and voice inquiries, answers grounded in pricing and visit zones, appointment booking, and admin web dashboard.',
+    category: 'Healthcare & Automation',
+    roleSummary:
+      'Designed a 75+ node n8n workflow, clinic knowledge-base dialogue logic, voice transcription, and administrator monitoring dashboard.',
+    accentColor: 'from-cyan-400 to-sky-500',
+    accentHex: '#22d3ee',
+    heroMetric: {
+      value: 'Up to 85%',
+      label: 'primary inquiries handled by bot',
+      beforeShort: 'Manual replies & overnight pause',
+      afterShort: '24/7 booking (+40% night), 5x faster',
+      beforeBar: 94,
+      afterBar: 18,
+      deltaBadge: '+40% night',
+    },
+    impactComparison: {
+      headline: 'Instant 24/7 intake instead of morning chat backlogs',
+      summary:
+        'Patients often message at night or send voice notes. The n8n pipeline transcribes audio, checks the clinic price list and house-call map zones, and hands a structured card to admins.',
+      metrics: [
+        {
+          label: 'Manual front-desk load',
+          beforeValue: '100% primary chats manual',
+          afterValue: 'Up to 85% closed by assistant',
+          beforePercent: 100,
+          afterPercent: 15,
+          deltaBadge: '85% auto',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Overnight patient bookings',
+          beforeValue: 'Leads waited until morning',
+          afterValue: '+40% overnight booking growth',
+          beforePercent: 40,
+          afterPercent: 86,
+          deltaBadge: '+40% bookings',
+          direction: 'higher-is-better',
+        },
+        {
+          label: 'Single inquiry handling speed',
+          beforeValue: 'Manual price & district lookup',
+          afterValue: '5x faster with structured card',
+          beforePercent: 90,
+          afterPercent: 18,
+          deltaBadge: '5x faster',
+          direction: 'lower-is-better',
+        },
+      ],
+      pipelineSteps: [
+        {
+          id: 'intake',
+          stage: '01',
+          title: 'Text & Voice 24/7',
+          detail:
+            'Receives messages via Telegram Webhooks and transcribes patient voice notes using speech recognition.',
+          tag: 'Telegram · Voice',
+        },
+        {
+          id: 'n8n',
+          stage: '02',
+          title: 'Orchestration (75+ nodes)',
+          detail:
+            'Extracts symptoms and preferred dates, validates doctor visit zones on the map, and calculates pricing from clinic rules.',
+          tag: 'n8n · 75+ nodes',
+        },
+        {
+          id: 'db',
+          stage: '03',
+          title: 'PostgreSQL + Retry Logic',
+          detail:
+            'Persists patient intake cards (name, phone, address, case details) with network retry protection.',
+          tag: 'PostgreSQL',
+        },
+        {
+          id: 'handoff',
+          stage: '04',
+          title: 'Admin Web Dashboard',
+          detail:
+            'Live monitoring console allowing rapid human handoff for complex clinical or scheduling cases.',
+          tag: 'Admin panel',
+        },
+      ],
+    },
+    problem:
+      'Clinic administrators spent hours replying to repetitive Telegram questions on procedure prices, house-call zones, scheduling, and listening to voice notes. Peak hours caused slow replies and night inquiries waited until morning.',
+    solution: [
+      '75+ node workflow & voice recognition: Configured text and audio processing extracting symptoms and dates, validating visit zones via maps, and calculating service prices.',
+      '24/7 booking dialogue: Assistant stays strictly aligned with clinic pricing and knowledge base while collecting patient contact details and case context.',
+      'Monitoring dashboard & handoff: Implemented retry-safe PostgreSQL persistence and clean handoff cards to the administrator web console.',
+    ],
+    results: [
+      { label: 'Primary inquiries', value: 'Up to 85%' },
+      { label: 'Overnight bookings', value: '+40%' },
+      { label: 'Processing speed', value: '5x faster' },
+    ],
+    technologies: ['n8n', 'Node.js', 'PostgreSQL', 'Telegram Bot API', 'LLM API', 'Whisper', 'Tailwind CSS'],
+    architectureOptions: [
+      '75+ node n8n orchestration with visit-zone checks and clinic pricing lookup',
+      'Voice message transcription (Whisper) and structured dialogue entity extraction',
+      'PostgreSQL persistence with retry logic and live admin handoff dashboard',
+    ],
+  },
+  {
+    id: 'sales-agent',
+    shortTitle: 'Multi-Agent Pipeline',
+    title: 'Multi-Agent AI Lead Generation Pipeline',
+    description:
+      'Evolving two-iteration freelance order discovery system: dynamic pgvector RAG case matching, AI-critic self-correction, and 1-click Telegram approval.',
+    category: 'Multi-Agent Systems',
+    roleSummary:
+      'Designed the LangGraph StateGraph (Scout, Writer, Critic), dynamic pgvector RAG, Langfuse telemetry, and Telegram Human-in-the-Loop approval.',
+    accentColor: 'from-violet-400 to-fuchsia-400',
+    accentHex: '#a78bfa',
+    heroMetric: {
+      value: '~1.5 min',
+      label: 'per tailored proposal instead of 15 min',
+      beforeShort: '15-20 min & up to 6h/day manual',
+      afterShort: '~1.5 min · 30% reply-to-dialogue rate',
+      beforeBar: 94,
+      afterBar: 10,
+      deltaBadge: '10x faster',
+    },
+    impactComparison: {
+      headline: '10x faster proposal cycle without generic copy-paste',
+      summary:
+        'Two sequential iterations of one lead-gen system: evolving from a baseline LangGraph workflow to dynamic pgvector RAG case retrieval, Pydantic AI schema validation, and Langfuse tracing.',
+      metrics: [
+        {
+          label: 'Tailored proposal preparation',
+          beforeValue: '15-20 min manual reading & writing',
+          afterValue: '~1.5 min with RAG case selection',
+          beforePercent: 95,
+          afterPercent: 10,
+          deltaBadge: '10x faster',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Daily marketplace routine',
+          beforeValue: 'Up to 6 hours monitoring & bidding',
+          afterValue: 'Review & 1-click approval in Telegram',
+          beforePercent: 90,
+          afterPercent: 15,
+          deltaBadge: '-6 h/day',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Proposal-to-dialogue conversion',
+          beforeValue: 'Generic template replies',
+          afterValue: '30% conversion into live dialogue',
+          beforePercent: 25,
+          afterPercent: 86,
+          deltaBadge: '30% dialogue rate',
+          direction: 'higher-is-better',
+        },
+      ],
+      pipelineSteps: [
+        {
+          id: 'scout',
+          stage: '01',
+          title: 'Scout Agent',
+          detail:
+            'Monitors incoming listings via Playwright session control and filters orders by budget, stack fit, and stop-words.',
+          tag: 'Playwright · Filter',
+        },
+        {
+          id: 'writer',
+          stage: '02',
+          title: 'Writer Agent + RAG',
+          detail:
+            'Retrieves matching past case studies and winning bids from PostgreSQL + pgvector to compose a tailored draft.',
+          tag: 'pgvector RAG',
+        },
+        {
+          id: 'critic',
+          stage: '03',
+          title: 'Critic Agent (up to 3 loops)',
+          detail:
+            'Evaluates the draft against 15+ quality criteria and Pydantic AI schemas with self-correction loops and SQLite checkpointing.',
+          tag: 'LangGraph · Critic',
+        },
+        {
+          id: 'telegram',
+          stage: '04',
+          title: 'Telegram HITL + Langfuse',
+          detail:
+            'Sends final candidate proposals to Telegram (aiogram) for 1-click sign-off while tracing cost and quality in Langfuse.',
+          tag: 'HITL · Langfuse',
+        },
+      ],
+    },
+    problem:
+      'On competitive freelance marketplaces, response speed and relevance decide deal flow. Manually scanning listings, finding relevant past cases, and tailoring bids took 15-20 minutes per order and up to 6 hours per day.',
+    solution: [
+      'LangGraph StateGraph (Scout -> Writer -> Critic): Scout filters briefs by budget and rules, Writer queries RAG for proof cases and drafts responses, Critic checks 15+ rules with up to 3 self-correction passes.',
+      'Dynamic RAG & resilience: Indexed successful bids in PostgreSQL + pgvector, added SQLite state checkpointers for crash recovery, and enforced strict schemas via Pydantic AI.',
+      'Human-in-the-Loop & telemetry: Telegram bot (aiogram) delivers drafts for 1-click approval while Langfuse tracks token spend and trace quality.',
+    ],
+    results: [
+      { label: 'Dialogue conversion', value: '30%' },
+      { label: 'Time saved', value: 'Up to 6h/day' },
+      { label: 'Response speed', value: '~1.5 min' },
+    ],
+    technologies: [
+      'Python 3.13',
+      'LangGraph',
+      'Pydantic AI',
+      'Playwright',
+      'PostgreSQL + pgvector',
+      'SQLite',
+      'aiogram',
+      'Langfuse',
+    ],
+    architectureOptions: [
+      'Multi-agent StateGraph (Scout, Writer, Critic) with up to 3 self-correction iterations',
+      'Dynamic RAG on PostgreSQL + pgvector with SQLite checkpointer for fault recovery',
+      'Playwright browser session automation with Langfuse call telemetry',
+    ],
+  },
+  {
+    id: 'saas-hub',
+    shortTitle: 'Central Automation Hub',
+    title: 'Central Automation Hub: Multi-tenant SaaS Platform',
+    description:
+      'Multi-tenant SaaS core for operating independent web projects with AI consultants, tenant database isolation, domain routing, and CRM handoff.',
+    category: 'SaaS Architecture & AI',
+    roleSummary:
+      'Designed multi-tenant PostgreSQL isolation, domain-based routing, scoped RAG assistants, and complex dialogue handoff to human CRM agents.',
+    accentColor: 'from-emerald-400 to-teal-300',
+    accentHex: '#34d399',
+    heroMetric: {
+      value: '10x',
+      label: 'faster launch for new client sites',
+      beforeShort: 'Weeks per separate repo & server',
+      afterShort: 'Hours on unified multi-tenant core',
+      beforeBar: 95,
+      afterBar: 12,
+      deltaBadge: 'Hours vs weeks',
+    },
+    impactComparison: {
+      headline: 'One multi-tenant core replacing scattered site deployments',
+      summary:
+        'Instead of cloning repositories and maintaining separate servers per project, the platform resolves tenants by domain, isolates PostgreSQL instances, and binds project-specific RAG knowledge bases.',
+      metrics: [
+        {
+          label: 'Spinning up a new AI-powered site',
+          beforeValue: 'Weeks for custom build, DB & deploy',
+          afterValue: 'Hours on unified core (10x faster)',
+          beforePercent: 95,
+          afterPercent: 12,
+          deltaBadge: '10x faster',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Database maintenance & migrations',
+          beforeValue: 'Separate servers & manual patches',
+          afterValue: 'Unified migration scripts & Data Isolation',
+          beforePercent: 88,
+          afterPercent: 18,
+          deltaBadge: 'Multi-tenant',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'AI response governance',
+          beforeValue: 'Ungrounded chat without escalation',
+          afterValue: 'Strict tenant RAG + CRM Hand-off',
+          beforePercent: 30,
+          afterPercent: 94,
+          deltaBadge: 'RAG + Hand-off',
+          direction: 'higher-is-better',
+        },
+      ],
+      pipelineSteps: [
+        {
+          id: 'routing',
+          stage: '01',
+          title: 'Domain-based Routing',
+          detail:
+            'Reverse proxy and app router detect incoming hostnames and load tenant-specific UI themes and AI agent configs.',
+          tag: 'Domain routing',
+        },
+        {
+          id: 'isolation',
+          stage: '02',
+          title: 'PostgreSQL Data Isolation',
+          detail:
+            'Dynamic tenant database resolution with unified automated schema migration scripts.',
+          tag: 'PostgreSQL · SaaS',
+        },
+        {
+          id: 'rag',
+          stage: '03',
+          title: 'Project-Scoped RAG Agent',
+          detail:
+            'Assistant grounds replies strictly inside the active tenant knowledge base with zero cross-tenant leakage.',
+          tag: 'Isolated RAG',
+        },
+        {
+          id: 'crm',
+          stage: '04',
+          title: 'CRM Handoff',
+          detail:
+            'On complex edge cases or deal readiness, full conversation context transfers cleanly to a live operator.',
+          tag: 'CRM routing',
+        },
+      ],
+    },
+    problem:
+      'Scaling a network of client websites required maintaining separate repositories, servers, and databases for each launch — inflating maintenance overhead and fragmenting lead analytics.',
+    solution: [
+      'Multi-tenant Data Isolation: Single shared core running isolated per-project PostgreSQL instances with unified schema migration tooling.',
+      'Domain-based Routing: Resolves the client project by hostname and injects dedicated branding and AI assistant configuration automatically.',
+      'Grounded RAG & CRM Handoff: Agents answer strictly from tenant knowledge bases and escalate non-standard inquiries to human operators with full dialogue context.',
+    ],
+    results: [
+      { label: 'New project launch', value: '10x faster' },
+      { label: 'Data separation', value: 'Multi-tenant' },
+      { label: 'Answer control', value: 'RAG + Hand-off' },
+    ],
+    technologies: ['Next.js', 'React', 'Node.js', 'PostgreSQL', 'Drizzle / Prisma', 'Docker', 'Reverse Proxy'],
+    architectureOptions: [
+      'Database-level Multi-tenant Data Isolation with unified migration scripts',
+      'Domain-based Routing detecting project configuration and AI agent profile dynamically',
+      'Knowledge-base grounded RAG responses with clean escalation (CRM Hand-off)',
+    ],
+  },
+  {
+    id: 'urfirma-ai',
+    shortTitle: 'Legal AI Consultant',
+    title: 'Law Firm Website with AI Consultant & CRM Loop',
+    description:
+      'Legal web platform featuring a memory-enabled RAG consultant, automatic entity extraction for contacts and case details, and CRM handoff in ~2 sec.',
+    category: 'RAG & Lead Qualification',
+    roleSummary:
+      'Decomposed lead funnels, designed the memory-enabled RAG consultant, built conversational entity extraction, and unified incoming leads in an admin CRM console.',
+    accentColor: 'from-amber-400 to-yellow-300',
+    accentHex: '#fbbf24',
+    heroMetric: {
+      value: '~2 sec',
+      label: 'qualified lead delivery to CRM',
+      beforeShort: 'Leads lost between chats & forms',
+      afterShort: '24/7 intake & CRM card in ~2 sec',
+      beforeBar: 86,
+      afterBar: 10,
+      deltaBadge: '24/7 · ~2 sec',
+    },
+    impactComparison: {
+      headline: 'From fragmented inquiries to structured CRM leads in ~2 seconds',
+      summary:
+        'Prospective clients get answers grounded in legal practice and firm cases inside dialogue without tedious web forms, while contacts and case parameters route cleanly to CRM.',
+      metrics: [
+        {
+          label: 'Primary consultation availability',
+          beforeValue: 'Limited to office working hours',
+          afterValue: '24/7 automated intake & qualification',
+          beforePercent: 35,
+          afterPercent: 100,
+          deltaBadge: '24/7 online',
+          direction: 'higher-is-better',
+        },
+        {
+          label: 'Lead card handoff to CRM',
+          beforeValue: 'Manual copying from forms & chats',
+          afterValue: 'Automated webhook delivery in ~2 sec',
+          beforePercent: 85,
+          afterPercent: 10,
+          deltaBadge: '~2 sec',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Client context collection',
+          beforeValue: 'Long static forms & lost context',
+          afterValue: 'Dialogue entity extraction + 1 console',
+          beforePercent: 78,
+          afterPercent: 18,
+          deltaBadge: '1 admin panel',
+          direction: 'lower-is-better',
+        },
+      ],
+      pipelineSteps: [
+        {
+          id: 'chat',
+          stage: '01',
+          title: 'Memory-Enabled Chat',
+          detail:
+            'Visitors ask legal questions in natural language 24/7 while the assistant retains session context without repeating prompts.',
+          tag: 'Vercel AI SDK',
+        },
+        {
+          id: 'legal-rag',
+          stage: '02',
+          title: 'Legal Knowledge RAG',
+          detail:
+            'Retrieves relevant statutes and real firm case precedents so answers stay accurate and practical.',
+          tag: 'RAG · PostgreSQL',
+        },
+        {
+          id: 'extract',
+          stage: '03',
+          title: 'Entity Extraction',
+          detail:
+            'Automatically structures phone numbers, budget cues, and legal issue summaries directly from free-form dialogue.',
+          tag: 'Data extraction',
+        },
+        {
+          id: 'webhook',
+          stage: '04',
+          title: 'CRM Webhook (~2 sec)',
+          detail:
+            'Qualified lead cards land instantly in the unified admin panel and external CRM pipeline.',
+          tag: 'Webhooks · CRM',
+        },
+      ],
+    },
+    problem:
+      'Prospective legal clients ask dozens of preliminary questions before sharing a phone number, while scattered site forms and chats caused slow callbacks and dropped leads.',
+    solution: [
+      'Memory-enabled RAG consultant: Answers legal questions using curated knowledge and firm cases while keeping conversational context across turns.',
+      'Structured entity extraction: Parses contact details, request scope, and urgency straight from natural chat messages.',
+      'Centralized console & CRM webhooks: Dispatches qualified lead cards into one admin panel and CRM within ~2 seconds.',
+    ],
+    results: [
+      { label: 'Inquiry intake', value: '24/7' },
+      { label: 'CRM handoff', value: '~2 sec' },
+      { label: 'Control loop', value: '1 console' },
+    ],
+    technologies: ['Next.js', 'React', 'Vercel AI SDK', 'RAG', 'PostgreSQL', 'Supabase', 'Webhooks / CRM'],
+    architectureOptions: [
+      'Conversational memory paired with RAG search across legal knowledge and case precedents',
+      'Structured entity extraction (contacts, legal topic, scope) from free-form text',
+      'Centralized lead management console with instant webhook CRM routing',
+    ],
+  },
+  {
+    id: 'drevo',
+    shortTitle: 'Genealogy Viz Platform',
+    title: 'Family Archive & Interactive Relationship Graph Platform',
+    description:
+      'Interactive genealogy web platform featuring an infinite ReactFlow canvas for 1000+ nodes, archival person records, and BFS/DFS kinship pathfinding.',
+    category: 'Platforms & Data Viz',
+    comparisonType: 'architecture',
+    roleSummary:
+      'Architected a 3-layer modular design (Data Hooks / Computation / UI), infinite ReactFlow canvas layouting, and BFS/DFS kinship traversal algorithms.',
+    accentColor: 'from-teal-400 to-emerald-500',
+    accentHex: '#2dd4bf',
+    heroMetric: {
+      value: '1000+',
+      label: 'graph nodes rendered without FPS drops',
+      beforeShort: 'Tangled spreadsheets & overlapping trees',
+      afterShort: 'Infinite canvas + BFS/DFS kinship engine',
+      beforeBar: 24,
+      afterBar: 96,
+      deltaBadge: 'BFS / DFS',
+    },
+    impactComparison: {
+      headline: 'From flat spreadsheets to an interactive 1000+ node graph',
+      summary:
+        'Decoupled persistence, graph mathematics, and UI rendering into three strict layers. The layout engine aligns generations without crossing edges and computes shortest kinship paths automatically.',
+      metrics: [
+        {
+          label: 'Visual graph scalability',
+          beforeValue: 'Tables break down at hundreds of links',
+          afterValue: '1000+ nodes at smooth FPS (incl. mobile)',
+          beforePercent: 22,
+          afterPercent: 96,
+          deltaBadge: '1000+ nodes',
+          direction: 'higher-is-better',
+        },
+        {
+          label: 'Kinship degree lookup',
+          beforeValue: 'Manual tracing across branches',
+          afterValue: 'Automatic shortest path (BFS / DFS)',
+          beforePercent: 86,
+          afterPercent: 12,
+          deltaBadge: 'BFS / DFS',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Architectural maintainability',
+          beforeValue: 'Overloaded monolithic UI components',
+          afterValue: '3 layers: Data Hooks / Computation / UI',
+          beforePercent: 28,
+          afterPercent: 94,
+          deltaBadge: '3 modules',
+          direction: 'higher-is-better',
+        },
+      ],
+      pipelineSteps: [
+        {
+          id: 'data-hooks',
+          stage: '01',
+          title: 'Data Hooks (Supabase)',
+          detail:
+            'Loads and synchronizes archival person profiles, documents, and family edges from PostgreSQL / Supabase.',
+          tag: 'Supabase · Data',
+        },
+        {
+          id: 'bfs-dfs',
+          stage: '02',
+          title: 'Computation Layer (BFS / DFS)',
+          detail:
+            'Traverses the graph to calculate shortest kinship distance and generate human-readable relationship labels.',
+          tag: 'BFS / DFS',
+        },
+        {
+          id: 'layout',
+          stage: '03',
+          title: 'Custom Layouting Engine',
+          detail:
+            'Computes generational coordinates automatically to prevent crossing edges across multi-branch lineages.',
+          tag: 'Layout Engine',
+        },
+        {
+          id: 'canvas',
+          stage: '04',
+          title: 'ReactFlow Infinite Canvas',
+          detail:
+            'Smooth interactive rendering of 1000+ nodes and archival cards without viewport FPS drops.',
+          tag: 'ReactFlow · 1000+',
+        },
+      ],
+    },
+    problem:
+      'Flat tables and spreadsheets break down when family archives grow to hundreds of relatives, archival scans, photos, and multi-generational cross-links.',
+    solution: [
+      'Custom Layouting Engine: Built an infinite ReactFlow canvas using mathematical generational alignment without overlapping edge lines.',
+      'BFS/DFS kinship pathfinding: Implemented shortest-path graph traversal between any two individuals with clear human-readable kinship descriptions.',
+      'Three-layer architecture: Separated Data Hooks (state), Computation Layer (graph math), and Presentation Layer (UI) to sustain large graph scale.',
+    ],
+    results: [
+      { label: 'Smooth nodes', value: '1000+' },
+      { label: 'Kinship search', value: 'BFS / DFS' },
+      { label: 'Architecture', value: '3 modules' },
+    ],
+    technologies: ['Next.js', 'TypeScript', 'ReactFlow', 'Supabase', 'PostgreSQL'],
+    architectureOptions: [
+      'Strict separation of Data Hooks, Computation Layer, and Presentation Layer instead of a monolith',
+      'Custom Layouting Engine for collision-free multi-generation node alignment',
+      'Graph search algorithms (BFS/DFS) for automatic shortest-path kinship detection',
+    ],
+  },
+]
+
+export const CASES_DATA_BY_LOCALE: Record<Locale, CaseStudy[]> = {
+  ru: CASES_DATA,
+  en: CASES_DATA_EN,
+}

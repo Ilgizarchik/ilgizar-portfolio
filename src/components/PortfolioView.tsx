@@ -38,13 +38,19 @@ import {
   ScrollTimelineTrack,
   SpotlightCard,
 } from '@/components/ui/MotionPrimitives'
-import { CASES_DATA, type CaseStudy } from '@/data/cases'
-import { CONTACT_EMAIL, TELEGRAM_HANDLE, TELEGRAM_URL } from '@/lib/site'
+import { CASES_DATA_BY_LOCALE, type CaseStudy } from '@/data/cases'
+import { UI_COPY, type RoleType } from '@/data/i18n'
+import {
+  CONTACT_EMAIL,
+  LOCALE_STORAGE_KEY,
+  resolveClientLocale,
+  TELEGRAM_HANDLE,
+  TELEGRAM_URL,
+  type Locale,
+} from '@/lib/site'
 
 const hhResumeUrl = 'https://naberezhnye.hh.ru/resume/03e2bc9aff10a0da690039ed1f484f346d6844'
 const resumeDownloadUrl = '/files/resume-ilgizar-mukhamadiev.pdf'
-
-type RoleType = 'ai-automation' | 'business-analyst' | 'ai-pm'
 
 const ROLE_CONSTELLATION_COLORS: Record<
   RoleType,
@@ -55,48 +61,23 @@ const ROLE_CONSTELLATION_COLORS: Record<
   'ai-pm': { primary: [52, 211, 153], accent: [56, 189, 248] },
 }
 
-const TOC_SECTIONS = [
-  { id: 'hero-intro', code: '01', label: 'Позиционирование' },
-  { id: 'strengths', code: '02', label: 'Сильные стороны' },
-  { id: 'cases', code: '03', label: 'Кейсы и эффект ИИ' },
-  { id: 'experience', code: '04', label: 'Опыт и управление' },
-  { id: 'comparison', code: '05', label: 'Ценность для команды' },
-  { id: 'process', code: '06', label: 'Как я работаю' },
-  { id: 'tech-stack', code: '07', label: 'Стек технологий' },
+const SECTION_IDS = [
+  'hero-intro',
+  'strengths',
+  'cases',
+  'experience',
+  'comparison',
+  'process',
+  'tech-stack',
 ] as const
 
-const HERO_TELEMETRY = [
-  {
-    value: 'До 90%',
-    label: 'экономия ручного времени',
-    hint: 'коммерческая AI-платформа',
-    accent: 'from-amber-400 to-orange-400',
-  },
-  {
-    value: '6+ лет',
-    label: 'управление командами',
-    hint: 'до 10+ чел. в IT и операциях',
-    accent: 'from-cyan-400 to-sky-400',
-  },
-  {
-    value: '10+',
-    label: 'API и CMS в контуре',
-    hint: 'MTProto, VK, Дзен, OpenCart',
-    accent: 'from-emerald-400 to-teal-300',
-  },
-  {
-    value: '60+',
-    label: 'автотестов и 50+ миграций',
-    hint: 'контролируемые релизы',
-    accent: 'from-violet-400 to-fuchsia-400',
-  },
-] as const
-
-const CASES_BY_ID: Record<string, CaseStudy> = Object.fromEntries(
-  CASES_DATA.map((item) => [item.id, item])
-)
-
-const ALL_CASE_IDS = CASES_DATA.map((c) => c.id)
+const PROCESS_STEP_ICONS = {
+  message: MessageCircleMore,
+  code: Code2,
+  layers: Layers,
+  play: Play,
+  handshake: HeartHandshake,
+} as const
 
 const CASE_VISUALS: Record<
   string,
@@ -138,123 +119,8 @@ const CASE_VISUALS: Record<
   },
 }
 
-const EXPERIENCE_TIMELINE = [
-  {
-    year: '2025',
-    period: 'Окт 2025 - н.в.',
-    duration: 'Текущий фокус',
-    role: 'AI-интегратор / Инженер AI-автоматизации',
-    org: 'Коммерческие AI-проекты и автоматизация (ГПХ / NDA)',
-    summary:
-      'Разбираю бизнес-процессы, пишу ТЗ, проектирую архитектуру БД, RAG и мультиагентные сценарии. Собрал и поставил по ТЗ коммерческую AI-платформу (AI News Control Center) в формате инженерной сборки с ИИ (AI-assisted): Docker/VPS, 50+ SQL-миграций и 60+ автотестов.',
-    highlights: ['Коммерческая поставка по ТЗ', 'Hybrid RAG + RLS/RBAC', '10+ интеграций API/CMS'],
-  },
-  {
-    year: '2022',
-    period: 'Янв 2022 - Окт 2025',
-    duration: '3 года 10 мес.',
-    role: 'Операционный руководитель / Проектный аналитик',
-    org: 'Digital и аналитические веб-проекты',
-    summary:
-      'Управлял мини-офисом до 6 человек: выстроил регламенты, учет показателей, проверку гипотез и риск-менеджмент. Автоматизировал отчетность, обработку заявок и уведомления через таблицы, Telegram-ботов и Senler/VK.',
-    highlights: ['Команда до 6 чел.', 'Регламенты и KPI', 'Автоматизация отчетности'],
-  },
-  {
-    year: '2019',
-    period: 'Авг 2019 - Янв 2022',
-    duration: '2 года 6 мес.',
-    role: 'Руководитель IT-проекта (Project Manager)',
-    org: 'WWMobile Agency (B2C digital-продукты)',
-    summary:
-      'Координировал команды до 10+ человек (разработка, дизайн, SEO, контент, закупка трафика), писал ТЗ, принимал релизы и вел продуктовую аналитику. Запустил 3 digital-продукта и автоматизировал часть командной рутины.',
-    highlights: ['Команда до 10+ чел.', '100 000+ пользователей', '+40% к эффективности команды'],
-  },
-  {
-    year: '2017',
-    period: 'Янв 2017 - Янв 2019',
-    duration: '2 года 1 мес.',
-    role: 'Менеджер по продажам B2B IT-сервисов',
-    org: 'СКБ Контур',
-    summary:
-      'Продавал корпоративное ПО (бухгалтерия, ЭДО, информационная безопасность), проводил интервью и живые демо, защищал решения перед бухгалтерами, юристами, службами ИБ и руководителями.',
-    highlights: ['B2B-переговоры и демо', 'Корпоративное ПО и ЭДО', '+30-40% к плану продаж'],
-  },
-] as const
-
-const ROLE_CONTENT: Record<
-  RoleType,
-  {
-    title: string
-    description: string
-    badge: string
-    accentHex: string
-    accentPill: string
-    casesOrder: string[]
-  }
-> = {
-  'ai-automation': {
-    title: 'Инженер AI-автоматизации и интеграций',
-    description:
-      'Проектирую и внедряю AI-платформы, мультиагентные сценарии, RAG-контуры, CRM-автоматизации и API-интеграции. Работаю в формате инженерной сборки с ИИ (AI-assisted): разбираю процесс, пишу ТЗ и схему БД, собираю сервис, покрываю критичные сценарии автотестами и довожу проект до стабильной работы.',
-    badge: 'AI-интеграция и Автоматизация',
-    accentHex: '#f59e0b',
-    accentPill: 'bg-amber-400/15 border-amber-400/40 text-amber-300',
-    casesOrder: ['ainews', 'medbot', 'sales-agent', 'saas-hub', 'urfirma-ai'],
-  },
-  'business-analyst': {
-    title: 'Системный / Бизнес-аналитик (AI и автоматизация)',
-    description:
-      'Перевожу запросы бизнеса в проверяемые спецификации, схемы процессов и контракты данных. Декомпозирую AI-сценарии, проектирую REST API и модели БД, продумываю обработку сбоев, передачу на оператора и провожу UAT-приемку.',
-    badge: 'Системный и Бизнес-анализ',
-    accentHex: '#22d3ee',
-    accentPill: 'bg-cyan-400/15 border-cyan-400/40 text-cyan-300',
-    casesOrder: ['ainews', 'saas-hub', 'urfirma-ai', 'medbot', 'drevo'],
-  },
-  'ai-pm': {
-    title: 'AI Project / Product Manager (внедрение ИИ)',
-    description:
-      'Веду внедрение AI-инструментов и автоматизаций от оценки эффекта (OPEX/ROI) и ТЗ до приемки в работу. За плечами 6+ лет управления IT- и операционными командами до 10+ человек, B2B-переговоры в СКБ Контур и сборка рабочих AI-пилотов.',
-    badge: 'AI PM и Внедрение',
-    accentHex: '#34d399',
-    accentPill: 'bg-emerald-400/15 border-emerald-400/40 text-emerald-300',
-    casesOrder: ['ainews', 'saas-hub', 'medbot', 'sales-agent', 'urfirma-ai'],
-  },
-}
-
-const PROCESS_STEPS = [
-  {
-    step: '01',
-    title: 'Разбор процесса и постановка ТЗ',
-    text: 'Раскладываю задачу до конкретных сценариев и acceptance criteria. Фиксирую схемы процессов, контракты API, структуру БД и правила передачи на оператора.',
-    icon: MessageCircleMore,
-  },
-  {
-    step: '02',
-    title: 'Архитектура и сборка с ИИ',
-    text: 'Собираю рабочую кодовую базу (Python, Next.js, TypeScript, SQL-миграции) в связке с ИИ-инструментами. Лично контролирую архитектуру, изоляцию данных (RLS/RBAC) и логику.',
-    icon: Code2,
-  },
-  {
-    step: '03',
-    title: 'Интеграции API, вебхуки и очереди',
-    text: 'Связываю интерфейсы, CRM, PostgreSQL/Supabase, Telegram и внешние сервисы через REST API, вебхуки, очереди задач с ретраями и сценарии n8n.',
-    icon: Layers,
-  },
-  {
-    step: '04',
-    title: 'Валидация LLM, автотесты и приемка',
-    text: 'Проверяю галлюцинации и пограничные кейсы, настраиваю двухэтапную проверку (ИИ-критик), автотесты и UAT-приемку на реальных данных до запуска.',
-    icon: Play,
-  },
-  {
-    step: '05',
-    title: 'Поставка в контур и наблюдаемость',
-    text: 'Упаковываю сервисы в Docker на VPS, подключаю журналы задач, логирование ошибок и телеметрию стоимости и качества ответов (Langfuse).',
-    icon: HeartHandshake,
-  },
-] as const
-
 export function PortfolioView() {
+  const [locale, setLocale] = useState<Locale>('ru')
   const [activeRole, setActiveRole] = useState<RoleType>('ai-automation')
   const [showAllCases, setShowAllCases] = useState(false)
   const [activeId, setActiveId] = useState<string>('hero-intro')
@@ -266,6 +132,51 @@ export function PortfolioView() {
   const processListRef = useRef<HTMLDivElement>(null)
   const [processActiveIdx, setProcessActiveIdx] = useState(0)
 
+  useEffect(() => {
+    const resolved = resolveClientLocale()
+    setLocale(resolved)
+    document.documentElement.lang = resolved
+    document.title = UI_COPY[resolved].documentTitle
+  }, [])
+
+  useEffect(() => {
+    const targetTitle = UI_COPY[locale].documentTitle
+    document.documentElement.lang = locale
+    document.title = targetTitle
+    const rafId = window.requestAnimationFrame(() => {
+      if (document.title !== targetTitle) document.title = targetTitle
+    })
+    const timerId = window.setTimeout(() => {
+      if (document.title !== targetTitle) document.title = targetTitle
+    }, 250)
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      window.clearTimeout(timerId)
+    }
+  }, [locale])
+
+  const handleLocaleChange = useCallback((nextLocale: Locale) => {
+    setLocale(nextLocale)
+    document.documentElement.lang = nextLocale
+    try {
+      window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale)
+    } catch {
+      // Ignore storage errors
+    }
+    try {
+      const url = new URL(window.location.href)
+      if (nextLocale === 'en') {
+        url.searchParams.set('lang', 'en')
+      } else {
+        url.searchParams.delete('lang')
+      }
+      const nextUrl = `${url.pathname}${url.search}${url.hash}`
+      window.history.replaceState(null, '', nextUrl)
+    } catch {
+      // Ignore history errors
+    }
+  }, [])
+
   const handleCloseDrawer = useCallback(() => {
     setSelectedCaseId(null)
   }, [])
@@ -274,14 +185,21 @@ export function PortfolioView() {
     setActiveModal(null)
   }, [])
 
-  const currentContent = ROLE_CONTENT[activeRole]
+  const copy = UI_COPY[locale]
+  const localizedCases = CASES_DATA_BY_LOCALE[locale]
+  const casesById: Record<string, CaseStudy> = Object.fromEntries(
+    localizedCases.map((item) => [item.id, item])
+  )
+  const allCaseIds = localizedCases.map((c) => c.id)
+
+  const currentContent = copy.roles[activeRole]
   const constellationColors = ROLE_CONSTELLATION_COLORS[activeRole]
-  const selectedCaseObj = selectedCaseId ? CASES_BY_ID[selectedCaseId] || null : null
+  const selectedCaseObj = selectedCaseId ? casesById[selectedCaseId] || null : null
 
   const displayedCaseIds = showAllCases
     ? [
         ...currentContent.casesOrder,
-        ...ALL_CASE_IDS.filter((id) => !currentContent.casesOrder.includes(id)),
+        ...allCaseIds.filter((id) => !currentContent.casesOrder.includes(id)),
       ]
     : currentContent.casesOrder
 
@@ -289,26 +207,26 @@ export function PortfolioView() {
   useEffect(() => {
     const updateActiveSection = () => {
       if (window.scrollY < 80) {
-        setActiveId(TOC_SECTIONS[0].id)
+        setActiveId(SECTION_IDS[0])
         return
       }
 
       const nearBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80
       if (nearBottom) {
-        setActiveId(TOC_SECTIONS[TOC_SECTIONS.length - 1].id)
+        setActiveId(SECTION_IDS[SECTION_IDS.length - 1])
         return
       }
 
       const activationLine = Math.min(Math.max(window.innerHeight * 0.3, 150), 260)
-      let currentActiveId: string = TOC_SECTIONS[0].id
+      let currentActiveId: string = SECTION_IDS[0]
 
-      for (const section of TOC_SECTIONS) {
-        const el = document.getElementById(section.id)
+      for (const sectionId of SECTION_IDS) {
+        const el = document.getElementById(sectionId)
         if (!el) continue
         const rect = el.getBoundingClientRect()
         if (rect.top <= activationLine) {
-          currentActiveId = section.id
+          currentActiveId = sectionId
         }
       }
 
@@ -317,7 +235,7 @@ export function PortfolioView() {
 
     const handleHashChange = () => {
       const hashId = window.location.hash.replace(/^#/, '')
-      if (hashId && TOC_SECTIONS.some((s) => s.id === hashId)) {
+      if (hashId && SECTION_IDS.some((id) => id === hashId)) {
         setActiveId(hashId)
       }
       window.requestAnimationFrame(updateActiveSection)
@@ -377,33 +295,69 @@ export function PortfolioView() {
                 height={32}
                 className="h-8 w-8 shrink-0 rounded-lg border border-amber-400/30 object-cover shadow-[0_0_16px_rgba(245,158,11,0.2)]"
               />
-              <span className="truncate font-display">Илгизар Мухамадиев</span>
+              <span className="truncate font-display">{copy.brandName}</span>
             </a>
 
-            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-              <span className="hidden items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300 md:inline-flex">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+              <span className="hidden items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300 lg:inline-flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                Открыт к предложениям
+                {copy.header.openToOffers}
               </span>
+
+              <div
+                role="group"
+                aria-label={copy.header.localeSwitchAria}
+                className="inline-flex shrink-0 items-center rounded-lg border border-white/10 bg-slate-900/85 p-0.5 font-mono text-[11px] font-bold"
+              >
+                {(['ru', 'en'] as const).map((lang) => {
+                  const active = locale === lang
+                  return (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() => handleLocaleChange(lang)}
+                      aria-pressed={active}
+                      style={{ backgroundColor: 'transparent' }}
+                      className={`relative rounded-md px-2 py-1 uppercase cursor-pointer ${
+                        active ? 'font-extrabold text-slate-950' : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="header-locale-pill"
+                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                          aria-hidden="true"
+                          className="absolute inset-0 rounded-md bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.28)]"
+                        />
+                      )}
+                      <span
+                        className={`relative z-10 ${active ? 'text-slate-950' : 'text-slate-400'}`}
+                      >
+                        {lang}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
 
               <a
                 href={resumeDownloadUrl}
                 download
-                aria-label="Скачать резюме PDF"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/40 hover:bg-white/[0.08]"
+                aria-label={copy.header.resumePdfAria}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/40 hover:bg-white/[0.08] sm:px-3"
               >
                 <Download className="h-3.5 w-3.5 text-cyan-400" />
-                <span className="hidden sm:inline">Резюме PDF</span>
+                <span className="hidden sm:inline">{copy.header.resumePdfLabel}</span>
               </a>
 
               <a
                 href={TELEGRAM_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-extrabold text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.22)] transition hover:bg-amber-300"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-400 px-2.5 py-1.5 text-xs font-extrabold text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.22)] transition hover:bg-amber-300 sm:px-3"
               >
                 <MessageCircleMore className="h-3.5 w-3.5 shrink-0" />
-                <span>Telegram</span>
+                <span>{copy.header.telegramLabel}</span>
               </a>
             </div>
           </div>
@@ -413,11 +367,11 @@ export function PortfolioView() {
         <div className="relative z-10 mx-auto flex w-full max-w-7xl items-start gap-0 lg:gap-12">
           {/* Desktop Sticky TOC */}
           <aside className="sticky top-20 hidden h-fit w-60 shrink-0 lg:block pl-8">
-            <nav aria-label="Содержание страницы" className="space-y-1 pt-10">
+            <nav aria-label={copy.toc.navAria} className="space-y-1 pt-10">
               <p className="mb-3 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-slate-500">
-                Навигация
+                {copy.toc.title}
               </p>
-              {TOC_SECTIONS.map((s) => {
+              {copy.toc.sections.map((s) => {
                 const isActive = activeId === s.id
                 return (
                   <a
@@ -450,9 +404,11 @@ export function PortfolioView() {
 
               {/* Быстрая карточка локации и статуса под оглавлением */}
               <div className="mt-6 rounded-xl border border-white/[0.07] bg-slate-900/40 p-3.5 text-[11px] leading-relaxed text-slate-400">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Формат</div>
-                <div className="mt-1 font-medium text-slate-200">Удаленно (МСК) · Наб. Челны</div>
-                <div className="mt-0.5 text-slate-400">Полная занятость · ГПХ</div>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                  {copy.toc.formatLabel}
+                </div>
+                <div className="mt-1 font-medium text-slate-200">{copy.toc.formatLocation}</div>
+                <div className="mt-0.5 text-slate-400">{copy.toc.formatEmployment}</div>
               </div>
             </nav>
           </aside>
@@ -466,32 +422,36 @@ export function PortfolioView() {
                   <div>
                     <div className="inline-flex max-w-full items-start gap-2 rounded-2xl border border-white/10 bg-slate-900/75 px-3.5 py-2 text-xs text-slate-300 backdrop-blur-md sm:items-center sm:rounded-full sm:py-1.5">
                       <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400 sm:mt-0" />
-                      <span className="leading-snug">Удаленно (РФ, МСК) · Набережные Челны · Штат / ГПХ</span>
+                      <span className="leading-snug">{copy.hero.locationBadge}</span>
                     </div>
 
                     <h1 className="mt-5 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
-                      Илгизар Мухамадиев
+                      {copy.hero.name}
                     </h1>
 
                     <p className="mt-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-amber-300 sm:text-[13px]">
-                      AI-АВТОМАТИЗАЦИЯ И ИНТЕГРАЦИИ · СИСТЕМНЫЙ АНАЛИЗ · AI PM
+                      {copy.hero.subtitle}
                     </p>
                   </div>
 
                   {/* Интерактивный Role Switcher с плавным layoutId-переключением */}
                   <div className="mt-7">
                     <p className="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                      Выберите роль, чтобы перестроить акценты и кейсы:
+                      {copy.hero.roleSwitchPrompt}
                     </p>
                     <div
                       role="tablist"
-                      aria-label="Целевые роли кандидата"
+                      aria-label={copy.hero.roleTablistAria}
                       className="flex flex-col gap-1.5 rounded-2xl border border-white/10 bg-slate-900/75 p-1.5 backdrop-blur-md md:flex-row"
                     >
                       {[
-                        { id: 'ai-automation', label: 'AI-автоматизация', icon: Bot },
-                        { id: 'business-analyst', label: 'Системный аналитик', icon: Search },
-                        { id: 'ai-pm', label: 'AI PM / Внедрение', icon: Target },
+                        { id: 'ai-automation' as const, label: copy.roles['ai-automation'].tabLabel, icon: Bot },
+                        {
+                          id: 'business-analyst' as const,
+                          label: copy.roles['business-analyst'].tabLabel,
+                          icon: Search,
+                        },
+                        { id: 'ai-pm' as const, label: copy.roles['ai-pm'].tabLabel, icon: Target },
                       ].map((tab) => {
                         const Icon = tab.icon
                         const active = activeRole === tab.id
@@ -544,13 +504,13 @@ export function PortfolioView() {
                     <div className="relative h-[240px] w-[200px] overflow-hidden rounded-2xl border border-white/10 sm:h-[300px] sm:w-[248px]">
                       <img
                         src="/ilgizar-portfolio-photo.webp"
-                        alt="Илгизар Мухамадиев"
+                        alt={copy.brandName}
                         className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/15" />
                       <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/75 px-3 py-1.5 backdrop-blur-md">
                         <span className="font-mono text-[10px] font-semibold text-slate-200">
-                          AI-интеграции · B2B
+                          {copy.hero.photoBadge}
                         </span>
                         <span className="h-2 w-2 rounded-full bg-emerald-400" />
                       </div>
@@ -597,7 +557,7 @@ export function PortfolioView() {
                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 text-xs font-extrabold text-slate-950 shadow-[0_0_24px_rgba(251,191,36,0.22)] transition duration-300 hover:bg-amber-300 sm:text-sm"
                   >
                     <Briefcase className="h-4 w-4" />
-                    Посмотреть резюме на HH.ru
+                    {copy.hero.hhButton}
                     <ArrowUpRight className="h-4 w-4 opacity-75" />
                   </a>
                   <a
@@ -606,13 +566,13 @@ export function PortfolioView() {
                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-6 text-xs font-bold text-slate-100 transition duration-300 hover:border-cyan-400/40 hover:bg-white/[0.09] sm:text-sm"
                   >
                     <Download className="h-4 w-4 text-cyan-400" />
-                    Скачать резюме (.pdf)
+                    {copy.hero.pdfButton}
                   </a>
                   <a
                     href="#cases"
                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-transparent px-5 text-xs font-semibold text-slate-300 transition hover:border-white/20 hover:text-white sm:text-sm"
                   >
-                    Смотреть кейсы
+                    {copy.hero.casesButton}
                     <ArrowRight className="h-4 w-4" />
                   </a>
                 </div>
@@ -620,7 +580,7 @@ export function PortfolioView() {
 
               {/* Лента ключевых цифр (Telemetry Strip) */}
               <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                {HERO_TELEMETRY.map((item) => (
+                {copy.hero.telemetry.map((item) => (
                   <div
                     key={item.label}
                     className="rounded-2xl border border-white/[0.08] bg-slate-900/45 p-4 linear-specular"
@@ -643,7 +603,11 @@ export function PortfolioView() {
 
             {/* 02. STRENGTHS SECTION */}
             <section id="strengths" className="scroll-mt-20 py-14 md:py-18">
-              <StrengthsShowcase activeRole={activeRole} onRoleChange={setActiveRole} />
+              <StrengthsShowcase
+                activeRole={activeRole}
+                onRoleChange={setActiveRole}
+                locale={locale}
+              />
             </section>
 
             <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
@@ -654,14 +618,13 @@ export function PortfolioView() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-400">
-                      03 · Кейсы и эффект ИИ
+                      {copy.casesSection.eyebrow}
                     </p>
                     <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
-                      Проекты в фокусе
+                      {copy.casesSection.heading}
                     </h2>
                     <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
-                      Откройте любую карточку: внутри есть интерактивное сравнение «До и После внедрения ИИ»,
-                      схема контура и ключевые инженерные решения.
+                      {copy.casesSection.description}
                     </p>
                   </div>
 
@@ -670,7 +633,7 @@ export function PortfolioView() {
                     onClick={() => setShowAllCases((prev) => !prev)}
                     className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-white/12 bg-slate-900/75 px-3.5 py-2 font-mono text-xs font-semibold text-slate-200 transition hover:border-amber-400/40 hover:text-amber-300 cursor-pointer sm:self-end"
                   >
-                    {showAllCases ? 'Показать фокус под роль (5)' : 'Показать все кейсы (6)'}
+                    {showAllCases ? copy.casesSection.showRoleFocus : copy.casesSection.showAll}
                   </button>
                 </div>
               </Reveal>
@@ -678,7 +641,7 @@ export function PortfolioView() {
               <LayoutGroup>
                 <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
                   {displayedCaseIds.map((caseId, idx) => {
-                    const project = CASES_BY_ID[caseId]
+                    const project = casesById[caseId]
                     const visual = CASE_VISUALS[caseId]
                     if (!project || !visual) return null
 
@@ -696,6 +659,7 @@ export function PortfolioView() {
                         spotlightColor={visual.spotlightColor}
                         onOpen={setSelectedCaseId}
                         featured={isFeatured}
+                        locale={locale}
                       />
                     )
                   })}
@@ -703,8 +667,7 @@ export function PortfolioView() {
               </LayoutGroup>
 
               <div className="mt-6 rounded-xl border border-white/[0.08] bg-slate-900/40 px-4 py-3.5 text-sm leading-relaxed text-slate-400">
-                Исходный код, архитектурные схемы и дашборды сохранены. На собеседовании разберу структуру БД,
-                очереди и код или подниму релевантный прототип на демо-стенде к созвону.
+                {copy.casesSection.demoDisclaimer}
               </div>
             </section>
 
@@ -714,14 +677,13 @@ export function PortfolioView() {
             <section id="experience" className="scroll-mt-20 py-14 md:py-18">
               <Reveal>
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-amber-400">
-                  04 · Карьера
+                  {copy.experienceSection.eyebrow}
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
-                  Опыт работы и управление командами
+                  {copy.experienceSection.heading}
                 </h2>
                 <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
-                  6+ лет управления IT- и операционными командами, 2 года B2B-продаж и внедрений в СКБ Контур и
-                  коммерческая поставка AI-систем под ключ.
+                  {copy.experienceSection.description}
                 </p>
               </Reveal>
 
@@ -732,7 +694,7 @@ export function PortfolioView() {
                   onActiveIndexChange={setExperienceActiveIdx}
                 />
 
-                {EXPERIENCE_TIMELINE.map((item, idx) => {
+                {copy.experienceSection.items.map((item, idx) => {
                   const isReached = idx <= experienceActiveIdx
                   const isCurrent = idx === experienceActiveIdx
                   return (
@@ -808,10 +770,10 @@ export function PortfolioView() {
                 <div className="mt-5 flex items-start gap-3.5 rounded-2xl border border-white/[0.08] bg-slate-900/45 px-5 py-4 text-sm leading-relaxed text-slate-300">
                   <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" />
                   <span>
-                    <strong className="text-white">Образование:</strong> среднее специальное (СПО КГАМТ, 2013),
-                    специальность «Программное обеспечение вычислительной техники и автоматизированных систем».{' '}
-                    <strong className="text-white">Английский:</strong> A1 (чтение техдокументации и работа с
-                    промптами через ИИ-инструменты).
+                    <strong className="text-white">{copy.experienceSection.educationLabel}</strong>{' '}
+                    {copy.experienceSection.educationText}{' '}
+                    <strong className="text-white">{copy.experienceSection.englishLabel}</strong>{' '}
+                    {copy.experienceSection.englishText}
                   </span>
                 </div>
               </Reveal>
@@ -823,20 +785,18 @@ export function PortfolioView() {
             <section id="comparison" className="scroll-mt-20 py-14 md:py-18">
               <Reveal>
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-400">
-                  05 · Формат взаимодействия
+                  {copy.teamValueSection.eyebrow}
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
-                  Ценность инженерной сборки с ИИ для команды
+                  {copy.teamValueSection.heading}
                 </h2>
                 <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
-                  Не противопоставляю себя классической разработке, а закрываю разрыв между бизнесом, аналитикой
-                  и AI-интеграциями. Беру на себя прототипы, связки API и проверку гипотез, оставляя команде
-                  чистую схему БД, миграции и тесты.
+                  {copy.teamValueSection.description}
                 </p>
               </Reveal>
 
               <Reveal delay={60}>
-                <TeamValueMatrix />
+                <TeamValueMatrix locale={locale} />
               </Reveal>
             </section>
 
@@ -846,14 +806,13 @@ export function PortfolioView() {
             <section id="process" className="scroll-mt-20 py-14 md:py-18">
               <Reveal>
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-amber-400">
-                  06 · Методология
+                  {copy.processSection.eyebrow}
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
-                  Как я веду задачу от идеи до запуска
+                  {copy.processSection.heading}
                 </h2>
                 <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
-                  Последовательный инженерный цикл: от формализации ТЗ и контрактов данных до автотестов и
-                  контролируемого релиза.
+                  {copy.processSection.description}
                 </p>
               </Reveal>
 
@@ -865,8 +824,8 @@ export function PortfolioView() {
                 />
 
                 <div className="relative z-10 space-y-4">
-                  {PROCESS_STEPS.map((step, idx) => {
-                    const StepIcon = step.icon
+                  {copy.processSection.steps.map((step, idx) => {
+                    const StepIcon = PROCESS_STEP_ICONS[step.iconKey]
                     const isReached = idx <= processActiveIdx
                     const isCurrent = idx === processActiveIdx
                     return (
@@ -924,18 +883,18 @@ export function PortfolioView() {
             <section id="tech-stack" className="scroll-mt-20 py-14 md:py-18">
               <Reveal>
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-400">
-                  07 · Технологии
+                  {copy.techStackSection.eyebrow}
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
-                  Рабочий стек технологий
+                  {copy.techStackSection.heading}
                 </h2>
                 <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
-                  Честная матрица: базовые инженерные и аналитические компетенции плюс технологии для сборки сервисов с ИИ.
+                  {copy.techStackSection.description}
                 </p>
               </Reveal>
 
               <Reveal delay={60}>
-                <TechStackMatrix onOpenCase={setSelectedCaseId} />
+                <TechStackMatrix onOpenCase={setSelectedCaseId} locale={locale} />
               </Reveal>
             </section>
 
@@ -952,15 +911,14 @@ export function PortfolioView() {
                   <div className="relative z-10">
                     <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      Готов к созвону и разбору задач
+                      {copy.ctaSection.badge}
                     </span>
 
                     <h2 className="mt-4 max-w-2xl font-display text-2xl font-bold leading-tight text-white sm:text-3xl">
-                      Обсудим ваши процессы и роль в команде
+                      {copy.ctaSection.heading}
                     </h2>
                     <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-[15px]">
-                      Напишите в Telegram или на почту. Разберем архитектуру коммерческих кейсов, обсудим ваши
-                      сценарии, а при необходимости я подниму рабочее демо на стенде к созвону.
+                      {copy.ctaSection.description}
                     </p>
 
                     <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -971,7 +929,7 @@ export function PortfolioView() {
                         className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-amber-400 px-6 py-4 text-sm font-extrabold text-slate-950 shadow-[0_0_26px_rgba(251,191,36,0.28)] transition duration-300 hover:bg-amber-300"
                       >
                         <MessageCircleMore className="h-4.5 w-4.5" />
-                        Написать в Telegram: {TELEGRAM_HANDLE}
+                        {copy.ctaSection.telegramCta} {TELEGRAM_HANDLE}
                       </a>
                       <a
                         href={`mailto:${CONTACT_EMAIL}`}
@@ -1000,7 +958,7 @@ export function PortfolioView() {
                   height={20}
                   className="h-5 w-5 shrink-0 rounded-md border border-amber-400/25 object-cover"
                 />
-                Илгизар Мухамадиев · ilgizar.ru
+                {copy.footer.brandLine}
               </span>
               <span className="font-mono" suppressHydrationWarning>© {new Date().getFullYear()}</span>
             </div>
@@ -1010,21 +968,21 @@ export function PortfolioView() {
                 onClick={() => setActiveModal('policy')}
                 className="transition hover:text-slate-300 cursor-pointer"
               >
-                Конфиденциальность (152-ФЗ)
+                {copy.footer.policyButton}
               </button>
               <button
                 type="button"
                 onClick={() => setActiveModal('cookie')}
                 className="transition hover:text-slate-300 cursor-pointer"
               >
-                Cookie
+                {copy.footer.cookieButton}
               </button>
               <button
                 type="button"
                 onClick={() => setCookieSettingsOpen(true)}
                 className="transition hover:text-amber-300 cursor-pointer"
               >
-                Настройки cookie
+                {copy.footer.cookieSettingsButton}
               </button>
             </div>
           </div>
@@ -1035,6 +993,7 @@ export function PortfolioView() {
           caseData={selectedCaseObj}
           isOpen={selectedCaseId !== null}
           onClose={handleCloseDrawer}
+          locale={locale}
         />
 
         {/* 152-ФЗ Cookie Consent & Yandex.Metrika 115133656 */}
@@ -1043,10 +1002,11 @@ export function PortfolioView() {
           onCloseForceOpen={() => setCookieSettingsOpen(false)}
           onOpenPolicy={() => setActiveModal('policy')}
           onOpenCookiePolicy={() => setActiveModal('cookie')}
+          locale={locale}
         />
 
         {/* Policy / Cookie Modal */}
-        <LegalModal activeModal={activeModal} onClose={handleCloseLegalModal} />
+        <LegalModal activeModal={activeModal} onClose={handleCloseLegalModal} locale={locale} />
       </div>
     </MotionConfig>
   )

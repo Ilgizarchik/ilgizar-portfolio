@@ -12,30 +12,71 @@ import {
   Sparkles,
 } from 'lucide-react'
 import type { CaseStudy } from '@/data/cases'
+import type { Locale } from '@/lib/site'
 
 interface BeforeAfterShowcaseProps {
   caseData: CaseStudy
+  locale?: Locale
 }
 
-const COPY = {
-  badgeAi: 'Эффект внедрения ИИ',
-  badgeArch: 'Эффект архитектуры',
-  tabImpact: 'До и После',
-  tabPipeline: 'Схема контура',
-  modeBeforeAi: 'До ИИ',
-  modeAfterAi: 'После ИИ',
-  modeBeforeArch: 'До внедрения',
-  modeAfterArch: 'После внедрения',
-  baselineBadge: 'Базовый уровень',
-  replay: 'Повторить',
-  beforePrefix: 'Было:',
-  afterPrefix: 'Стало:',
-  pipelineHint: 'Нажмите на любой этап, чтобы посмотреть детали работы контура',
-  autoLabel: 'Живой поток',
-} as const
+const COPY: Record<
+  Locale,
+  {
+    badgeAi: string
+    badgeArch: string
+    tabImpact: string
+    tabPipeline: string
+    modeBeforeAi: string
+    modeAfterAi: string
+    modeBeforeArch: string
+    modeAfterArch: string
+    baselineBadge: string
+    replay: string
+    beforePrefix: string
+    afterPrefix: string
+    pipelineHint: string
+    autoLabel: string
+    stepPrefix: string
+  }
+> = {
+  ru: {
+    badgeAi: 'Эффект внедрения ИИ',
+    badgeArch: 'Эффект архитектуры',
+    tabImpact: 'До и После',
+    tabPipeline: 'Схема контура',
+    modeBeforeAi: 'До ИИ',
+    modeAfterAi: 'После ИИ',
+    modeBeforeArch: 'До внедрения',
+    modeAfterArch: 'После внедрения',
+    baselineBadge: 'Базовый уровень',
+    replay: 'Повторить',
+    beforePrefix: 'Было:',
+    afterPrefix: 'Стало:',
+    pipelineHint: 'Нажмите на любой этап, чтобы посмотреть детали работы контура',
+    autoLabel: 'Живой поток',
+    stepPrefix: 'ШАГ',
+  },
+  en: {
+    badgeAi: 'AI Implementation Impact',
+    badgeArch: 'Architecture Impact',
+    tabImpact: 'Before & After',
+    tabPipeline: 'Pipeline Flow',
+    modeBeforeAi: 'Before AI',
+    modeAfterAi: 'With AI',
+    modeBeforeArch: 'Before',
+    modeAfterArch: 'After',
+    baselineBadge: 'Baseline',
+    replay: 'Replay',
+    beforePrefix: 'Before:',
+    afterPrefix: 'After:',
+    pipelineHint: 'Click any stage to inspect pipeline architecture details',
+    autoLabel: 'Live Flow',
+    stepPrefix: 'STEP',
+  },
+}
 
-export function BeforeAfterShowcase({ caseData }: BeforeAfterShowcaseProps) {
-  const copy = COPY
+export function BeforeAfterShowcase({ caseData, locale = 'ru' }: BeforeAfterShowcaseProps) {
+  const copy = COPY[locale]
   const isAiCase = (caseData.comparisonType ?? 'ai') === 'ai'
   const badgeLabel = isAiCase ? copy.badgeAi : copy.badgeArch
   const modeBeforeLabel = isAiCase ? copy.modeBeforeAi : copy.modeBeforeArch
@@ -435,7 +476,7 @@ export function BeforeAfterShowcase({ caseData }: BeforeAfterShowcaseProps) {
                             isActive ? 'text-amber-300' : 'text-slate-500'
                           }`}
                         >
-                          ШАГ {step.stage}
+                          {copy.stepPrefix} {step.stage}
                         </span>
                         <span className="rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
                           {step.tag}

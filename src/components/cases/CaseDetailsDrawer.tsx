@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, CheckCircle2, Mail, Send, Server, Sparkles, X } from 'lucide-react'
 import type { CaseStudy } from '@/data/cases'
-import { CONTACT_EMAIL, TELEGRAM_URL } from '@/lib/site'
+import { CONTACT_EMAIL, TELEGRAM_URL, type Locale } from '@/lib/site'
 import { AnimatedMetric } from '@/components/ui/MotionPrimitives'
 import { BeforeAfterShowcase } from './BeforeAfterShowcase'
 import { CaseVisualPreview } from './CaseVisualPreview'
@@ -14,28 +14,59 @@ interface CaseDetailsDrawerProps {
   caseData: CaseStudy | null
   isOpen: boolean
   onClose: () => void
+  locale?: Locale
 }
 
-const DRAWER_COPY = {
-  closeLabel: 'Закрыть',
-  problem: 'Задача и контекст',
-  solution: 'Что собрано в системе',
-  results: 'Ключевые показатели',
-  tech: 'Технологический стек',
-  architecture: 'Архитектура и инженерные решения',
-  ctaTitle: 'Хотите разобрать этот кейс на собеседовании?',
-  ctaText:
-    'Покажу схемы архитектуры, структуру БД и ключевые узлы кода на созвоне. При необходимости подниму рабочий прототип на демо-стенде к встрече.',
-  telegram: 'Написать в Telegram',
-  email: 'Написать на почту',
-} as const
+const DRAWER_COPY: Record<
+  Locale,
+  {
+    closeLabel: string
+    problem: string
+    solution: string
+    results: string
+    tech: string
+    architecture: string
+    ctaTitle: string
+    ctaText: string
+    telegram: string
+    email: string
+  }
+> = {
+  ru: {
+    closeLabel: 'Закрыть',
+    problem: 'Задача и контекст',
+    solution: 'Что собрано в системе',
+    results: 'Ключевые показатели',
+    tech: 'Технологический стек',
+    architecture: 'Архитектура и инженерные решения',
+    ctaTitle: 'Хотите разобрать этот кейс на собеседовании?',
+    ctaText:
+      'Покажу схемы архитектуры, структуру БД и ключевые узлы кода на созвоне. При необходимости подниму рабочий прототип на демо-стенде к встрече.',
+    telegram: 'Написать в Telegram',
+    email: 'Написать на почту',
+  },
+  en: {
+    closeLabel: 'Close',
+    problem: 'Problem & Context',
+    solution: 'System Implementation',
+    results: 'Key Metrics',
+    tech: 'Tech Stack',
+    architecture: 'Architecture & Engineering Decisions',
+    ctaTitle: 'Want to review this case live on an interview call?',
+    ctaText:
+      'I can walk through architecture diagrams, DB schemas, and key runtime modules on our call, or spin up a live demo environment beforehand.',
+    telegram: 'Message on Telegram',
+    email: 'Send Email',
+  },
+}
 
 export function CaseDetailsDrawer({
   caseData,
   isOpen,
   onClose,
+  locale = 'ru',
 }: CaseDetailsDrawerProps) {
-  const copy = DRAWER_COPY
+  const copy = DRAWER_COPY[locale]
   const dialogRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
@@ -232,7 +263,7 @@ export function CaseDetailsDrawer({
               </section>
 
               {/* Интерактивный блок «До и После внедрения ИИ» + «Схема контура» */}
-              <BeforeAfterShowcase caseData={caseData} />
+              <BeforeAfterShowcase caseData={caseData} locale={locale} />
 
               {/* Задача и контекст */}
               <motion.section
