@@ -1,557 +1,722 @@
-import type { Locale } from '@/lib/site';
+export type ImpactMetric = {
+  label: string
+  beforeValue: string
+  afterValue: string
+  beforePercent: number
+  afterPercent: number
+  deltaBadge: string
+  direction: 'lower-is-better' | 'higher-is-better'
+}
+
+export type PipelineStep = {
+  id: string
+  stage: string
+  title: string
+  detail: string
+  tag: string
+}
 
 export type CaseStudy = {
-    id: string;
-    title: string;
-    shortTitle: string;
-    description: string;
-    category: string;
-    isFlagship?: boolean;
-    roleSummary: string;
-    resultSummary: string;
-    cardTheme?: 'default' | 'premium-control' | 'content-ops';
-    accentColor: string;
-    gridSpan?: string;
-    bgImage?: string;
-    altText?: string;
+  id: string
+  title: string
+  shortTitle: string
+  description: string
+  category: string
+  isFlagship?: boolean
+  comparisonType?: 'ai' | 'architecture'
+  roleSummary: string
+  accentColor: string
+  accentHex: string
 
-    // Бизнес-часть
-    problem: string;
-    solution: string[];
-    results: { label: string; value: string }[];
-    cardHighlights: { label: string; value: string }[];
+  // Ключевой визуальный показатель на Bento-карточке
+  heroMetric: {
+    value: string
+    label: string
+    beforeShort: string
+    afterShort: string
+    beforeBar: number
+    afterBar: number
+    deltaBadge: string
+  }
 
-    // Техническая часть
-    technologies: string[];
-    architectureOptions: string[];
-};
+  // Интерактивный блок «До / После внедрения» и схема контура внутри Drawer
+  impactComparison: {
+    headline: string
+    summary: string
+    metrics: ImpactMetric[]
+    pipelineSteps: PipelineStep[]
+  }
 
-export const CASES_SECTION_COPY: Record<
-    Locale,
-    {
-        titleLead: string;
-        titleAccent: string;
-        description: string;
-    }
-> = {
-    ru: {
-        titleLead: 'Кейсы',
-        titleAccent: 'и результаты',
-        description:
-            'Показываю, как AI-платформы, мультиагентные пайплайны и интеграции сокращают ручную работу, ускоряют процессы и дают измеримый бизнес-эффект.',
-    },
-    en: {
-        titleLead: 'Cases',
-        titleAccent: 'and results',
-        description:
-            'A selection of systems where AI platforms, agents, and integrations reduced manual work, accelerated operations, and produced measurable business impact.',
-    },
-};
+  // Бизнес-часть
+  problem: string
+  solution: string[]
+  results: { label: string; value: string }[]
 
-export const CASES_DATA_RU: CaseStudy[] = [
-    {
-        id: 'ainews',
-        shortTitle: 'AI News Control Center',
-        title: 'AI News Control Center — коммерческая AI-платформа',
-        description:
-            'Коммерческая AI-платформа полного цикла по ТЗ и допсоглашениям: Hybrid RAG с изоляцией данных, очередь publish_jobs с ретраями и дистрибуция в 10+ внешних API и CMS.',
-        category: 'Коммерческая AI-платформа · Flagship',
-        isFlagship: true,
-        roleSummary:
-            'Проектирование архитектуры БД и Hybrid RAG, постановка ТЗ, интеграция 10+ внешних API/CMS, очередь publish_jobs с ретраями, RLS/RBAC и покрытие 60+ автотестами.',
-        resultSummary:
-            'Экономия до 90% времени команды · выпуск в 10+ API/CMS < 60 сек · 50+ миграций и 60+ автотестов',
-        cardTheme: 'content-ops',
-        accentColor: 'from-orange-500 to-amber-300',
-        gridSpan: 'md:col-span-2 md:row-span-2',
-        bgImage: '/images/cases/ainews-bg-opt.png',
-        altText: 'Интерфейс коммерческой платформы AI News Control Center с Hybrid RAG и очередью публикаций',
-        problem:
-            'Коммерческий проект по ТЗ и допсоглашениям: команде требовалась единая надёжная AI-платформа для полного цикла работы с источниками, корпоративной базой знаний, редакционным согласованием и дистрибуцией материалов в 10+ каналов и CMS — со строгой изоляцией воркспейсов и контролируемыми релизами.',
-        solution: [
-            'Hybrid RAG и изоляция рабочих пространств: Загрузка PDF и документов в pgvector, строгая изоляция данных по воркспейсам через Supabase RLS и RBAC, раздельное управление API-ключами.',
-            'AI Gate и интеграция 10+ внешних API/CMS: Скоринг релевантности входящих источников, мультиформатная адаптация и публикация в Telegram (MTProto через Pyrogram + Bot API как резервный транспорт), VK, Яндекс.Дзен (изолированные профили Playwright/CDP для публикации и аналитики), OpenCart CMS, Threads, Facebook, X, MAX, RSS и TGStat.',
-            'Очередь publish_jobs и Human-in-the-Loop: Асинхронная очередь задач с ретраями (retry), статусами (blocked / partial / cancelled), журналом диагностики (publish_job_events), фиксированным расписанием и пошаговым согласованием (черновик -> проверка -> публикация).',
-        ],
-        results: [
-            { label: 'Экономия времени команды', value: 'До 90%' },
-            { label: 'Выпуск в 10+ API / CMS', value: '< 60 сек' },
-            { label: 'Автотесты / SQL-миграции', value: '60+ / 50+' },
-        ],
-        cardHighlights: [
-            { label: 'Коммерческая поставка', value: 'По ТЗ в закрытый контур заказчика' },
-            { label: 'Надёжность', value: '59 тест-файлов, 50+ миграций, RLS/RBAC' },
-        ],
-        technologies: [
-            'Next.js 16',
-            'React 19',
-            'TypeScript',
-            'Supabase (PostgreSQL, pgvector, RLS)',
-            'AI SDK / OpenRouter',
-            'Python',
-            'Playwright',
-            'Pyrogram MTProto',
-            'Docker',
-        ],
-        architectureOptions: [
-            'Коммерческая поставка по ТЗ и допсоглашениям с контролируемым релизным циклом',
-            'Hybrid RAG (pgvector) с изоляцией данных по воркспейсам на уровне Supabase RLS / RBAC',
-            'Асинхронная очередь publish_jobs с ретраями, статусами и журналом диагностики publish_job_events',
-            'Python Bridge: Telegram MTProto (Pyrogram), изолированные Playwright/CDP-профили для Дзена и OpenCart CMS',
-            '50+ SQL-миграций и 59 тест-файлов (60+ автотестов на Node test runner)',
-        ],
-    },
-    {
-        id: 'medbot',
-        shortTitle: 'AI-Регистратура',
-        title: 'AI-регистратура для частного медицинского центра',
-        description:
-            'Интеллектуальный AI-ассистент для клиники: приём текстовых и голосовых обращений 24/7, RAG по прайсу и зонам выезда, запись на приём и панель контроля для администраторов.',
-        category: 'Медицина и автоматизация',
-        roleSummary:
-            'Проектирование сценария на 75+ узлах, диалоговой логики по базе клиники, распознавания голосовых сообщений и панели контроля для администраторов.',
-        resultSummary:
-            'Автоматизация до 85% первичных обращений · рост ночной записи на 40% · обработка в 5 раз быстрее',
-        accentColor: 'from-sky-500 to-cyan-300',
-        gridSpan: 'md:col-span-1 md:row-span-1',
-        bgImage: '/images/cases/medbot-bg-opt.png',
-        altText: 'ИИ-регистратура для медицинской клиники: автоматизация записи и ответов в Telegram',
-        problem:
-            'Администраторы тратили часы на типовые ответы в Telegram: стоимость услуг, состав процедур, районы выезда врача, запись и разбор голосовых сообщений. Из-за пиковой нагрузки ответы задерживались, а ночные обращения обрабатывались только утром.',
-        solution: [
-            'Сценарий на 75+ узлах и распознавание речи: Обработка текста и голосовых сообщений (Whisper) с извлечением медицинских сущностей (симптомы, желаемые даты), проверкой зоны выезда по картам и расчётом стоимости.',
-            'Диалоговый сценарий записи 24/7: Ассистент отвечает строго по прайс-листу и базе знаний клиники, собирает имя, телефон, адрес и детали обращения.',
-            'Панель мониторинга и Hand-off: Отказоустойчивое сохранение заявок в PostgreSQL (Retry Logic) и передача готовой карточки пациента администратору в веб-панель.',
-        ],
-        results: [
-            { label: 'Первичных обращений', value: 'До 85%' },
-            { label: 'Рост ночной записи', value: '+40%' },
-            { label: 'Обработка заявок', value: 'В 5 раз быстрее' },
-        ],
-        cardHighlights: [
-            { label: 'Сценарий', value: '75+ узлов, текст + голос 24/7' },
-            { label: 'Эффект', value: 'Администратор получает готовую карточку' },
-        ],
-        technologies: ['n8n', 'Node.js', 'PostgreSQL', 'Telegram Bot API', 'LLM API', 'Whisper', 'Tailwind CSS'],
-        architectureOptions: [
-            'Оркестрация сценария на 75+ узлов в n8n с проверкой зоны выезда и расчётом прайса',
-            'Распознавание голосовых сообщений (Whisper) и извлечение сущностей диалога',
-            'Сохранение заявок в PostgreSQL с Retry Logic и живая веб-панель с передачей на администратора',
-        ],
-    },
-    {
-        id: 'sales-agent',
-        shortTitle: 'Мультиагентный конвейер',
-        title: 'Мультиагентный ИИ-конвейер лидогенерации',
-        description:
-            'Мультиагентная система поиска заказов, подбора релевантных кейсов через динамический RAG, самокоррекции предложений и Human-in-the-Loop подтверждения в Telegram.',
-        category: 'Мультиагентные системы',
-        roleSummary:
-            'Проектирование мультиагентного графа LangGraph (Scout, Writer, Critic), динамического RAG на pgvector, телеметрии Langfuse и контроля через Telegram.',
-        resultSummary:
-            'Конверсия в диалог 30% · подготовка отклика за ~1.5 мин вместо 15 · экономия до 6 часов/день',
-        accentColor: 'from-violet-500 to-fuchsia-300',
-        gridSpan: 'md:col-span-1 md:row-span-1',
-        altText: 'Мультиагентный ИИ-конвейер для поиска заказов и подготовки персонализированных откликов',
-        problem:
-            'На фриланс-биржах критична скорость и релевантность отклика. Ручной мониторинг и написание персонального предложения с подбором кейсов занимали 15–20 минут на заказ и до 6 часов в день.',
-        solution: [
-            'Граф состояний LangGraph (Scout -> Writer -> Critic): Агент Scout фильтрует заказы по бюджету и критериям, Writer подбирает кейсы через RAG и пишет черновик, Critic проверяет текст по 15+ параметрам с циклом самокоррекции до 3 итераций.',
-            'Динамический RAG и надёжность: Автоматическое сохранение успешных кейсов в PostgreSQL + pgvector, персистентность графа через SQLite-чекпоинтер и валидация схем через Pydantic AI.',
-            'Human-in-the-Loop и наблюдаемость: Бот в Telegram (aiogram) присылает готовый отклик на подтверждение в один клик, а стоимость и качество генераций отслеживаются в Langfuse.',
-        ],
-        results: [
-            { label: 'Конверсия в диалог', value: '30%' },
-            { label: 'Экономия времени', value: 'До 6 ч/день' },
-            { label: 'Скорость отклика', value: '~1.5 мин' },
-        ],
-        cardHighlights: [
-            { label: 'Архитектура', value: 'Scout -> Writer -> Critic (до 3 итераций)' },
-            { label: 'Контроль', value: 'Human-in-the-Loop в Telegram + Langfuse' },
-        ],
-        technologies: [
-            'Python 3.13',
-            'LangGraph',
-            'Pydantic AI',
-            'Playwright',
-            'PostgreSQL + pgvector',
-            'SQLite',
-            'aiogram',
-            'Langfuse',
-        ],
-        architectureOptions: [
-            'Мультиагентный StateGraph (Scout, Writer, Critic) с циклом самокоррекции до 3 итераций',
-            'Динамический RAG на PostgreSQL + pgvector и SQLite-чекпоинтер для восстановления после сбоев',
-            'Браузерная автоматизация Playwright с управлением сессиями и телеметрия вызовов в Langfuse',
-        ],
-    },
-    {
-        id: 'saas-hub',
-        shortTitle: 'Central Automation Hub',
-        title: 'Central Automation Hub — Multi-tenant SaaS-платформа',
-        description:
-            'Мультиарендная SaaS-архитектура для управления сетью независимых сайтов с ИИ-консультантами, изоляцией клиентских данных и единым CRM-контуром.',
-        category: 'SaaS-архитектура и ИИ',
-        roleSummary:
-            'Проектирование мультиарендной БД (Data Isolation), маршрутизации по доменам, RAG-ассистентов и передачи сложных диалогов оператору (Hand-off).',
-        resultSummary:
-            'Запуск нового проекта в 10 раз быстрее (часы вместо недель) · изоляция БД и Hand-off в CRM',
-        accentColor: 'from-emerald-400 to-teal-300',
-        gridSpan: 'md:col-span-1 md:row-span-1',
-        altText: 'Multi-tenant SaaS-платформа для управления сетью сайтов и ИИ-агентами',
-        problem:
-            'При масштабировании сети проектов запуск каждого нового сайта с ИИ-логикой требовал отдельного кода, серверов и баз данных. Это раздувало бюджет на поддержку и дробило аналитику заявок.',
-        solution: [
-            'Multi-tenant Data Isolation: Единое приложение обслуживает сеть независимых проектов с изоляцией данных на уровне СУБД и централизованными скриптами миграций.',
-            'Domain-based Routing: Платформа определяет проект по входящему домену и автоматически подключает нужную конфигурацию дизайна и базы знаний.',
-            'Контроль ответов и Hand-off в CRM: ИИ-агенты отвечают строго по базе знаний проекта (RAG), а нестандартные и сложные обращения передают оператору с сохранением полного контекста диалога.',
-        ],
-        results: [
-            { label: 'Запуск нового проекта', value: 'В 10 раз быстрее' },
-            { label: 'Изоляция данных', value: 'Multi-tenant' },
-            { label: 'Контроль ответов', value: 'RAG + Hand-off' },
-        ],
-        cardHighlights: [
-            { label: 'SaaS', value: 'Изоляция данных по клиентам и роутинг по доменам' },
-            { label: 'Скорость', value: 'Развёртывание за часы вместо недель' },
-        ],
-        technologies: ['Next.js', 'React', 'Node.js', 'PostgreSQL', 'Drizzle / Prisma', 'Docker', 'Reverse Proxy'],
-        architectureOptions: [
-            'Изоляция клиентских данных на уровне СУБД (Multi-tenant Data Isolation) и единые миграции',
-            'Domain-based Routing: определение проекта по домену и загрузка конфигурации ИИ-агента',
-            'Контроль релевантности по базе знаний (RAG) и передача сложных диалогов человеку (Hand-off в CRM)',
-        ],
-    },
-    {
-        id: 'urfirma-ai',
-        shortTitle: 'Legal AI Consultant',
-        title: 'Юридический сайт с AI-консультантом и CRM-контуром',
-        description:
-            'Веб-платформа для юридической компании с RAG-ассистентом, памятью диалога, автоматическим извлечением данных лида и единой панелью управления заявками.',
-        category: 'RAG и квалификация лидов',
-        roleSummary:
-            'Декомпозиция воронки, проектирование RAG-ассистента с памятью диалога, модуля извлечения сущностей и централизованной панели заявок.',
-        resultSummary:
-            'Приём и первичная квалификация обращений 24/7 · передача карточки лида в CRM за ~2 сек',
-        cardTheme: 'premium-control',
-        accentColor: 'from-amber-500 to-yellow-200',
-        gridSpan: 'md:col-span-1 md:row-span-2',
-        bgImage: '/images/cases/legal-bg-opt.png',
-        altText: 'Сайт юридической компании с RAG-консультантом и автоматической квалификацией лидов',
-        problem:
-            'Посетители юридического сайта задают десятки типовых вопросов перед тем, как оставить заявку, а контакты терялись между сайтом, чатом, мессенджерами и CRM из-за отсутствия единого контура обработки.',
-        solution: [
-            'RAG-консультант с памятью диалога: Ассистент отвечает по базе законов и кейсов компании, удерживает контекст беседы и ведёт пользователя к целевому шагу.',
-            'Автоматическое извлечение сущностей: Система структурирует из свободной речи контакты, суть проблемы и параметры обращения без громоздких анкет.',
-            'Единая панель и CRM-интеграция: Квалифицированная карточка лида автоматически передаётся в централизованную админку и CRM по вебхукам.',
-        ],
-        results: [
-            { label: 'Приём обращений', value: '24/7' },
-            { label: 'Передача лида в CRM', value: '~2 сек' },
-            { label: 'Контур управления', value: '1 админка' },
-        ],
-        cardHighlights: [
-            { label: 'Автоматизация', value: 'RAG-консультация, квалификация и CRM-поток' },
-            { label: 'Эффект', value: 'Лид попадает в единую панель за ~2 сек' },
-        ],
-        technologies: ['Next.js', 'React', 'Vercel AI SDK', 'RAG', 'PostgreSQL', 'Supabase', 'Webhooks / CRM'],
-        architectureOptions: [
-            'Память диалога и RAG-поиск по юридической базе знаний и кейсам компании',
-            'Извлечение структурированных сущностей (контакты, суть запроса, бюджет) из свободной речи',
-            'Централизованная панель заявок с маршрутизацией и передачей в CRM по вебхукам',
-        ],
-    },
-    {
-        id: 'drevo',
-        shortTitle: 'Genealogy Viz Platform',
-        title: 'Платформа семейных архивов и визуализации графа связей',
-        description:
-            'Цифровая платформа для семейных архивов: интерактивный граф на бесконечном холсте, карточки персон, хранение документов и расчёт степени родства по алгоритмам BFS/DFS.',
-        category: 'Платформы и визуализация данных',
-        roleSummary:
-            'Проектирование модульной архитектуры (Data Hooks / Computation / UI), бесконечного холста ReactFlow и графовых алгоритмов расчёта родства (BFS/DFS).',
-        resultSummary:
-            'Стабильный рендеринг графов 1000+ узлов без просадки FPS · расчёт связей BFS/DFS',
-        accentColor: 'from-emerald-600 to-teal-400',
-        gridSpan: 'md:col-span-1 md:row-span-1',
-        bgImage: '/images/cases/drevo-bg-opt.png',
-        altText: 'Интерактивное генеалогическое древо и платформа для хранения семейных архивов',
-        problem:
-            'Таблицы и простые списки перестают работать, когда в семейном архиве сотни персон, документы, фотографии и сложные пересекающиеся ветви поколений.',
-        solution: [
-            'Интерактивный холст (Custom Layouting Engine): Бесконечный холст на ReactFlow с математической моделью распределения узлов и поколений без пересечения линий.',
-            'Графовые алгоритмы родства (BFS/DFS): Автоматический поиск кратчайшего пути между персонами и генерация понятного текстового описания степени родства.',
-            'Модульная архитектура: Разделение логики на Data Hooks (состояние), Computation Layer (расчёт связей) и Presentation Layer (интерфейс) для стабильной работы на больших графах.',
-        ],
-        results: [
-            { label: 'Узлов без лагов', value: '1000+' },
-            { label: 'Поиск родства', value: 'BFS / DFS' },
-            { label: 'Архитектура', value: '3 модуля' },
-        ],
-        cardHighlights: [
-            { label: 'Алгоритмы', value: 'BFS/DFS и автовыравнивание ветвей' },
-            { label: 'Масштаб', value: '1000+ персон без потери скорости' },
-        ],
-        technologies: ['Next.js', 'TypeScript', 'ReactFlow', 'Supabase', 'PostgreSQL'],
-        architectureOptions: [
-            'Разделение на Data Hooks, Computation Layer и Presentation Layer вместо перегруженного монолита',
-            'Custom Layouting Engine для автоматического выравнивания ветвей и поколений без пересечений',
-            'Алгоритмы поиска в графе (BFS/DFS) для вычисления кратчайшего пути родства',
-        ],
-    },
-];
+  // Техническая часть
+  technologies: string[]
+  architectureOptions: string[]
+}
 
-export const CASES_DATA_EN: CaseStudy[] = [
-    {
-        id: 'ainews',
-        shortTitle: 'AI News Control Center',
-        title: 'AI News Control Center — Commercial AI Platform',
-        description:
-            'Commercial full-cycle AI platform delivered to specification: Hybrid RAG with workspace isolation, async publish_jobs queue with retries, and 10+ external API/CMS integrations.',
-        category: 'Commercial AI Platform · Flagship',
-        isFlagship: true,
-        roleSummary:
-            'DB & Hybrid RAG architecture, technical specs, 10+ API/CMS integrations, async publish_jobs queue with retries, RLS/RBAC, and 60+ automated tests.',
-        resultSummary:
-            'Up to 90% time saved · 10+ API/CMS publishing < 60 sec · 50+ migrations & 60+ autotests',
-        cardTheme: 'content-ops',
-        accentColor: 'from-orange-500 to-amber-300',
-        gridSpan: 'md:col-span-2 md:row-span-2',
-        bgImage: '/images/cases/ainews-bg-opt.png',
-        altText: 'AI News Control Center interface with Hybrid RAG and publishing queue',
-        problem:
-            'Delivered under commercial technical specifications and addenda: the team needed a reliable AI platform for source aggregation, isolated workspace knowledge bases, editorial approval, and distribution across 10+ external channels and CMS systems.',
-        solution: [
-            'Hybrid RAG & workspace isolation: PDF/document ingestion into pgvector, strict workspace isolation via Supabase RLS and RBAC, and scoped API key management.',
-            'AI Gate & 10+ external API/CMS integrations: Relevance scoring, multi-format adaptation, and publishing to Telegram (Pyrogram MTProto + Bot API fallback), VK, Yandex Dzen (isolated Playwright/CDP profiles), OpenCart CMS, Threads, Facebook, X, MAX, RSS, and TGStat.',
-            'Async publish_jobs queue & Human-in-the-Loop: Retryable job queue with blocked/partial/cancelled statuses, diagnostic event logs (publish_job_events), fixed schedules, and multi-stage approval.',
-        ],
-        results: [
-            { label: 'Team time saved', value: 'Up to 90%' },
-            { label: '10+ API / CMS release', value: '< 60 sec' },
-            { label: 'Autotests / Migrations', value: '60+ / 50+' },
-        ],
-        cardHighlights: [
-            { label: 'Delivery', value: 'Commercial delivery in client perimeter' },
-            { label: 'Reliability', value: '59 test files, 50+ migrations, RLS/RBAC' },
-        ],
-        technologies: [
-            'Next.js 16',
-            'React 19',
-            'TypeScript',
-            'Supabase (PostgreSQL, pgvector, RLS)',
-            'AI SDK / OpenRouter',
-            'Python',
-            'Playwright',
-            'Pyrogram MTProto',
-            'Docker',
-        ],
-        architectureOptions: [
-            'Commercial delivery under specs & addenda with controlled release discipline',
-            'Hybrid RAG (pgvector) with workspace isolation via Supabase RLS / RBAC',
-            'Async publish_jobs queue with retries, statuses, and publish_job_events diagnostics',
-            'Python Bridge: Telegram MTProto (Pyrogram), isolated Playwright/CDP profiles, OpenCart CMS',
-            '50+ SQL migrations and 59 test files (60+ automated tests on Node test runner)',
-        ],
+export const CASES_DATA: CaseStudy[] = [
+  {
+    id: 'ainews',
+    shortTitle: 'AI News Control Center',
+    title: 'AI News Control Center: коммерческая AI-платформа',
+    description:
+      'Коммерческая AI-платформа полного цикла по ТЗ и допсоглашениям: Hybrid RAG с изоляцией данных, очередь publish_jobs с ретраями и дистрибуция в 10+ внешних API и CMS.',
+    category: 'Коммерческая AI-платформа · Flagship',
+    isFlagship: true,
+    roleSummary:
+      'Спроектировал архитектуру БД и Hybrid RAG, написал ТЗ, интегрировал 10+ внешних API и CMS, собрал очередь publish_jobs с ретраями, настроил RLS/RBAC и покрыл критичную логику 60+ автотестами.',
+    accentColor: 'from-amber-400 to-orange-500',
+    accentHex: '#f59e0b',
+    heroMetric: {
+      value: 'До 90%',
+      label: 'экономия ручного времени команды',
+      beforeShort: 'Ручной цикл по 10+ площадкам',
+      afterShort: 'Очередь publish_jobs < 60 сек',
+      beforeBar: 96,
+      afterBar: 12,
+      deltaBadge: '-90% рутины',
     },
-    {
-        id: 'medbot',
-        shortTitle: 'AI Receptionist',
-        title: 'AI Receptionist for a Private Medical Center',
-        description:
-            'AI clinic assistant handling 24/7 text and voice inquiries, knowledge-base RAG, appointment booking, and administrator monitoring dashboard.',
-        category: 'Healthcare & Automation',
-        roleSummary:
-            '75+ node workflow design, clinic knowledge-base dialogue logic, voice recognition, and admin monitoring dashboard.',
-        resultSummary: 'Up to 85% primary inquiries automated · +40% night bookings · 5x faster processing',
-        accentColor: 'from-sky-500 to-cyan-300',
-        gridSpan: 'md:col-span-1 md:row-span-1',
-        bgImage: '/images/cases/medbot-bg-opt.png',
-        altText: 'AI receptionist for medical clinics with automated booking and voice handling',
-        problem:
-            'Clinic administrators spent hours answering repetitive Telegram inquiries about pricing, treatment details, visit zones, and voice messages, delaying responses and missing night bookings.',
-        solution: [
-            '75+ node orchestration & voice recognition: Text and voice handling (Whisper) with entity extraction, map-based visit zone checks, and pricing calculation.',
-            '24/7 booking flow: Context-aware dialogue strictly grounded in the clinic price list and knowledge base.',
-            'Admin panel & handoff: Retry-safe PostgreSQL storage and structured patient cards handed off to clinic staff.',
-        ],
-        results: [
-            { label: 'Primary inquiries', value: 'Up to 85%' },
-            { label: 'Night bookings', value: '+40%' },
-            { label: 'Processing speed', value: '5x faster' },
-        ],
-        cardHighlights: [
-            { label: 'Workflow', value: '75+ nodes, text + voice 24/7' },
-            { label: 'Impact', value: 'Structured patient cards for staff' },
-        ],
-        technologies: ['n8n', 'Node.js', 'PostgreSQL', 'Telegram Bot API', 'LLM API', 'Whisper', 'Tailwind CSS'],
-        architectureOptions: [
-            '75+ node n8n orchestration with visit-zone and pricing checks',
-            'Voice message transcription (Whisper) and entity extraction',
-            'PostgreSQL persistence with retry logic and admin handoff panel',
-        ],
+    impactComparison: {
+      headline: 'От ручной рутины по 10+ площадкам к управляемой AI-платформе',
+      summary:
+        'Собрали единый закрытый контур по ТЗ: источники проходят через AI Gate и базу знаний Hybrid RAG, редактор утверждает черновик, а асинхронная очередь рассылает материалы с ретраями и логом событий.',
+      metrics: [
+        {
+          label: 'Доля ручной работы команды',
+          beforeValue: '100% ручная подготовка и перенос',
+          afterValue: 'Экономия до 90% времени',
+          beforePercent: 98,
+          afterPercent: 12,
+          deltaBadge: '-90% времени',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Выпуск в 10+ внешних API и CMS',
+          beforeValue: 'Поочередный ручной постинг',
+          afterValue: '< 60 сек через publish_jobs',
+          beforePercent: 92,
+          afterPercent: 14,
+          deltaBadge: '< 60 сек',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Контроль релизов и миграций',
+          beforeValue: 'Ручные правки без автопроверок',
+          afterValue: '60+ автотестов и 50+ SQL-миграций',
+          beforePercent: 18,
+          afterPercent: 96,
+          deltaBadge: '59 тест-файлов',
+          direction: 'higher-is-better',
+        },
+      ],
+      pipelineSteps: [
+        {
+          id: 'ingest',
+          stage: '01',
+          title: 'Источники и Hybrid RAG',
+          detail:
+            'Загрузка PDF, RSS и TGStat в pgvector с изоляцией данных по воркспейсам через Supabase RLS и RBAC.',
+          tag: 'pgvector · RLS',
+        },
+        {
+          id: 'gate',
+          stage: '02',
+          title: 'AI Gate и адаптация',
+          detail:
+            'Оценка релевантности материала и адаптация форматов под требования каждой площадки с проверкой ограничений.',
+          tag: 'AI SDK · OpenRouter',
+        },
+        {
+          id: 'hitl',
+          stage: '03',
+          title: 'Human-in-the-Loop',
+          detail:
+            'Пошаговое согласование (черновик -> проверка -> публикация) и расписание fixed_schedule без неконтролируемого автопостинга.',
+          tag: 'Контроль качества',
+        },
+        {
+          id: 'publish',
+          stage: '04',
+          title: 'Очередь publish_jobs',
+          detail:
+            'Асинхронная доставка с ретраями, статусами и логом publish_job_events в 10+ API/CMS (Telegram MTProto, VK, Дзен CDP, OpenCart и др.).',
+          tag: '10+ API / CMS',
+        },
+      ],
     },
-    {
-        id: 'sales-agent',
-        shortTitle: 'Multi-Agent Pipeline',
-        title: 'Multi-Agent AI Lead Generation Pipeline',
-        description:
-            'Multi-agent LangGraph pipeline for order scouting, dynamic pgvector RAG proposal drafting, self-critique, and Telegram Human-in-the-Loop approval.',
-        category: 'Multi-Agent Systems',
-        roleSummary:
-            'LangGraph StateGraph (Scout, Writer, Critic), dynamic pgvector RAG, Langfuse telemetry, and Telegram approval workflow.',
-        resultSummary: '30% reply-to-dialogue rate · ~1.5 min response vs 15 min · up to 6h/day saved',
-        accentColor: 'from-violet-500 to-fuchsia-300',
-        gridSpan: 'md:col-span-1 md:row-span-1',
-        altText: 'Multi-agent AI lead generation pipeline',
-        problem:
-            'Manual monitoring and writing tailored proposals on freelance platforms took 15–20 minutes per lead and up to 6 hours daily.',
-        solution: [
-            'LangGraph StateGraph (Scout -> Writer -> Critic): Automated order filtering, RAG-backed drafting, and critic checks across 15+ criteria with up to 3 self-correction loops.',
-            'Dynamic RAG & persistence: PostgreSQL + pgvector case memory, SQLite state checkpointer, and Pydantic AI schema validation.',
-            'Human-in-the-Loop & telemetry: One-click Telegram approval (aiogram) and cost/quality tracing in Langfuse.',
-        ],
-        results: [
-            { label: 'Dialogue conversion', value: '30%' },
-            { label: 'Time saved', value: 'Up to 6h/day' },
-            { label: 'Response speed', value: '~1.5 min' },
-        ],
-        cardHighlights: [
-            { label: 'Pipeline', value: 'Scout -> Writer -> Critic (up to 3 loops)' },
-            { label: 'Control', value: 'Telegram HITL + Langfuse telemetry' },
-        ],
-        technologies: [
-            'Python 3.13',
-            'LangGraph',
-            'Pydantic AI',
-            'Playwright',
-            'PostgreSQL + pgvector',
-            'SQLite',
-            'aiogram',
-            'Langfuse',
-        ],
-        architectureOptions: [
-            'Multi-agent StateGraph (Scout, Writer, Critic) with up to 3 self-correction iterations',
-            'Dynamic RAG on PostgreSQL + pgvector with SQLite failure checkpointer',
-            'Playwright session automation and Langfuse telemetry',
-        ],
+    problem:
+      'Коммерческий заказ по ТЗ и допсоглашениям. Команде нужна была единая AI-платформа для работы с источниками, корпоративной базой знаний, редакционным согласованием и дистрибуцией материалов в 10+ каналов и CMS. Критичными условиями были строгая изоляция воркспейсов и контролируемые релизы.',
+    solution: [
+      'Hybrid RAG и изоляция рабочих пространств: Настроил загрузку PDF и документов в pgvector, строгую изоляцию данных по воркспейсам через Supabase RLS и RBAC, а также раздельное управление API-ключами.',
+      'AI Gate и интеграция 10+ внешних API/CMS: Реализовал скоринг релевантности источников, мультиформатную адаптацию и публикацию в Telegram (MTProto через Pyrogram + Bot API как резервный транспорт), VK, Яндекс.Дзен (изолированные профили Playwright/CDP для публикации и аналитики), OpenCart CMS, Threads, Facebook, X, MAX, RSS и TGStat.',
+      'Очередь publish_jobs и Human-in-the-Loop: Собрал асинхронную очередь задач с ретраями, статусами (blocked / partial / cancelled), журналом диагностики publish_job_events, фиксированным расписанием и пошаговым согласованием (черновик -> проверка -> публикация).',
+    ],
+    results: [
+      { label: 'Экономия времени команды', value: 'До 90%' },
+      { label: 'Выпуск в 10+ API / CMS', value: '< 60 сек' },
+      { label: 'Автотесты / SQL-миграции', value: '60+ / 50+' },
+    ],
+    technologies: [
+      'Next.js 16',
+      'React 19',
+      'TypeScript',
+      'Supabase (PostgreSQL, pgvector, RLS)',
+      'AI SDK / OpenRouter',
+      'Python',
+      'Playwright',
+      'Pyrogram MTProto',
+      'Docker',
+    ],
+    architectureOptions: [
+      'Коммерческая поставка по ТЗ и допсоглашениям с контролируемым релизным циклом',
+      'Hybrid RAG (pgvector) с изоляцией данных по воркспейсам на уровне Supabase RLS / RBAC',
+      'Асинхронная очередь publish_jobs с ретраями, статусами и журналом диагностики publish_job_events',
+      'Python Bridge: Telegram MTProto (Pyrogram), изолированные Playwright/CDP-профили для Дзена и OpenCart CMS',
+      '50+ SQL-миграций и 59 тест-файлов (60+ автотестов на Node test runner)',
+    ],
+  },
+  {
+    id: 'medbot',
+    shortTitle: 'AI-Регистратура',
+    title: 'AI-регистратура для частного медицинского центра',
+    description:
+      'Ассистент клиники в Telegram: прием текстовых и голосовых обращений 24/7, ответы строго по прайсу и зонам выезда, запись на прием и веб-панель для администраторов.',
+    category: 'Медицина и автоматизация',
+    roleSummary:
+      'Спроектировал сценарий на 75+ узлах в n8n, диалоговую логику по базе клиники, распознавание голосовых сообщений и веб-панель контроля для администраторов.',
+    accentColor: 'from-cyan-400 to-sky-500',
+    accentHex: '#22d3ee',
+    heroMetric: {
+      value: 'До 85%',
+      label: 'первичных вопросов закрывает бот',
+      beforeShort: 'Ответы вручную и пауза ночью',
+      afterShort: '24/7 запись (+40% ночью), 5x быстрее',
+      beforeBar: 94,
+      afterBar: 18,
+      deltaBadge: '+40% ночью',
     },
-    {
-        id: 'saas-hub',
-        shortTitle: 'Central Automation Hub',
-        title: 'Central Automation Hub — Multi-tenant SaaS Platform',
-        description:
-            'Multi-tenant SaaS architecture for managing independent sites with isolated databases, domain routing, RAG assistants, and CRM handoff.',
-        category: 'SaaS Architecture & AI',
-        roleSummary:
-            'Multi-tenant DB isolation, domain-based routing, RAG assistants, and human handoff to CRM.',
-        resultSummary: '10x faster site launch (hours vs weeks) · multi-tenant isolation & CRM handoff',
-        accentColor: 'from-emerald-400 to-teal-300',
-        gridSpan: 'md:col-span-1 md:row-span-1',
-        altText: 'Multi-tenant SaaS platform for websites and AI agents',
-        problem:
-            'Launching separate codebases, servers, and databases for each new site with AI agents inflated operational costs and fragmented lead analytics.',
-        solution: [
-            'Multi-tenant Data Isolation: Single core serving isolated client databases with centralized migration scripts.',
-            'Domain-based Routing: Automatic project resolution by incoming domain with tenant-specific configuration.',
-            'Grounded RAG & CRM Handoff: Assistants answer strictly from tenant knowledge bases and escalate complex dialogues to human operators with full context.',
-        ],
-        results: [
-            { label: 'Launch speed', value: '10x faster' },
-            { label: 'Data isolation', value: 'Multi-tenant' },
-            { label: 'Answer control', value: 'RAG + Hand-off' },
-        ],
-        cardHighlights: [
-            { label: 'SaaS', value: 'Tenant DB isolation and domain routing' },
-            { label: 'Speed', value: 'Deploy new projects in hours vs weeks' },
-        ],
-        technologies: ['Next.js', 'React', 'Node.js', 'PostgreSQL', 'Drizzle / Prisma', 'Docker', 'Reverse Proxy'],
-        architectureOptions: [
-            'Database-level multi-tenant data isolation with unified migration scripts',
-            'Domain-based layout and AI agent profile routing',
-            'Knowledge-base grounded answers (RAG) and graceful human handoff to CRM',
-        ],
+    impactComparison: {
+      headline: 'Мгновенная обработка заявок 24/7 вместо очередей в чате',
+      summary:
+        'Пациенты часто пишут вечером или отправляют голосовые сообщения. Сценарий в n8n сам расшифровывает речь, проверяет прайс и зону выезда врача, а администратору отдает готовую карточку.',
+      metrics: [
+        {
+          label: 'Ручная нагрузка на регистратуру',
+          beforeValue: '100% первичных чатов вручную',
+          afterValue: 'До 85% обращений закрывает бот',
+          beforePercent: 100,
+          afterPercent: 15,
+          deltaBadge: '85% авто',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Запись пациентов в ночное время',
+          beforeValue: 'Заявки ждали администратора до утра',
+          afterValue: 'Рост ночной записи на 40%',
+          beforePercent: 40,
+          afterPercent: 86,
+          deltaBadge: '+40% записей',
+          direction: 'higher-is-better',
+        },
+        {
+          label: 'Скорость разбора одной заявки',
+          beforeValue: 'Ручная сверка прайса и адреса',
+          afterValue: 'В 5 раз быстрее с готовой карточкой',
+          beforePercent: 90,
+          afterPercent: 18,
+          deltaBadge: '5x быстрее',
+          direction: 'lower-is-better',
+        },
+      ],
+      pipelineSteps: [
+        {
+          id: 'intake',
+          stage: '01',
+          title: 'Текст и голос 24/7',
+          detail:
+            'Прием сообщений через Telegram Webhooks и расшифровка аудио пациентов через модуль распознавания речи.',
+          tag: 'Telegram · Audio',
+        },
+        {
+          id: 'n8n',
+          stage: '02',
+          title: 'Оркестрация (75+ узлов)',
+          detail:
+            'Извлечение симптомов и желаемых дат, проверка района выезда врача по картам и расчет стоимости по прайсу клиники.',
+          tag: 'n8n · 75+ узлов',
+        },
+        {
+          id: 'db',
+          stage: '03',
+          title: 'PostgreSQL + Retry Logic',
+          detail:
+            'Сохранение карточки пациента (имя, телефон, адрес, детали) с логикой повторных попыток при сетевых сбоях.',
+          tag: 'PostgreSQL',
+        },
+        {
+          id: 'handoff',
+          stage: '04',
+          title: 'Веб-панель администратора',
+          detail:
+            'Живой мониторинг обращений и быстрая передача нестандартных вопросов живому сотруднику (Hand-off).',
+          tag: 'Admin UI',
+        },
+      ],
     },
-    {
-        id: 'urfirma-ai',
-        shortTitle: 'Legal AI Consultant',
-        title: 'Law Firm Website with AI Assistant and CRM Loop',
-        description:
-            'Legal web platform with a memory-enabled RAG consultant, automatic lead entity extraction, and centralized request management.',
-        category: 'RAG & Lead Qualification',
-        roleSummary:
-            'Funnel decomposition, memory-enabled RAG assistant, entity extraction, and centralized CRM admin loop.',
-        resultSummary: '24/7 primary intake & qualification · lead card handoff to CRM in ~2 sec',
-        cardTheme: 'premium-control',
-        accentColor: 'from-amber-500 to-yellow-200',
-        gridSpan: 'md:col-span-1 md:row-span-2',
-        bgImage: '/images/cases/legal-bg-opt.png',
-        altText: 'Law firm website with RAG assistant and lead qualification',
-        problem:
-            'Visitors ask dozens of recurring legal questions before converting, and leads were scattered across site forms, chat, messengers, and CRM.',
-        solution: [
-            'Memory-enabled RAG assistant: Answers from legal knowledge and firm cases while keeping dialogue context.',
-            'Entity extraction: Extracts contact info, case context, and parameters from free-form conversation.',
-            'Centralized CRM loop: Routes qualified lead cards into one admin panel and CRM via webhooks.',
-        ],
-        results: [
-            { label: 'Lead intake', value: '24/7' },
-            { label: 'CRM handoff', value: '~2 sec' },
-            { label: 'Control loop', value: '1 admin panel' },
-        ],
-        cardHighlights: [
-            { label: 'Flow', value: 'RAG Q&A, qualification, and CRM routing' },
-            { label: 'Impact', value: 'Lead card lands in ~2 sec' },
-        ],
-        technologies: ['Next.js', 'React', 'Vercel AI SDK', 'RAG', 'PostgreSQL', 'Supabase', 'Webhooks / CRM'],
-        architectureOptions: [
-            'Dialogue memory and RAG over legal knowledge base',
-            'Structured contact and intent extraction from natural language',
-            'Centralized admin panel with webhook CRM routing',
-        ],
+    problem:
+      'Администраторы тратили часы на однотипные вопросы в Telegram: стоимость услуг, состав процедур, районы выезда врача, запись и прослушивание голосовых. В часы пик ответы задерживались, а ночные заявки разбирались только утром.',
+    solution: [
+      'Сценарий на 75+ узлах и распознавание речи: Настроил обработку текста и голосовых сообщений с извлечением симптомов и дат, проверкой зоны выезда по картам и расчетом цены.',
+      'Диалоговая запись 24/7: Ассистент сверяется строго с прайсом и базой знаний клиники, собирает имя, телефон, адрес и детали обращения.',
+      'Панель мониторинга и Hand-off: Настроил сохранение заявок в PostgreSQL с Retry Logic и передачу готовой карточки пациента администратору в веб-панель.',
+    ],
+    results: [
+      { label: 'Первичных обращений', value: 'До 85%' },
+      { label: 'Рост ночной записи', value: '+40%' },
+      { label: 'Обработка заявок', value: 'В 5 раз быстрее' },
+    ],
+    technologies: ['n8n', 'Node.js', 'PostgreSQL', 'Telegram Bot API', 'LLM API', 'Whisper', 'Tailwind CSS'],
+    architectureOptions: [
+      'Оркестрация сценария на 75+ узлов в n8n с проверкой зоны выезда и расчетом прайса',
+      'Распознавание голосовых сообщений (Whisper) и извлечение сущностей диалога',
+      'Сохранение заявок в PostgreSQL с Retry Logic и живая веб-панель с передачей на администратора',
+    ],
+  },
+  {
+    id: 'sales-agent',
+    shortTitle: 'Мультиагентный конвейер',
+    title: 'Мультиагентный ИИ-конвейер лидогенерации',
+    description:
+      'Единая эволюционная система поиска заказов на фриланс-биржах: подбор кейсов через динамический RAG, самокоррекция отклика ИИ-критиком и подтверждение в Telegram.',
+    category: 'Мультиагентные системы',
+    roleSummary:
+      'Спроектировал мультиагентный граф LangGraph (Scout, Writer, Critic), динамический RAG на pgvector, телеметрию Langfuse и Human-in-the-Loop контроль через Telegram.',
+    accentColor: 'from-violet-400 to-fuchsia-400',
+    accentHex: '#a78bfa',
+    heroMetric: {
+      value: '~1.5 мин',
+      label: 'на персональный отклик вместо 15 мин',
+      beforeShort: '15-20 мин и до 6 ч/день вручную',
+      afterShort: '~1.5 мин · 30% конверсия в диалог',
+      beforeBar: 94,
+      afterBar: 10,
+      deltaBadge: '10x быстрее',
     },
-    {
-        id: 'drevo',
-        shortTitle: 'Genealogy Viz Platform',
-        title: 'Family Archive and Relationship Graph Platform',
-        description:
-            'Interactive genealogy platform with infinite ReactFlow canvas, person archive cards, and BFS/DFS kinship calculation.',
-        category: 'Platforms & Data Viz',
-        roleSummary:
-            'Modular architecture (Data Hooks / Computation / UI), infinite ReactFlow canvas, and BFS/DFS graph traversal.',
-        resultSummary: 'Smooth rendering of 1000+ graph nodes without FPS drops · BFS/DFS kinship engine',
-        accentColor: 'from-emerald-600 to-teal-400',
-        gridSpan: 'md:col-span-1 md:row-span-1',
-        bgImage: '/images/cases/drevo-bg-opt.png',
-        altText: 'Interactive family tree and genealogy visualization platform',
-        problem:
-            'Flat lists and spreadsheets break down when managing hundreds of people, archival documents, and complex cross-generational branches.',
-        solution: [
-            'Custom Layouting Engine: Infinite ReactFlow canvas distributing nodes cleanly without overlapping edges.',
-            'BFS/DFS kinship algorithms: Shortest-path graph traversal generating human-readable relationship descriptions.',
-            'Modular 3-layer design: Clean separation of Data Hooks, Computation Layer, and Presentation Layer.',
-        ],
-        results: [
-            { label: 'Nodes without lag', value: '1000+' },
-            { label: 'Kinship search', value: 'BFS / DFS' },
-            { label: 'Architecture', value: '3 layers' },
-        ],
-        cardHighlights: [
-            { label: 'Algorithms', value: 'BFS/DFS and collision-free layouting' },
-            { label: 'Scale', value: '1000+ people at smooth FPS' },
-        ],
-        technologies: ['Next.js', 'TypeScript', 'ReactFlow', 'Supabase', 'PostgreSQL'],
-        architectureOptions: [
-            'Modular Data Hooks, Computation Layer, and Presentation Layer separation',
-            'Custom Layouting Engine for collision-free generational graphs',
-            'BFS/DFS graph search for automatic kinship path calculation',
-        ],
+    impactComparison: {
+      headline: 'Сжатие цикла отклика в 10 раз с защитой от шаблонов',
+      summary:
+        'Две последовательные итерации одной системы лидогенерации: от базового графа LangGraph до конвейера с динамическим pgvector RAG, валидацией Pydantic AI и телеметрией в Langfuse.',
+      metrics: [
+        {
+          label: 'Подготовка персонального отклика',
+          beforeValue: '15-20 мин ручного разбора и текста',
+          afterValue: '~1.5 мин с подбором кейсов (RAG)',
+          beforePercent: 95,
+          afterPercent: 10,
+          deltaBadge: '10x быстрее',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Ежедневная рутина на бирже',
+          beforeValue: 'До 6 часов на мониторинг и отклики',
+          afterValue: 'Проверка и клик в Telegram (HITL)',
+          beforePercent: 90,
+          afterPercent: 15,
+          deltaBadge: '-6 ч/день',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Конверсия отклика в диалог',
+          beforeValue: 'Шаблонные отклики без проверки',
+          afterValue: '30% конверсия (Critic по 15+ пунктам)',
+          beforePercent: 26,
+          afterPercent: 86,
+          deltaBadge: '30% в диалог',
+          direction: 'higher-is-better',
+        },
+      ],
+      pipelineSteps: [
+        {
+          id: 'scout',
+          stage: '01',
+          title: 'Агент Scout',
+          detail:
+            'Мониторинг ленты через Playwright с управлением сессиями и отсев заказов по бюджету, стеку и стоп-словам.',
+          tag: 'Playwright · Фильтр',
+        },
+        {
+          id: 'writer',
+          stage: '02',
+          title: 'Агент Writer + RAG',
+          detail:
+            'Поиск релевантных прошлых кейсов и успешных откликов в PostgreSQL + pgvector и сборка адресного черновика.',
+          tag: 'pgvector RAG',
+        },
+        {
+          id: 'critic',
+          stage: '03',
+          title: 'Агент Critic (до 3 циклов)',
+          detail:
+            'Проверка текста по 15+ критериям качества и схемам Pydantic AI с циклом самокоррекции и SQLite-чекпоинтером.',
+          tag: 'LangGraph · Critic',
+        },
+        {
+          id: 'telegram',
+          stage: '04',
+          title: 'Telegram HITL + Langfuse',
+          detail:
+            'Готовый текст приходит в Telegram (aiogram) на подтверждение в 1 клик. Стоимость и качество шагов пишутся в Langfuse.',
+          tag: 'HITL · Langfuse',
+        },
+      ],
     },
-];
-
-export const CASES_DATA_BY_LOCALE: Record<Locale, CaseStudy[]> = {
-    ru: CASES_DATA_RU,
-    en: CASES_DATA_EN,
-};
-
-export const CASES_DATA = CASES_DATA_RU;
+    problem:
+      'На фриланс-биржах решает скорость и точность попадания в задачу. Ручной поиск проектов, подбор релевантных кейсов и написание адресного отклика занимали 15-20 минут на заявку и до 6 часов в день.',
+    solution: [
+      'Граф состояний LangGraph (Scout -> Writer -> Critic): Scout отсеивает заказы по бюджету и критериям, Writer подбирает кейсы через RAG и пишет черновик, Critic проверяет текст по 15+ параметрам с циклом самокоррекции до 3 итераций.',
+      'Динамический RAG и устойчивость: Настроил автоматическое сохранение успешных откликов в PostgreSQL + pgvector, персистентность шагов через SQLite-чекпоинтер и валидацию схем через Pydantic AI.',
+      'Human-in-the-Loop и телеметрия: Telegram-бот на aiogram присылает готовый отклик на подтверждение в один клик, а стоимость и трассировка вызовов пишутся в Langfuse.',
+    ],
+    results: [
+      { label: 'Конверсия в диалог', value: '30%' },
+      { label: 'Экономия времени', value: 'До 6 ч/день' },
+      { label: 'Скорость отклика', value: '~1.5 мин' },
+    ],
+    technologies: [
+      'Python 3.13',
+      'LangGraph',
+      'Pydantic AI',
+      'Playwright',
+      'PostgreSQL + pgvector',
+      'SQLite',
+      'aiogram',
+      'Langfuse',
+    ],
+    architectureOptions: [
+      'Мультиагентный StateGraph (Scout, Writer, Critic) с циклом самокоррекции до 3 итераций',
+      'Динамический RAG на PostgreSQL + pgvector и SQLite-чекпоинтер для восстановления после сбоев',
+      'Браузерная автоматизация Playwright с управлением сессиями и телеметрия вызовов в Langfuse',
+    ],
+  },
+  {
+    id: 'saas-hub',
+    shortTitle: 'Central Automation Hub',
+    title: 'Central Automation Hub: Multi-tenant SaaS-платформа',
+    description:
+      'Мультиарендная SaaS-архитектура для сети независимых сайтов с ИИ-консультантами, изоляцией клиентских БД, маршрутизацией по доменам и Hand-off в CRM.',
+    category: 'SaaS-архитектура и ИИ',
+    roleSummary:
+      'Спроектировал мультиарендную БД (Data Isolation), маршрутизацию по доменам, RAG-ассистентов и сценарий передачи сложных диалогов оператору (Hand-off).',
+    accentColor: 'from-emerald-400 to-teal-300',
+    accentHex: '#34d399',
+    heroMetric: {
+      value: '10x',
+      label: 'ускорение запуска новых сайтов',
+      beforeShort: 'Недели на отдельный код и сервер',
+      afterShort: 'Часы на едином multi-tenant ядре',
+      beforeBar: 95,
+      afterBar: 12,
+      deltaBadge: 'Часы vs недели',
+    },
+    impactComparison: {
+      headline: 'Единое SaaS-ядро вместо десятков разрозненных сайтов',
+      summary:
+        'Вместо копирования репозиториев и ручной настройки серверов под каждый проект платформа определяет клиента по домену, изолирует его БД и подключает нужную базу знаний RAG.',
+      metrics: [
+        {
+          label: 'Запуск нового сайта с ИИ-агентом',
+          beforeValue: 'Недели на сборку, БД и деплой',
+          afterValue: 'Часы на едином ядре (в 10 раз быстрее)',
+          beforePercent: 95,
+          afterPercent: 12,
+          deltaBadge: '10x быстрее',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Обслуживание и миграции БД',
+          beforeValue: 'Отдельные инстансы и ручные правки',
+          afterValue: 'Единые скрипты миграций и Data Isolation',
+          beforePercent: 88,
+          afterPercent: 18,
+          deltaBadge: 'Multi-tenant',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Контроль качества ответов ИИ',
+          beforeValue: 'Свободные ответы без эскалации',
+          afterValue: 'Строгий RAG по базе + Hand-off в CRM',
+          beforePercent: 30,
+          afterPercent: 94,
+          deltaBadge: 'RAG + Hand-off',
+          direction: 'higher-is-better',
+        },
+      ],
+      pipelineSteps: [
+        {
+          id: 'routing',
+          stage: '01',
+          title: 'Domain-based Routing',
+          detail:
+            'Reverse Proxy и роутер определяют проект по входящему домену и подгружают нужный конфиг дизайна и агента.',
+          tag: 'Domain Routing',
+        },
+        {
+          id: 'isolation',
+          stage: '02',
+          title: 'Data Isolation в PostgreSQL',
+          detail:
+            'Динамическое переключение изолированных баз клиентов и централизованные скрипты одновременных миграций.',
+          tag: 'PostgreSQL · SaaS',
+        },
+        {
+          id: 'rag',
+          stage: '03',
+          title: 'RAG-агент проекта',
+          detail:
+            'Ассистент консультирует строго по базе знаний конкретного клиента без утечки контекста между проектами.',
+          tag: 'Scoped RAG',
+        },
+        {
+          id: 'crm',
+          stage: '04',
+          title: 'Hand-off в CRM',
+          detail:
+            'При нестандартном вопросе или готовности к сделке диалог передается оператору с полной историей контекста.',
+          tag: 'CRM Hand-off',
+        },
+      ],
+    },
+    problem:
+      'При расширении сети проектов каждый новый сайт с ИИ-логикой требовал отдельного кода, серверов и баз данных. Это раздувало расходы на поддержку и дробило аналитику заявок.',
+    solution: [
+      'Multi-tenant Data Isolation: Одно ядро обслуживает сеть независимых проектов с изоляцией данных на уровне СУБД и общими скриптами миграций.',
+      'Domain-based Routing: Платформа определяет проект по входящему домену и автоматически подгружает нужный дизайн и профиль ИИ-агента.',
+      'Контроль ответов и Hand-off в CRM: Ассистенты отвечают строго по базе знаний проекта (RAG), а сложные обращения передают оператору с сохранением полного контекста диалога.',
+    ],
+    results: [
+      { label: 'Запуск нового проекта', value: '10x быстрее' },
+      { label: 'Изоляция данных', value: 'Multi-tenant' },
+      { label: 'Контроль ответов', value: 'RAG + Hand-off' },
+    ],
+    technologies: ['Next.js', 'React', 'Node.js', 'PostgreSQL', 'Drizzle / Prisma', 'Docker', 'Reverse Proxy'],
+    architectureOptions: [
+      'Изоляция клиентских данных на уровне СУБД (Multi-tenant Data Isolation) и единые миграции',
+      'Domain-based Routing: определение проекта по домену и загрузка конфигурации ИИ-агента',
+      'Контроль релевантности по базе знаний (RAG) и передача сложных диалогов человеку (Hand-off в CRM)',
+    ],
+  },
+  {
+    id: 'urfirma-ai',
+    shortTitle: 'Legal AI Consultant',
+    title: 'Юридический сайт с AI-консультантом и CRM-контуром',
+    description:
+      'Веб-платформа для юридической компании: RAG-консультант с памятью диалога, автоизвлечение контактов и сути запроса, передача карточки в CRM за ~2 сек.',
+    category: 'RAG и квалификация лидов',
+    roleSummary:
+      'Декомпозировал воронку, спроектировал RAG-ассистента с памятью диалога, модуль извлечения сущностей и централизованную панель заявок.',
+    accentColor: 'from-amber-400 to-yellow-300',
+    accentHex: '#fbbf24',
+    heroMetric: {
+      value: '~2 сек',
+      label: 'передача готового лида в CRM',
+      beforeShort: 'Потеря заявок между чатами и формами',
+      afterShort: 'Квалификация 24/7 и карточка за ~2 сек',
+      beforeBar: 86,
+      afterBar: 10,
+      deltaBadge: '24/7 · ~2 сек',
+    },
+    impactComparison: {
+      headline: 'От разрозненных заявок к квалификации и CRM-карточке за ~2 секунды',
+      summary:
+        'Посетитель получает ответ по базе законов и кейсов прямо в диалоге без длинных анкет, а система сама собирает контакты, суть проблемы и отправляет структурированный лид в CRM.',
+      metrics: [
+        {
+          label: 'Доступность первичной консультации',
+          beforeValue: 'Только в рабочие часы офиса',
+          afterValue: 'Прием и квалификация 24/7',
+          beforePercent: 35,
+          afterPercent: 100,
+          deltaBadge: '24/7 онлайн',
+          direction: 'higher-is-better',
+        },
+        {
+          label: 'Передача карточки лида в CRM',
+          beforeValue: 'Ручной перенос из форм и чатов',
+          afterValue: 'Автоматически за ~2 сек по вебхуку',
+          beforePercent: 85,
+          afterPercent: 10,
+          deltaBadge: '~2 сек',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Сбор вводных от клиента',
+          beforeValue: 'Длинные формы и потеря контекста',
+          afterValue: 'Извлечение сущностей из диалога + 1 админка',
+          beforePercent: 78,
+          afterPercent: 18,
+          deltaBadge: '1 админка',
+          direction: 'lower-is-better',
+        },
+      ],
+      pipelineSteps: [
+        {
+          id: 'chat',
+          stage: '01',
+          title: 'Чат с памятью диалога',
+          detail:
+            'Пользователь задает вопрос свободным языком 24/7, система удерживает контекст беседы без повторных уточнений.',
+          tag: 'Vercel AI SDK',
+        },
+        {
+          id: 'legal-rag',
+          stage: '02',
+          title: 'Юридический RAG',
+          detail:
+            'Поиск релевантных норм и кейсов компании из базы знаний, чтобы ответы оставались предметными.',
+          tag: 'RAG · PostgreSQL',
+        },
+        {
+          id: 'extract',
+          stage: '03',
+          title: 'Извлечение сущностей',
+          detail: 'Автоматическое выделение контактов, бюджета и сути проблемы прямо из текста диалога.',
+          tag: 'Entity Extraction',
+        },
+        {
+          id: 'webhook',
+          stage: '04',
+          title: 'CRM Webhook (~2 сек)',
+          detail: 'Квалифицированная карточка лида мгновенно попадает в единую панель управления и CRM.',
+          tag: 'Webhooks · CRM',
+        },
+      ],
+    },
+    problem:
+      'Посетители юридического сайта задавали десятки типовых вопросов до заявки, а обращения терялись между сайтом, чатом, мессенджерами и CRM без единого контура учета.',
+    solution: [
+      'RAG-консультант с памятью диалога: Ассистент отвечает по базе законов и кейсов компании, удерживает контекст беседы и аккуратно ведет к целевому шагу.',
+      'Автоматическое извлечение сущностей: Система выделяет из свободной речи контакты, суть проблемы и бюджет без громоздких анкет.',
+      'Единая панель и CRM-интеграция: Квалифицированная карточка лида автоматически уходит в общую админку и CRM по вебхукам за ~2 секунды.',
+    ],
+    results: [
+      { label: 'Прием обращений', value: '24/7' },
+      { label: 'Передача лида в CRM', value: '~2 сек' },
+      { label: 'Контур управления', value: '1 админка' },
+    ],
+    technologies: ['Next.js', 'React', 'Vercel AI SDK', 'RAG', 'PostgreSQL', 'Supabase', 'Webhooks / CRM'],
+    architectureOptions: [
+      'Память диалога и RAG-поиск по юридической базе знаний и кейсам компании',
+      'Извлечение структурированных сущностей (контакты, суть запроса, бюджет) из свободной речи',
+      'Централизованная панель заявок с маршрутизацией и передачей в CRM по вебхукам',
+    ],
+  },
+  {
+    id: 'drevo',
+    shortTitle: 'Genealogy Viz Platform',
+    title: 'Платформа семейных архивов и визуализации графа связей',
+    description:
+      'Интерактивная платформа для семейных архивов: бесконечный холст ReactFlow на 1000+ узлов, карточки персон и расчет степени родства алгоритмами BFS/DFS.',
+    category: 'Платформы и визуализация данных',
+    comparisonType: 'architecture',
+    roleSummary:
+      'Спроектировал модульную архитектуру (Data Hooks / Computation / UI), бесконечный холст ReactFlow и графовые алгоритмы расчета родства (BFS/DFS).',
+    accentColor: 'from-teal-400 to-emerald-500',
+    accentHex: '#2dd4bf',
+    heroMetric: {
+      value: '1000+',
+      label: 'узлов на холсте без просадки FPS',
+      beforeShort: 'Путаница в таблицах и пересечения веток',
+      afterShort: 'Бесконечный холст + авторасчет BFS/DFS',
+      beforeBar: 24,
+      afterBar: 96,
+      deltaBadge: 'BFS / DFS',
+    },
+    impactComparison: {
+      headline: 'От плоских таблиц к интерактивному графу на 1000+ узлов',
+      summary:
+        'Разделили хранение данных, математику графа и рендер интерфейса на три независимых слоя. Холст раскладывает поколения без пересечений и автоматически находит кратчайший путь родства.',
+      metrics: [
+        {
+          label: 'Масштабируемость визуального графа',
+          beforeValue: 'Списки и таблицы ломаются на сотнях связей',
+          afterValue: '1000+ узлов без падения FPS (в т.ч. mobile)',
+          beforePercent: 22,
+          afterPercent: 96,
+          deltaBadge: '1000+ узлов',
+          direction: 'higher-is-better',
+        },
+        {
+          label: 'Определение степени родства',
+          beforeValue: 'Ручной просмотр веток поколений',
+          afterValue: 'Автопоиск кратчайшего пути (BFS / DFS)',
+          beforePercent: 86,
+          afterPercent: 12,
+          deltaBadge: 'BFS / DFS',
+          direction: 'lower-is-better',
+        },
+        {
+          label: 'Чистота и развитие архитектуры',
+          beforeValue: 'Перегруженный монолитный интерфейс',
+          afterValue: '3 слоя: Data Hooks / Computation / UI',
+          beforePercent: 28,
+          afterPercent: 94,
+          deltaBadge: '3 модуля',
+          direction: 'higher-is-better',
+        },
+      ],
+      pipelineSteps: [
+        {
+          id: 'data-hooks',
+          stage: '01',
+          title: 'Data Hooks (Supabase)',
+          detail:
+            'Загрузка и синхронизация карточек персон, документов и связей из PostgreSQL / Supabase.',
+          tag: 'Supabase · State',
+        },
+        {
+          id: 'bfs-dfs',
+          stage: '02',
+          title: 'Computation Layer (BFS / DFS)',
+          detail:
+            'Обход графа для автоматического вычисления кратчайшего пути родства и генерации текстового описания связи.',
+          tag: 'BFS / DFS',
+        },
+        {
+          id: 'layout',
+          stage: '03',
+          title: 'Custom Layouting Engine',
+          detail: 'Математическая раскладка поколений и ветвей на бесконечном холсте без пересечения линий.',
+          tag: 'Layout Engine',
+        },
+        {
+          id: 'canvas',
+          stage: '04',
+          title: 'Presentation (ReactFlow)',
+          detail: 'Плавный интерактивный рендеринг 1000+ узлов с карточками архива без просадок FPS.',
+          tag: 'ReactFlow · 1000+',
+        },
+      ],
+    },
+    problem:
+      'Таблицы и плоские списки перестают работать, когда в семейном архиве сотни персон, документы, фотографии и пересекающиеся ветви поколений.',
+    solution: [
+      'Интерактивный холст (Custom Layouting Engine): Собрал бесконечный холст на ReactFlow с математической моделью раскладки узлов и поколений без пересечения линий.',
+      'Графовые алгоритмы родства (BFS/DFS): Реализовал автоматический поиск кратчайшего пути между персонами и генерацию понятного текстового описания родства.',
+      'Модульная архитектура: Разделил логику на Data Hooks (состояние), Computation Layer (расчет связей) и Presentation Layer (интерфейс) для стабильной работы на больших графах.',
+    ],
+    results: [
+      { label: 'Узлов без лагов', value: '1000+' },
+      { label: 'Поиск родства', value: 'BFS / DFS' },
+      { label: 'Архитектура', value: '3 модуля' },
+    ],
+    technologies: ['Next.js', 'TypeScript', 'ReactFlow', 'Supabase', 'PostgreSQL'],
+    architectureOptions: [
+      'Разделение на Data Hooks, Computation Layer и Presentation Layer вместо перегруженного монолита',
+      'Custom Layouting Engine для автоматического выравнивания ветвей и поколений без пересечений',
+      'Алгоритмы поиска в графе (BFS/DFS) для вычисления кратчайшего пути родства',
+    ],
+  },
+]

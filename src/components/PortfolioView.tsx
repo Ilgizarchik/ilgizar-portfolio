@@ -1,14 +1,13 @@
 'use client'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'framer-motion'
 import {
+  ArrowRight,
   ArrowUpRight,
   Bot,
   Brain,
   Briefcase,
-  Check,
-  Clock3,
   Code2,
   Cpu,
   Database,
@@ -17,217 +16,339 @@ import {
   HeartHandshake,
   Layers,
   Layers3,
-  LayoutDashboard,
   Mail,
   MapPin,
   MessageCircleMore,
   Play,
   Search,
   Settings,
-  ShieldCheck,
-  Sparkles,
   Target,
   Terminal,
   Users,
   Workflow,
-  X,
-  Zap,
 } from 'lucide-react'
+import { CookieConsentMetrika } from '@/components/CookieConsentMetrika'
+import { LegalModal } from '@/components/LegalModal'
+import { StrengthsShowcase } from '@/components/StrengthsShowcase'
+import { TeamValueMatrix } from '@/components/TeamValueMatrix'
+import { CaseBentoCard } from '@/components/cases/CaseBentoCard'
 import { CaseDetailsDrawer } from '@/components/cases/CaseDetailsDrawer'
-import { CASES_DATA_BY_LOCALE, type CaseStudy } from '@/data/cases'
+import { ConstellationCanvas } from '@/components/ui/ConstellationCanvas'
+import {
+  AnimatedMetric,
+  Reveal,
+  ScrollProgressBar,
+  ScrollTimelineTrack,
+  SpotlightCard,
+} from '@/components/ui/MotionPrimitives'
+import { CASES_DATA, type CaseStudy } from '@/data/cases'
 import { CONTACT_EMAIL, TELEGRAM_HANDLE, TELEGRAM_URL } from '@/lib/site'
-
-// Плавное появление только для блоков ниже текущей линии сгиба — без лагов при #hash и смене табов
-function LocalReveal({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
-  const [isVisible, setIsVisible] = useState(true)
-  const [hasMountedObserver, setHasMountedObserver] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (prefersReducedMotion) {
-      setIsVisible(true)
-      return
-    }
-
-    const rect = el.getBoundingClientRect()
-    // Если блок уже в экране или выше него (например, переход по /#cases) — показываем сразу
-    if (rect.top <= window.innerHeight + 60) {
-      setIsVisible(true)
-      return
-    }
-
-    setIsVisible(false)
-    setHasMountedObserver(true)
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 60) {
-          setIsVisible(true)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.01, rootMargin: '80px 0px' }
-    )
-    observer.observe(el)
-
-    const handleHashChange = () => {
-      if (el.getBoundingClientRect().top <= window.innerHeight + 80) {
-        setIsVisible(true)
-        observer.disconnect()
-      }
-    }
-    window.addEventListener('hashchange', handleHashChange)
-
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('hashchange', handleHashChange)
-    }
-  }, [])
-
-  return (
-    <div
-      ref={ref}
-      className={
-        hasMountedObserver
-          ? `transition-all duration-300 ease-out ${
-              isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
-            }`
-          : 'opacity-100 translate-y-0'
-      }
-      style={hasMountedObserver && !isVisible ? { transitionDelay: `${Math.min(delay, 120)}ms` } : undefined}
-    >
-      {children}
-    </div>
-  )
-}
 
 const hhResumeUrl = 'https://naberezhnye.hh.ru/resume/03e2bc9aff10a0da690039ed1f484f346d6844'
 const resumeDownloadUrl = '/files/resume-ilgizar-mukhamadiev.pdf'
 
 type RoleType = 'ai-automation' | 'business-analyst' | 'ai-pm'
 
+const ROLE_CONSTELLATION_COLORS: Record<
+  RoleType,
+  { primary: readonly [number, number, number]; accent: readonly [number, number, number] }
+> = {
+  'ai-automation': { primary: [56, 189, 248], accent: [251, 191, 36] },
+  'business-analyst': { primary: [34, 211, 238], accent: [129, 140, 248] },
+  'ai-pm': { primary: [52, 211, 153], accent: [56, 189, 248] },
+}
+
 const TOC_SECTIONS = [
-  { id: 'hero-intro', label: 'Позиционирование' },
-  { id: 'strengths', label: 'Сильные стороны' },
-  { id: 'cases', label: 'Кейсы' },
-  { id: 'experience', label: 'Опыт и управление' },
-  { id: 'comparison', label: 'Ценность для команды' },
-  { id: 'process', label: 'Методология (AI-assisted)' },
-  { id: 'tech-stack', label: 'Стек технологий' },
+  { id: 'hero-intro', code: '01', label: 'Позиционирование' },
+  { id: 'strengths', code: '02', label: 'Сильные стороны' },
+  { id: 'cases', code: '03', label: 'Кейсы и эффект ИИ' },
+  { id: 'experience', code: '04', label: 'Опыт и управление' },
+  { id: 'comparison', code: '05', label: 'Ценность для команды' },
+  { id: 'process', code: '06', label: 'Как я работаю' },
+  { id: 'tech-stack', code: '07', label: 'Стек технологий' },
+] as const
+
+const HERO_TELEMETRY = [
+  {
+    value: 'До 90%',
+    label: 'экономия ручного времени',
+    hint: 'коммерческая AI-платформа',
+    accent: 'from-amber-400 to-orange-400',
+  },
+  {
+    value: '6+ лет',
+    label: 'управление командами',
+    hint: 'до 10+ чел. в IT и операциях',
+    accent: 'from-cyan-400 to-sky-400',
+  },
+  {
+    value: '10+',
+    label: 'API и CMS в контуре',
+    hint: 'MTProto, VK, Дзен, OpenCart',
+    accent: 'from-emerald-400 to-teal-300',
+  },
+  {
+    value: '60+',
+    label: 'автотестов и 50+ миграций',
+    hint: 'контролируемые релизы',
+    accent: 'from-violet-400 to-fuchsia-400',
+  },
 ] as const
 
 const CASES_BY_ID: Record<string, CaseStudy> = Object.fromEntries(
-  CASES_DATA_BY_LOCALE.ru.map((item) => [item.id, item])
+  CASES_DATA.map((item) => [item.id, item])
 )
+
+const ALL_CASE_IDS = CASES_DATA.map((c) => c.id)
 
 const CASE_VISUALS: Record<
   string,
   {
     icon: React.ComponentType<{ className?: string }>
     colorClass: string
-    shadowHover: string
+    spotlightColor: string
   }
 > = {
   ainews: {
     icon: Terminal,
-    colorClass:
-      'text-amber-400 bg-amber-500/10 border-amber-500/25 group-hover:border-amber-400/50 group-hover:bg-amber-500/20',
-    shadowHover: 'hover:shadow-[0_0_32px_rgba(245,158,11,0.14)] hover:border-amber-500/40',
+    colorClass: 'text-amber-300 bg-slate-950/85 border-amber-400/35',
+    spotlightColor: 'rgba(245, 158, 11, 0.16)',
   },
   medbot: {
     icon: Cpu,
-    colorClass:
-      'text-cyan-400 bg-cyan-500/10 border-cyan-500/20 group-hover:border-cyan-400/40 group-hover:bg-cyan-500/20',
-    shadowHover: 'hover:shadow-[0_0_30px_rgba(34,211,238,0.1)] hover:border-cyan-500/30',
+    colorClass: 'text-cyan-300 bg-slate-950/85 border-cyan-400/35',
+    spotlightColor: 'rgba(34, 211, 238, 0.15)',
   },
   'sales-agent': {
     icon: Bot,
-    colorClass:
-      'text-violet-400 bg-violet-500/10 border-violet-500/20 group-hover:border-violet-400/40 group-hover:bg-violet-500/20',
-    shadowHover: 'hover:shadow-[0_0_30px_rgba(168,85,247,0.1)] hover:border-violet-500/30',
+    colorClass: 'text-violet-300 bg-slate-950/85 border-violet-400/35',
+    spotlightColor: 'rgba(167, 139, 250, 0.15)',
   },
   'saas-hub': {
     icon: Layers3,
-    colorClass:
-      'text-emerald-400 bg-emerald-500/10 border-emerald-500/20 group-hover:border-emerald-400/40 group-hover:bg-emerald-500/20',
-    shadowHover: 'hover:shadow-[0_0_30px_rgba(16,185,129,0.1)] hover:border-emerald-500/30',
+    colorClass: 'text-emerald-300 bg-slate-950/85 border-emerald-400/35',
+    spotlightColor: 'rgba(52, 211, 153, 0.15)',
   },
   'urfirma-ai': {
     icon: Workflow,
-    colorClass:
-      'text-amber-300 bg-amber-500/10 border-amber-500/20 group-hover:border-amber-400/40 group-hover:bg-amber-500/20',
-    shadowHover: 'hover:shadow-[0_0_30px_rgba(245,158,11,0.1)] hover:border-amber-500/30',
+    colorClass: 'text-amber-200 bg-slate-950/85 border-amber-300/35',
+    spotlightColor: 'rgba(251, 191, 36, 0.15)',
   },
   drevo: {
     icon: Layers,
-    colorClass:
-      'text-teal-400 bg-teal-500/10 border-teal-500/20 group-hover:border-teal-400/40 group-hover:bg-teal-500/20',
-    shadowHover: 'hover:shadow-[0_0_30px_rgba(20,184,166,0.1)] hover:border-teal-500/30',
+    colorClass: 'text-teal-300 bg-slate-950/85 border-teal-400/35',
+    spotlightColor: 'rgba(45, 212, 191, 0.15)',
   },
 }
 
 const EXPERIENCE_TIMELINE = [
   {
-    period: 'Октябрь 2025 — настоящее время',
+    period: 'Окт 2025 - н.в.',
     duration: 'Текущий фокус',
     role: 'AI-интегратор / AI Automation Engineer',
     org: 'Коммерческие AI-проекты и автоматизация (ГПХ / NDA)',
     summary:
-      'Разбор бизнес-процессов, постановка ТЗ, проектирование архитектуры БД и RAG/мультиагентных сценариев, коммерческая поставка AI-сервисов по ТЗ и допсоглашениям (включая AI News Control Center), сборка и приёмка в формате AI-assisted engineering (Docker/VPS, 60+ автотестов).',
+      'Разбираю бизнес-процессы, пишу ТЗ, проектирую архитектуру БД, RAG и мультиагентные сценарии. Собрал и поставил по ТЗ коммерческую AI-платформу (AI News Control Center) в формате AI-assisted engineering: Docker/VPS, 50+ SQL-миграций и 60+ автотестов.',
     highlights: ['Коммерческая поставка по ТЗ', 'Hybrid RAG + RLS/RBAC', '10+ интеграций API/CMS'],
   },
   {
-    period: 'Январь 2022 — Октябрь 2025',
+    period: 'Янв 2022 - Окт 2025',
     duration: '3 года 10 мес.',
     role: 'Операционный руководитель / Проектный аналитик',
     org: 'Digital и аналитические веб-проекты',
     summary:
-      'Управление мини-офисом до 6 человек, регламенты, учёт показателей, проверка гипотез и риск-менеджмент. Автоматизация отчётности, обработки заявок и уведомлений (таблицы, Telegram-боты, Senler/VK).',
-    highlights: ['Команда до 6 чел.', 'Регламенты и KPI', 'Автоматизация отчётности'],
+      'Управлял мини-офисом до 6 человек: выстроил регламенты, учет показателей, проверку гипотез и риск-менеджмент. Автоматизировал отчетность, обработку заявок и уведомления через таблицы, Telegram-ботов и Senler/VK.',
+    highlights: ['Команда до 6 чел.', 'Регламенты и KPI', 'Автоматизация отчетности'],
   },
   {
-    period: 'Август 2019 — Январь 2022',
+    period: 'Авг 2019 - Янв 2022',
     duration: '2 года 6 мес.',
     role: 'Руководитель IT-проекта / Project Manager',
     org: 'WWMobile Agency (B2C digital-продукты)',
     summary:
-      'Координация кросс-функциональных команд до 10+ человек (разработчики, дизайнеры, SEO, контент, закупка трафика), написание ТЗ, приёмка релизов и продуктовая аналитика. Запуск 3 digital-продуктов и автоматизация рутины команды.',
-    highlights: ['Команда до 10+ чел.', '100 000+ пользователей', '+40% эффективности команды'],
+      'Координировал команды до 10+ человек (разработка, дизайн, SEO, контент, закупка трафика), писал ТЗ, принимал релизы и вел продуктовую аналитику. Запустил 3 digital-продукта и автоматизировал часть командной рутины.',
+    highlights: ['Команда до 10+ чел.', '100 000+ пользователей', '+40% к эффективности команды'],
   },
   {
-    period: 'Январь 2017 — Январь 2019',
+    period: 'Янв 2017 - Янв 2019',
     duration: '2 года 1 мес.',
     role: 'Менеджер по продажам B2B IT-сервисов',
     org: 'СКБ Контур',
     summary:
-      'B2B-продажи корпоративного ПО (бухгалтерия, ЭДО, информационная безопасность), выявление потребностей, проведение демо и защита решений перед бухгалтерами, юристами, ИБ и руководителями.',
-    highlights: ['B2B-переговоры и демо', 'Корпоративное ПО и ЭДО', '+30–40% к плану продаж'],
+      'Продавал корпоративное ПО (бухгалтерия, ЭДО, информационная безопасность), проводил интервью и живые демо, защищал решения перед бухгалтерами, юристами, службами ИБ и руководителями.',
+    highlights: ['B2B-переговоры и демо', 'Корпоративное ПО и ЭДО', '+30-40% к плану продаж'],
+  },
+] as const
+
+const ROLE_CONTENT: Record<
+  RoleType,
+  {
+    title: string
+    description: string
+    badge: string
+    accentHex: string
+    accentPill: string
+    casesOrder: string[]
+  }
+> = {
+  'ai-automation': {
+    title: 'AI Automation & Integration Engineer',
+    description:
+      'Проектирую и внедряю AI-платформы, мультиагентные сценарии, RAG-контуры, CRM-автоматизации и API-интеграции. Работаю в формате AI-assisted engineering: разбираю процесс, пишу ТЗ и схему БД, собираю сервис, покрываю критичные сценарии автотестами и довожу проект до стабильной работы.',
+    badge: 'AI-интеграция и Автоматизация',
+    accentHex: '#f59e0b',
+    accentPill: 'bg-amber-400/15 border-amber-400/40 text-amber-300',
+    casesOrder: ['ainews', 'medbot', 'sales-agent', 'saas-hub', 'urfirma-ai'],
+  },
+  'business-analyst': {
+    title: 'Системный / Бизнес-аналитик (AI & Automation)',
+    description:
+      'Перевожу запросы бизнеса в проверяемые спецификации, схемы процессов и контракты данных. Декомпозирую AI-сценарии, проектирую REST API и модели БД, продумываю обработку сбоев, передачу на оператора и провожу UAT-приемку.',
+    badge: 'Системный и Бизнес-анализ',
+    accentHex: '#22d3ee',
+    accentPill: 'bg-cyan-400/15 border-cyan-400/40 text-cyan-300',
+    casesOrder: ['ainews', 'saas-hub', 'urfirma-ai', 'medbot', 'drevo'],
+  },
+  'ai-pm': {
+    title: 'AI Project / Product Manager (внедрение AI)',
+    description:
+      'Веду внедрение AI-инструментов и автоматизаций от оценки эффекта (OPEX/ROI) и ТЗ до приемки в работу. За плечами 6+ лет управления IT- и операционными командами до 10+ человек, B2B-переговоры в СКБ Контур и сборка рабочих AI-пилотов.',
+    badge: 'AI PM и Внедрение',
+    accentHex: '#34d399',
+    accentPill: 'bg-emerald-400/15 border-emerald-400/40 text-emerald-300',
+    casesOrder: ['ainews', 'saas-hub', 'medbot', 'sales-agent', 'urfirma-ai'],
+  },
+}
+
+const PROCESS_STEPS = [
+  {
+    step: '01',
+    title: 'Разбор процесса и постановка ТЗ',
+    text: 'Раскладываю задачу до конкретных сценариев и acceptance criteria. Фиксирую схемы процессов, контракты API, структуру БД и правила передачи на оператора.',
+    icon: MessageCircleMore,
+  },
+  {
+    step: '02',
+    title: 'Архитектура и AI-assisted сборка',
+    text: 'Собираю рабочую кодовую базу (Python, Next.js, TypeScript, SQL-миграции) в связке с ИИ-инструментами. Лично контролирую архитектуру, изоляцию данных (RLS/RBAC) и логику.',
+    icon: Code2,
+  },
+  {
+    step: '03',
+    title: 'Интеграции API, вебхуки и очереди',
+    text: 'Связываю интерфейсы, CRM, PostgreSQL/Supabase, Telegram и внешние сервисы через REST API, вебхуки, очереди задач с ретраями и сценарии n8n.',
+    icon: Layers,
+  },
+  {
+    step: '04',
+    title: 'Валидация LLM, автотесты и приемка',
+    text: 'Проверяю галлюцинации и пограничные кейсы, настраиваю двухэтапную проверку (ИИ-критик), автотесты и UAT-приемку на реальных данных до запуска.',
+    icon: Play,
+  },
+  {
+    step: '05',
+    title: 'Поставка в контур и наблюдаемость',
+    text: 'Упаковываю сервисы в Docker на VPS, подключаю журналы задач, логирование ошибок и телеметрию стоимости и качества ответов (Langfuse).',
+    icon: HeartHandshake,
+  },
+] as const
+
+// Строго Tier A + Tier B, без Tier C
+const TECH_CATEGORIES = [
+  {
+    title: 'Анализ, Архитектура и PM',
+    tier: 'Core · Tier A',
+    icon: Users,
+    colorClass: 'text-amber-300 bg-amber-500/10 border-amber-400/25',
+    spotlightColor: 'rgba(245, 158, 11, 0.12)',
+    items: [
+      'ТЗ / User Stories',
+      'BPMN 2.0',
+      'RAG-контуры',
+      'Human-in-the-Loop',
+      'UAT / Приемка',
+      'Scrum / Kanban',
+    ],
+  },
+  {
+    title: 'AI и Оркестрация',
+    tier: 'Core + AI-assisted',
+    icon: Brain,
+    colorClass: 'text-cyan-300 bg-cyan-500/10 border-cyan-400/25',
+    spotlightColor: 'rgba(34, 211, 238, 0.12)',
+    items: [
+      'LLM API / OpenRouter',
+      'LangGraph',
+      'Pydantic AI',
+      'Prompt Engineering',
+      'pgvector',
+      'Langfuse',
+    ],
+  },
+  {
+    title: 'Интеграции и Автоматизация',
+    tier: 'Core + AI-assisted',
+    icon: Settings,
+    colorClass: 'text-emerald-300 bg-emerald-500/10 border-emerald-400/25',
+    spotlightColor: 'rgba(52, 211, 153, 0.12)',
+    items: [
+      'Python 3.11 / 3.13',
+      'Playwright',
+      'Pyrogram MTProto',
+      'n8n',
+      'Telegram Bot API',
+      'REST API / Webhooks',
+    ],
+  },
+  {
+    title: 'Веб, БД и Инфраструктура',
+    tier: 'AI-assisted · Tier B',
+    icon: Database,
+    colorClass: 'text-violet-300 bg-violet-500/10 border-violet-400/25',
+    spotlightColor: 'rgba(167, 139, 250, 0.12)',
+    items: [
+      'PostgreSQL',
+      'Supabase + RLS',
+      'SQLite',
+      'Next.js / React',
+      'TypeScript',
+      'Docker / VPS',
+    ],
   },
 ] as const
 
 export function PortfolioView() {
   const [activeRole, setActiveRole] = useState<RoleType>('ai-automation')
+  const [showAllCases, setShowAllCases] = useState(false)
   const [activeId, setActiveId] = useState<string>('hero-intro')
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null)
   const [activeModal, setActiveModal] = useState<'policy' | 'cookie' | null>(null)
-  const legalModalRef = useRef<HTMLDivElement>(null)
-  const legalCloseButtonRef = useRef<HTMLButtonElement>(null)
+  const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false)
+  const experienceListRef = useRef<HTMLDivElement>(null)
+  const [experienceActiveIdx, setExperienceActiveIdx] = useState(0)
+  const processListRef = useRef<HTMLDivElement>(null)
+  const [processActiveIdx, setProcessActiveIdx] = useState(0)
 
   const handleCloseDrawer = useCallback(() => {
     setSelectedCaseId(null)
   }, [])
 
+  const handleCloseLegalModal = useCallback(() => {
+    setActiveModal(null)
+  }, [])
+
+  const currentContent = ROLE_CONTENT[activeRole]
+  const constellationColors = ROLE_CONSTELLATION_COLORS[activeRole]
   const selectedCaseObj = selectedCaseId ? CASES_BY_ID[selectedCaseId] || null : null
 
-  // Точный scroll-spy без off-by-one смещения (учитывает шапку, верхнюю треть экрана, #hash и низ страницы)
+  const displayedCaseIds = showAllCases
+    ? [
+        ...currentContent.casesOrder,
+        ...ALL_CASE_IDS.filter((id) => !currentContent.casesOrder.includes(id)),
+      ]
+    : currentContent.casesOrder
+
+  // Точный scroll-spy с учетом шапки, #hash и низа страницы
   useEffect(() => {
     const updateActiveSection = () => {
       if (window.scrollY < 80) {
@@ -276,983 +397,760 @@ export function PortfolioView() {
       window.removeEventListener('resize', updateActiveSection)
       window.removeEventListener('hashchange', handleHashChange)
     }
-  }, [activeRole])
-
-  // Блокировка скролла, фокус-трап, Escape и возврат фокуса для модальных окон политики/cookie
-  useEffect(() => {
-    if (!activeModal) return
-
-    const previouslyFocused = document.activeElement as HTMLElement | null
-    const html = document.documentElement
-    const body = document.body
-    const prevHtmlOverflow = html.style.overflow
-    const prevBodyOverflow = body.style.overflow
-    const prevBodyPaddingRight = body.style.paddingRight
-
-    const scrollbarWidth = window.innerWidth - html.clientWidth
-    html.style.overflow = 'hidden'
-    body.style.overflow = 'hidden'
-    if (scrollbarWidth > 0) {
-      body.style.paddingRight = `${scrollbarWidth}px`
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        setActiveModal(null)
-        return
-      }
-      if (event.key === 'Tab' && legalModalRef.current) {
-        const focusables = Array.from(
-          legalModalRef.current.querySelectorAll<HTMLElement>(
-            'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-          )
-        ).filter((el) => el.offsetParent !== null)
-
-        if (focusables.length === 0) return
-
-        const first = focusables[0]
-        const last = focusables[focusables.length - 1]
-        const active = document.activeElement as HTMLElement | null
-
-        if (event.shiftKey) {
-          if (!active || active === first || !legalModalRef.current.contains(active)) {
-            event.preventDefault()
-            last.focus()
-          }
-        } else if (!active || active === last || !legalModalRef.current.contains(active)) {
-          event.preventDefault()
-          first.focus()
-        }
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    const focusFrame = window.requestAnimationFrame(() => {
-      legalCloseButtonRef.current?.focus()
-    })
-
-    return () => {
-      window.cancelAnimationFrame(focusFrame)
-      html.style.overflow = prevHtmlOverflow
-      body.style.overflow = prevBodyOverflow
-      body.style.paddingRight = prevBodyPaddingRight
-      window.removeEventListener('keydown', handleKeyDown)
-      if (previouslyFocused && previouslyFocused.isConnected && typeof previouslyFocused.focus === 'function') {
-        previouslyFocused.focus()
-      }
-    }
-  }, [activeModal])
-
-  // Контент под 3 целевые роли из data/candidate_profile.md
-  const roleContent: Record<
-    RoleType,
-    {
-      title: string
-      description: string
-      activeTabClass: string
-      badge: string
-      strengths: string[]
-      casesOrder: string[]
-    }
-  > = {
-    'ai-automation': {
-      title: 'AI Automation & Integration Engineer',
-      description:
-        'Проектирую и внедряю AI-платформы, мультиагентные сценарии, RAG-контуры, CRM-автоматизации и API-интеграции. Работаю в формате AI-assisted engineering: перевожу бизнес-требования в ТЗ и архитектуру БД, собираю коммерческие сервисы и прототипы, покрываю критичные сценарии автотестами и довожу внедрение до стабильной эксплуатации.',
-      activeTabClass:
-        'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-[0_4px_20px_rgba(245,158,11,0.25)] border-t border-white/20',
-      badge: 'AI-интеграция & Автоматизация',
-      strengths: [
-        'Проектирование RAG-контуров и мультиагентной логики (Hybrid RAG на pgvector, LangGraph, Pydantic AI)',
-        'Контроль качества LLM: снижение галлюцинаций, двухэтапная валидация (ИИ-критик), Human-in-the-Loop и аудит логов',
-        'Интеграции с внешними системами: REST API, вебхуки, Telegram Bot API / MTProto, CRM-воронки и n8n-оркестрация',
-        'Проектирование БД и безопасности (PostgreSQL, Supabase RLS/RBAC, SQL-миграции, очереди задач с ретраями)',
-        'AI-assisted сборка веб-админок и сервисов (Next.js, TypeScript, Python, Playwright, Docker/VPS) с автотестами',
-      ],
-      casesOrder: ['ainews', 'medbot', 'sales-agent', 'saas-hub', 'urfirma-ai'],
-    },
-    'business-analyst': {
-      title: 'Системный / Бизнес-аналитик (AI & Automation)',
-      description:
-        'Перевожу размытые запросы бизнеса и стейкхолдеров в чёткую техническую архитектуру, схемы процессов и проверяемые спецификации. Специализируюсь на декомпозиции AI-сценариев, контрактах API, моделировании БД, обработке сбоев и UAT-приёмке готового функционала.',
-      activeTabClass:
-        'bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-[0_4px_20px_rgba(6,182,212,0.25)] border-t border-white/20',
-      badge: 'Системный & Бизнес-анализ',
-      strengths: [
-        'Сбор требований, интервью с заказчиками, декомпозиция задач в ТЗ, User Stories и acceptance criteria',
-        'Описание процессов (BPMN 2.0, блок-схемы), контрактов REST API / webhooks и логических моделей БД',
-        'Проектирование надёжных AI-контуров: границы сценариев, обработка ошибок, эскалация на оператора (Hand-off)',
-        'Аудит узких мест в операционных процессах и подготовка дорожных карт внедрения автоматизации',
-        'Проведение A/B-тестирования сценариев, аудита логов ошибок и приёмо-сдаточных испытаний (UAT)',
-      ],
-      casesOrder: ['ainews', 'saas-hub', 'urfirma-ai', 'medbot', 'drevo'],
-    },
-    'ai-pm': {
-      title: 'AI Project / Product Manager (внедрение AI)',
-      description:
-        'Веду проекты внедрения AI-инструментов и автоматизаций от оценки бизнес-эффекта (OPEX/ROI) и постановки ТЗ до приёмки и передачи в эксплуатацию. Объединяю 6+ лет управления IT- и операционными командами (до 10+ человек), B2B-опыт защиты решений в СКБ Контур и практическую сборку AI-пилотов.',
-      activeTabClass:
-        'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-[0_4px_20px_rgba(16,185,129,0.25)] border-t border-white/20',
-      badge: 'AI PM & Внедрение',
-      strengths: [
-        'Управление полным циклом внедрения AI: приоритизация пилотов по бизнес-эффекту (OPEX/ROI), сроки и контроль рисков',
-        'Координация кросс-функциональных команд (до 10+ человек): разработка, дизайн, аналитика, контент и бизнес-заказчики',
-        'Защита продуктовых и технических решений перед руководителями и ЛПР (опыт B2B-переговоров и демо в СКБ Контур)',
-        'Быстрая проверка гипотез на рабочих AI-прототипах до инвестиций в дорогостоящую разработку',
-        'Выстраивание регламентов, метрик качества (SLA, Human-in-the-Loop, UAT-приёмка) и прозрачной отчётности',
-      ],
-      casesOrder: ['ainews', 'saas-hub', 'medbot', 'urfirma-ai'],
-    },
-  }
-
-  const currentContent = roleContent[activeRole]
-
-  // Категоризированный технологический стек (строго Tier A + Tier B, без Tier C)
-  const techCategories = [
-    {
-      title: 'Анализ, Архитектура и PM',
-      icon: Users,
-      colorClass: 'text-amber-400 bg-amber-500/5 border-amber-500/15',
-      items: ['ТЗ / User Stories', 'BPMN 2.0', 'RAG-контуры', 'Human-in-the-Loop', 'UAT / Приёмка', 'Scrum / Kanban'],
-    },
-    {
-      title: 'AI & Оркестрация',
-      icon: Brain,
-      colorClass: 'text-cyan-400 bg-cyan-500/5 border-cyan-500/15',
-      items: ['LLM API / OpenRouter', 'LangGraph', 'Pydantic AI', 'Prompt Engineering', 'pgvector', 'Langfuse'],
-    },
-    {
-      title: 'Интеграции и Автоматизация',
-      icon: Settings,
-      colorClass: 'text-emerald-400 bg-emerald-500/5 border-emerald-500/15',
-      items: ['Python 3.11/3.13', 'Playwright', 'Pyrogram MTProto', 'n8n', 'Telegram Bot API', 'REST API / Webhooks'],
-    },
-    {
-      title: 'Веб, БД и Инфраструктура',
-      icon: Database,
-      colorClass: 'text-violet-400 bg-violet-500/5 border-violet-500/15',
-      items: ['PostgreSQL', 'Supabase + RLS', 'SQLite', 'Next.js / React', 'TypeScript', 'Docker / VPS'],
-    },
-  ]
+  }, [activeRole, showAllCases])
 
   return (
-    <div className="relative min-h-screen bg-slate-950 text-slate-200">
-      {/* Декоративные размытые неоновые сферы с изоляцией от overflow */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
-        <div className="absolute top-[8%] left-[65%] h-[400px] w-[400px] rounded-full bg-amber-500/5 blur-[130px]" />
-        <div className="absolute top-[38%] left-[8%] h-[450px] w-[450px] rounded-full bg-cyan-500/5 blur-[140px]" />
-        <div className="absolute top-[68%] left-[55%] h-[400px] w-[400px] rounded-full bg-emerald-500/5 blur-[130px]" />
-      </div>
+    <MotionConfig reducedMotion="never">
+      <div className="relative isolate min-h-screen text-slate-200">
+        <ScrollProgressBar />
 
-      {/* Header (исправлен overflow на 375px + личное позиционирование для найма) */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8">
-          <a
-            href="#hero-intro"
-            className="min-w-0 inline-flex items-center gap-2 sm:gap-2.5 text-xs sm:text-sm font-semibold tracking-tight text-white transition hover:opacity-90"
-          >
-            <img
-              src="/brand-logo.png"
-              alt=""
-              width={32}
-              height={32}
-              className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 rounded-lg border border-amber-400/25 object-cover shadow-[0_0_14px_rgba(245,158,11,0.22)]"
-            />
-            <span className="truncate">Илгизар Мухамадиев</span>
-          </a>
-
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <span className="hidden md:inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              Открыт к предложениям
-            </span>
-            <a
-              href={resumeDownloadUrl}
-              download
-              aria-label="Скачать резюме PDF"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/40 hover:bg-white/[0.08]"
-            >
-              <Download className="h-3.5 w-3.5 text-cyan-400" />
-              <span className="hidden sm:inline">Резюме PDF</span>
-            </a>
-            <a
-              href={TELEGRAM_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white shadow-[0_2px_12px_rgba(245,158,11,0.25)] transition hover:from-amber-400 hover:to-orange-400 whitespace-nowrap"
-            >
-              <MessageCircleMore className="h-3.5 w-3.5 shrink-0" />
-              <span>Telegram</span>
-            </a>
-          </div>
+        {/* Линейная инженерная сетка, интерактивная сеть созвездий и фоновые световые акценты */}
+        <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+          <div
+            className="absolute inset-0 bg-tech-grid opacity-30"
+            style={{
+              maskImage: 'radial-gradient(ellipse 85% 55% at 50% 0%, #000 35%, transparent 100%)',
+              WebkitMaskImage:
+                'radial-gradient(ellipse 85% 55% at 50% 0%, #000 35%, transparent 100%)',
+            }}
+          />
+          <ConstellationCanvas
+            primaryRgb={constellationColors.primary}
+            accentRgb={constellationColors.accent}
+          />
+          <div
+            className="absolute -top-36 left-1/2 h-[420px] w-[760px] -translate-x-1/2 rounded-full blur-[140px] opacity-15 transition-colors duration-700"
+            style={{ backgroundColor: currentContent.accentHex }}
+          />
+          <div className="absolute top-[45%] left-[4%] h-[360px] w-[360px] rounded-full bg-cyan-500/[0.06] blur-[140px]" />
+          <div className="absolute bottom-[10%] right-[6%] h-[360px] w-[360px] rounded-full bg-emerald-500/[0.05] blur-[140px]" />
         </div>
-      </header>
 
-      {/* Main Wrapper */}
-      <div className="mx-auto flex w-full max-w-7xl items-start gap-0 lg:gap-12">
-        {/* TOC Sidebar (desktop only) */}
-        <aside className="sticky top-20 hidden h-fit w-60 shrink-0 lg:block">
-          <nav aria-label="Содержание страницы" className="space-y-1 pt-12">
-            <p className="mb-4 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-slate-500 px-3">
-              Содержание
-            </p>
-            {TOC_SECTIONS.map((s) => (
+        {/* Sticky Header */}
+        <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#030712]/80 backdrop-blur-xl">
+          <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
+            <a
+              href="#hero-intro"
+              className="inline-flex min-w-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-white transition hover:opacity-90"
+            >
+              <img
+                src="/brand-logo.png"
+                alt=""
+                width={32}
+                height={32}
+                className="h-8 w-8 shrink-0 rounded-lg border border-amber-400/30 object-cover shadow-[0_0_16px_rgba(245,158,11,0.2)]"
+              />
+              <span className="truncate font-display">Илгизар Мухамадиев</span>
+            </a>
+
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <span className="hidden items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300 md:inline-flex">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Открыт к предложениям
+              </span>
+
               <a
-                key={s.id}
-                href={`#${s.id}`}
-                onClick={() => setActiveId(s.id)}
-                aria-current={activeId === s.id ? 'location' : undefined}
-                className={`block rounded-lg px-3 py-2.5 text-xs font-semibold tracking-wide transition-all ${
-                  activeId === s.id
-                    ? 'bg-amber-400/10 text-amber-300 font-bold border-l-2 border-amber-400'
-                    : 'text-slate-400 hover:bg-white/[0.03] hover:text-white'
-                }`}
+                href={resumeDownloadUrl}
+                download
+                aria-label="Скачать резюме PDF"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/40 hover:bg-white/[0.08]"
               >
-                {s.label}
+                <Download className="h-3.5 w-3.5 text-cyan-400" />
+                <span className="hidden sm:inline">Резюме PDF</span>
               </a>
-            ))}
-          </nav>
-        </aside>
 
-        {/* Content Area */}
-        <main className="min-w-0 flex-1 px-4 sm:px-6 lg:px-0 lg:pr-8 pb-24">
-          {/* Hero Section & Role Switcher */}
-          <section id="hero-intro" className="scroll-mt-20 border-b border-white/10 pb-10 sm:pb-12 pt-6 sm:pt-10">
-            <div className="grid lg:grid-cols-[1.35fr_0.65fr] gap-6 sm:gap-8 items-center">
-              <div>
-                <div>
-                  <h1 className="font-display text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-400 sm:text-5xl lg:text-6xl">
-                    Илгизар Мухамадиев
-                  </h1>
-                  <p className="mt-2.5 sm:mt-3 text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] sm:tracking-[0.22em] text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-400">
-                    AI Automation &amp; Integration · Системный анализ · AI PM
-                  </p>
-                  <div className="mt-3.5 inline-flex max-w-full items-start sm:items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-slate-300">
-                    <MapPin className="h-3.5 w-3.5 mt-0.5 sm:mt-0 text-amber-400 shrink-0" />
-                    <span className="leading-snug">Удалённо (РФ, МСК) · Набережные Челны · Штат / ГПХ</span>
-                  </div>
-                </div>
+              <a
+                href={TELEGRAM_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-extrabold text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.22)] transition hover:bg-amber-300"
+              >
+                <MessageCircleMore className="h-3.5 w-3.5 shrink-0" />
+                <span>Telegram</span>
+              </a>
+            </div>
+          </div>
+        </header>
 
-                {/* Interactive Tabs/Role Switcher */}
-                <div className="mt-6 sm:mt-8">
-                  <p className="text-[0.65rem] font-bold uppercase tracking-widest text-slate-500 mb-3 sm:mb-4 px-1">
-                    Выберите интересующее вас направление:
-                  </p>
-                  <div
-                    role="tablist"
-                    aria-label="Целевые роли кандидата"
-                    className="flex flex-col md:flex-row gap-1.5 sm:gap-2 rounded-2xl bg-white/[0.02] p-1.5 sm:p-2 border border-white/5 backdrop-blur-md"
+        {/* Main Layout */}
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl items-start gap-0 lg:gap-12">
+          {/* Desktop Sticky TOC */}
+          <aside className="sticky top-20 hidden h-fit w-60 shrink-0 lg:block pl-8">
+            <nav aria-label="Содержание страницы" className="space-y-1 pt-10">
+              <p className="mb-3 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-slate-500">
+                Навигация
+              </p>
+              {TOC_SECTIONS.map((s) => {
+                const isActive = activeId === s.id
+                return (
+                  <a
+                    key={s.id}
+                    href={`#${s.id}`}
+                    onClick={() => setActiveId(s.id)}
+                    aria-current={isActive ? 'location' : undefined}
+                    className={`relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                      isActive ? 'text-white' : 'text-slate-400 hover:bg-white/[0.03] hover:text-slate-200'
+                    }`}
                   >
-                    {[
-                      { id: 'ai-automation', label: 'AI Automation', icon: Bot },
-                      { id: 'business-analyst', label: 'Business Analyst', icon: Search },
-                      { id: 'ai-pm', label: 'AI PM / Внедрение', icon: Target },
-                    ].map((tab) => {
-                      const Icon = tab.icon
-                      const active = activeRole === tab.id
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => setActiveRole(tab.id as RoleType)}
-                          className={`flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 sm:py-3 sm:px-4 text-xs font-bold whitespace-nowrap transition-all duration-300 flex-1 cursor-pointer ${
-                            active
-                              ? currentContent.activeTabClass
-                              : 'text-slate-400 border border-transparent hover:border-white/5 hover:bg-white/[0.03] hover:text-white'
-                          }`}
-                        >
-                          <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-slate-400'}`} />
-                          {tab.label}
-                        </button>
-                      )
-                    })}
+                    {isActive && (
+                      <motion.span
+                        layoutId="toc-active-indicator"
+                        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                        className="absolute inset-0 rounded-lg border border-amber-400/30 bg-amber-400/10"
+                      />
+                    )}
+                    <span
+                      className={`relative z-10 font-mono text-[10px] ${
+                        isActive ? 'text-amber-300' : 'text-slate-600'
+                      }`}
+                    >
+                      {s.code}
+                    </span>
+                    <span className="relative z-10 truncate">{s.label}</span>
+                  </a>
+                )
+              })}
+
+              {/* Быстрая карточка локации и статуса под оглавлением */}
+              <div className="mt-6 rounded-xl border border-white/[0.07] bg-slate-900/40 p-3.5 text-[11px] leading-relaxed text-slate-400">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Формат</div>
+                <div className="mt-1 font-medium text-slate-200">Удаленно (МСК) · Наб. Челны</div>
+                <div className="mt-0.5 text-slate-400">Полная занятость · ГПХ</div>
+              </div>
+            </nav>
+          </aside>
+
+          {/* Content Area */}
+          <main className="min-w-0 flex-1 px-4 pb-24 sm:px-6 lg:px-0 lg:pr-8">
+            {/* 01. HERO SECTION */}
+            <section id="hero-intro" className="scroll-mt-20 border-b border-white/[0.08] pt-8 pb-12 sm:pt-12 sm:pb-14">
+              <div className="grid items-center gap-8 lg:grid-cols-[1.35fr_0.65fr]">
+                <div>
+                  <div>
+                    <div className="inline-flex max-w-full items-start gap-2 rounded-2xl border border-white/10 bg-slate-900/75 px-3.5 py-2 text-xs text-slate-300 backdrop-blur-md sm:items-center sm:rounded-full sm:py-1.5">
+                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400 sm:mt-0" />
+                      <span className="leading-snug">Удаленно (РФ, МСК) · Набережные Челны · Штат / ГПХ</span>
+                    </div>
+
+                    <h1 className="mt-5 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
+                      Илгизар Мухамадиев
+                    </h1>
+
+                    <p className="mt-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-amber-300 sm:text-[13px]">
+                      AI Automation &amp; Integration · Системный анализ · AI PM
+                    </p>
+                  </div>
+
+                  {/* Интерактивный Role Switcher с плавным layoutId-переключением */}
+                  <div className="mt-7">
+                    <p className="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                      Выберите роль, чтобы перестроить акценты и кейсы:
+                    </p>
+                    <div
+                      role="tablist"
+                      aria-label="Целевые роли кандидата"
+                      className="flex flex-col gap-1.5 rounded-2xl border border-white/10 bg-slate-900/75 p-1.5 backdrop-blur-md md:flex-row"
+                    >
+                      {[
+                        { id: 'ai-automation', label: 'AI Automation', icon: Bot },
+                        { id: 'business-analyst', label: 'Business Analyst', icon: Search },
+                        { id: 'ai-pm', label: 'AI PM / Внедрение', icon: Target },
+                      ].map((tab) => {
+                        const Icon = tab.icon
+                        const active = activeRole === tab.id
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setActiveRole(tab.id as RoleType)}
+                            className={`relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-xs font-bold transition-colors cursor-pointer sm:py-3 ${
+                              active ? 'text-slate-950' : 'text-slate-400 hover:text-white'
+                            }`}
+                          >
+                            {active && (
+                              <motion.span
+                                layoutId="active-role-pill"
+                                transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                                className="absolute inset-0 rounded-xl shadow-lg"
+                                style={{
+                                  background:
+                                    activeRole === 'ai-automation'
+                                      ? 'linear-gradient(135deg, #fbbf24 0%, #f97316 100%)'
+                                      : activeRole === 'business-analyst'
+                                        ? 'linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%)'
+                                        : 'linear-gradient(135deg, #34d399 0%, #14b8a6 100%)',
+                                }}
+                              />
+                            )}
+                            <Icon
+                              className={`relative z-10 h-4 w-4 shrink-0 ${
+                                active ? 'text-slate-950' : 'text-slate-400'
+                              }`}
+                            />
+                            <span className="relative z-10">{tab.label}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Правая колонка с фото */}
-              <div className="flex justify-center lg:justify-end mt-2 lg:mt-0">
-                <div>
-                  <div className="relative group p-2 rounded-3xl border border-white/10 bg-white/[0.02] backdrop-blur-md transition-all duration-500 hover:border-amber-400/30 hover:shadow-[0_0_40px_rgba(245,158,11,0.15)]">
+                {/* Фотография в Linear-рамке */}
+                <div className="flex justify-center lg:justify-end">
+                  <div className="group relative rounded-3xl border border-white/10 bg-slate-900/60 p-2.5 linear-specular">
                     <div
-                      className="absolute inset-0 rounded-3xl blur-[40px] opacity-20 -z-10 transition-all duration-500"
-                      style={{
-                        backgroundColor:
-                          activeRole === 'ai-automation'
-                            ? '#f59e0b'
-                            : activeRole === 'business-analyst'
-                              ? '#06b6d4'
-                              : '#10b981',
-                      }}
+                      className="pointer-events-none absolute -inset-2 -z-10 rounded-3xl opacity-25 blur-[42px] transition-colors duration-700"
+                      style={{ backgroundColor: currentContent.accentHex }}
                     />
-                    <div className="relative h-[230px] w-[190px] sm:h-[310px] sm:w-[255px] overflow-hidden rounded-2xl border border-white/5">
+                    <div className="relative h-[240px] w-[200px] overflow-hidden rounded-2xl border border-white/10 sm:h-[300px] sm:w-[248px]">
                       <img
                         src="/ilgizar-portfolio-photo.webp"
                         alt="Илгизар Мухамадиев"
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-slate-950/15" />
-                      <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/15" />
+                      <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/75 px-3 py-1.5 backdrop-blur-md">
+                        <span className="font-mono text-[10px] font-semibold text-slate-200">
+                          AI-assisted · B2B
+                        </span>
+                        <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Dynamic Intro Description */}
-            <div>
-              <div className="mt-6 sm:mt-8 relative overflow-hidden rounded-2xl border border-white/8 bg-gradient-to-br from-white/[0.03] to-transparent p-6 sm:p-8 backdrop-blur-md shadow-2xl">
-                <div
-                  className="absolute top-0 right-0 h-40 w-40 rounded-full blur-[60px] -z-10 transition-colors duration-500"
-                  style={{
-                    backgroundColor:
-                      activeRole === 'ai-automation'
-                        ? 'rgba(245,158,11,0.15)'
-                        : activeRole === 'business-analyst'
-                          ? 'rgba(6,182,212,0.15)'
-                          : 'rgba(16,185,129,0.15)',
-                  }}
-                />
+              {/* Динамическая карточка роли */}
+              <SpotlightCard
+                spotlightColor={`${currentContent.accentHex}24`}
+                className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/55 p-6 sm:p-8"
+              >
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeRole}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22 }}
+                    className="relative z-10"
+                  >
+                    <span
+                      className={`inline-flex items-center rounded-full border px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] ${currentContent.accentPill}`}
+                    >
+                      {currentContent.badge}
+                    </span>
 
-                <span className="inline-block rounded-full bg-white/5 border border-white/10 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-widest text-slate-300 mb-4">
-                  {currentContent.badge}
-                </span>
+                    <h2 className="mt-4 font-display text-2xl font-bold text-white sm:text-[26px]">
+                      {currentContent.title}
+                    </h2>
+                    <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-[15px]">
+                      {currentContent.description}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
 
-                <h2 className="text-xl font-bold text-white mb-3 tracking-wide">{currentContent.title}</h2>
-                <p className="text-sm leading-relaxed text-slate-300 font-normal">{currentContent.description}</p>
-
-                {/* Resume Actions */}
-                <div className="mt-8 flex flex-col sm:flex-row gap-4">
+                {/* Основные действия */}
+                <div className="relative z-10 mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                   <a
                     href={hhResumeUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs transition duration-300 hover:bg-amber-300 hover:shadow-[0_0_20px_rgba(245,158,11,0.3)] px-6"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 text-xs font-extrabold text-slate-950 shadow-[0_0_24px_rgba(251,191,36,0.22)] transition duration-300 hover:bg-amber-300 sm:text-sm"
                   >
                     <Briefcase className="h-4 w-4" />
                     Посмотреть резюме на HH.ru
-                    <ArrowUpRight className="h-4 w-4 opacity-70" />
+                    <ArrowUpRight className="h-4 w-4 opacity-75" />
                   </a>
                   <a
                     href={resumeDownloadUrl}
                     download
-                    className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-6 text-xs font-bold text-slate-200 transition duration-300 hover:border-cyan-400/40 hover:bg-white/[0.08]"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-6 text-xs font-bold text-slate-100 transition duration-300 hover:border-cyan-400/40 hover:bg-white/[0.09] sm:text-sm"
                   >
                     <Download className="h-4 w-4 text-cyan-400" />
                     Скачать резюме (.pdf)
                   </a>
+                  <a
+                    href="#cases"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-transparent px-5 text-xs font-semibold text-slate-300 transition hover:border-white/20 hover:text-white sm:text-sm"
+                  >
+                    Смотреть кейсы
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
                 </div>
-              </div>
-            </div>
-          </section>
+              </SpotlightCard>
 
-          {/* Strengths Section */}
-          <section id="strengths" className="scroll-mt-20 py-16 md:py-20">
-            <LocalReveal>
-              <p className="text-[0.65rem] font-bold uppercase tracking-[0.25em] text-cyan-400 mb-2.5">Компетенции</p>
-              <h2 className="font-display text-2xl font-bold text-white sm:text-3xl tracking-wide">
-                Ключевые сильные стороны
-              </h2>
-              <p className="mt-3 max-w-2xl text-xs leading-relaxed text-slate-400">
-                Практический инструментарий и архитектурные навыки, подтверждённые на реальных коммерческих и продуктовых кейсах.
-              </p>
-            </LocalReveal>
-
-            {/* Рендерим список без opacity-0 reveal, чтобы при переключении табов не было задержки видимости */}
-            <div className="mt-8 space-y-3">
-              {currentContent.strengths.map((item) => (
-                <div
-                  key={item}
-                  className="flex gap-4 rounded-xl border border-white/5 bg-white/[0.01] p-5 transition-all duration-300 hover:border-white/10 hover:bg-white/[0.02] hover:translate-x-1"
-                >
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cyan-500/10 text-cyan-400 mt-0.5">
-                    <Check className="h-3.5 w-3.5" />
-                  </div>
-                  <p className="text-xs sm:text-sm leading-6 text-slate-300">{item}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <div className="h-px bg-gradient-to-r from-transparent via-white/8 to-transparent" />
-
-          {/* Cases Section */}
-          <section id="cases" className="scroll-mt-20 py-16 md:py-20">
-            <LocalReveal>
-              <p className="text-[0.65rem] font-bold uppercase tracking-[0.25em] text-emerald-400 mb-2.5">Кейсы</p>
-              <h2 className="font-display text-2xl font-bold text-white sm:text-3xl tracking-wide">
-                Проекты в фокусе
-              </h2>
-              <p className="mt-3 max-w-2xl text-xs leading-relaxed text-slate-400">
-                Каждый кейс решает конкретную задачу бизнеса. Проекты отсортированы по релевантности под выбранную роль, флагманская коммерческая поставка — первая в списке.
-              </p>
-            </LocalReveal>
-
-            {/* Рендерим карточки сразу видимыми (без whileInView/IO-задержки при переходе на #cases и смене таба) */}
-            <div className="mt-10 space-y-6">
-              {currentContent.casesOrder.map((caseId) => {
-                const project = CASES_BY_ID[caseId]
-                const visual = CASE_VISUALS[caseId]
-                if (!project || !visual) return null
-                const Icon = visual.icon
-                return (
+              {/* Лента ключевых цифр (Telemetry Strip) */}
+              <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {HERO_TELEMETRY.map((item) => (
                   <div
-                    key={caseId}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => setSelectedCaseId(caseId)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault()
-                        setSelectedCaseId(caseId)
-                      }
-                    }}
-                    className={`group flex flex-col sm:flex-row gap-5 rounded-2xl border ${
-                      project.isFlagship
-                        ? 'border-amber-500/25 bg-gradient-to-br from-amber-500/[0.05] via-white/[0.02] to-transparent'
-                        : 'border-white/5 bg-gradient-to-br from-white/[0.015] to-transparent'
-                    } p-6 transition-all duration-300 shadow-lg cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 ${visual.shadowHover}`}
+                    key={item.label}
+                    className="rounded-2xl border border-white/[0.08] bg-slate-900/45 p-4 linear-specular"
                   >
                     <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ${visual.colorClass}`}
+                      className={`font-mono text-2xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r ${item.accent}`}
                     >
-                      <Icon className="h-6 w-6" />
+                      <AnimatedMetric value={item.value} />
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="min-w-0 flex-1">
-                          {project.isFlagship && (
-                            <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
-                              <Sparkles className="h-3 w-3" />
-                              Флагман · Коммерческая поставка по ТЗ
-                            </span>
-                          )}
-                          <h3 className="text-base font-bold text-white group-hover:text-amber-300 transition-colors tracking-wide">
-                            {project.title}
-                          </h3>
-                        </div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-amber-400 transition-all duration-300 flex items-center gap-1 shrink-0 pt-0.5">
-                          Подробнее
-                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                        </span>
-                      </div>
-                      <p className="mt-3 text-xs sm:text-sm leading-relaxed text-slate-400">
-                        <strong className="text-slate-200">Роль и задача:</strong> {project.roleSummary}
-                      </p>
-                      <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-400">
-                        <strong className="text-slate-200">Стек:</strong> {project.technologies.join(', ')}
-                      </p>
-                      <div className="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-500/5 border border-emerald-500/15 px-3 py-1.5 text-xs text-emerald-300 font-semibold shadow-inner">
-                        <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                        <span>{project.resultSummary}</span>
-                      </div>
+                    <div className="mt-1 text-xs font-semibold text-slate-200 leading-snug">
+                      {item.label}
+                    </div>
+                    <div className="mt-0.5 font-mono text-[11px] text-slate-500 leading-snug">
+                      {item.hint}
                     </div>
                   </div>
-                )
-              })}
-            </div>
-
-            <p className="mt-6 text-xs leading-relaxed text-slate-400">
-              Исходный код, архитектурные схемы и дашборды сохранены: на собеседовании готов разобрать структуру БД,
-              очереди и код или поднять релевантный прототип на демо-стенде к созвону.
-            </p>
-          </section>
-
-          <div className="h-px bg-gradient-to-r from-transparent via-white/8 to-transparent" />
-
-          {/* Experience & Management Timeline Section */}
-          <section id="experience" className="scroll-mt-20 py-16 md:py-20">
-            <LocalReveal>
-              <p className="text-[0.65rem] font-bold uppercase tracking-[0.25em] text-amber-400 mb-2.5">Карьера</p>
-              <h2 className="font-display text-2xl font-bold text-white sm:text-3xl tracking-wide">
-                Опыт работы и управление командами
-              </h2>
-              <p className="mt-3 max-w-2xl text-xs leading-relaxed text-slate-400">
-                6+ лет управления IT- и операционными командами, 2 года B2B-продаж и внедрений в СКБ Контур и
-                коммерческая поставка AI-систем под ключ.
-              </p>
-            </LocalReveal>
-
-            <div className="mt-10 space-y-4">
-              {EXPERIENCE_TIMELINE.map((item, idx) => (
-                <LocalReveal key={item.period} delay={idx * 40}>
-                  <div className="rounded-2xl border border-white/5 bg-white/[0.015] p-5 sm:p-6 transition-all duration-300 hover:border-white/10 hover:bg-white/[0.025]">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                      <div>
-                        <h3 className="text-sm sm:text-base font-bold text-white tracking-wide">{item.role}</h3>
-                        <p className="text-xs font-semibold text-amber-300/90 mt-0.5">{item.org}</p>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-400 shrink-0">
-                        <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-slate-300">
-                          {item.period}
-                        </span>
-                        <span className="text-slate-500">{item.duration}</span>
-                      </div>
-                    </div>
-                    <p className="mt-3 text-xs sm:text-sm leading-relaxed text-slate-300">{item.summary}</p>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {item.highlights.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-lg border border-white/10 bg-slate-900/70 px-2.5 py-1 text-[11px] font-semibold text-slate-300"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </LocalReveal>
-              ))}
-            </div>
-
-            <div className="mt-5 flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.015] px-4 py-3.5 text-xs text-slate-400">
-              <GraduationCap className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
-              <span>
-                <strong className="text-slate-200">Образование:</strong> среднее специальное (СПО КГАМТ, 2013) —
-                «Программное обеспечение вычислительной техники и автоматизированных систем». Английский — A1 (чтение
-                техдокументации и работа с промптами через ИИ-инструменты).
-              </span>
-            </div>
-          </section>
-
-          <div className="h-px bg-gradient-to-r from-transparent via-white/8 to-transparent" />
-
-          {/* Collaborative Value Section (replaces anti-developer comparison framing) */}
-          <section id="comparison" className="scroll-mt-20 py-16 md:py-20">
-            <LocalReveal>
-              <p className="text-[0.65rem] font-bold uppercase tracking-[0.25em] text-cyan-400 mb-2.5">
-                Формат взаимодействия
-              </p>
-              <h2 className="font-display text-2xl font-bold text-white sm:text-3xl tracking-wide">
-                Ценность AI-assisted Engineering для команды
-              </h2>
-              <p className="mt-3 max-w-2xl text-xs leading-relaxed text-slate-400">
-                Не противопоставляю себя классической разработке, а усиливаю команду на стыке бизнеса, аналитики и
-                AI-интеграций: снимаю рутину прототипирования и связок API, оставляя понятную архитектуру, миграции и тесты.
-              </p>
-            </LocalReveal>
-
-            <div className="mt-8 space-y-4">
-              <div className="hidden md:grid md:grid-cols-[1.2fr_1fr_1.15fr] gap-4 px-5 pb-1 text-[0.65rem] font-bold uppercase tracking-[0.2em]">
-                <span className="text-slate-500">Задача в команде</span>
-                <span className="text-slate-400 text-center">Узкое место без AI-контура</span>
-                <span className="text-amber-400 text-center">AI-assisted Engineering в связке с командой</span>
-              </div>
-              {[
-                {
-                  label: 'Проверка гипотез и сборка MVP',
-                  icon: LayoutDashboard,
-                  classic: 'Долгий цикл согласований до первого демо',
-                  ai: 'Рабочий прототип за 2–5 дней',
-                  aiHighlight: 'быстрая валидация',
-                },
-                {
-                  label: 'Перевод требований бизнеса в ТЗ',
-                  icon: Workflow,
-                  classic: 'Разрыв между бизнесом и разработкой',
-                  ai: 'Схемы BPMN, контракты API, структура БД',
-                  aiHighlight: 'единый язык',
-                },
-                {
-                  label: 'Интеграции AI, RAG и внешних API',
-                  icon: Brain,
-                  classic: 'Отвлекает core-разработчиков от продукта',
-                  ai: 'Выделенный контур интеграций и автоматизаций',
-                  aiHighlight: 'разгрузка core-команды',
-                },
-                {
-                  label: 'Надёжность и контроль LLM',
-                  icon: ShieldCheck,
-                  classic: 'Ручные проверки на уровне промптов',
-                  ai: 'Валидация, Human-in-the-Loop, автотесты',
-                  aiHighlight: 'предсказуемость',
-                },
-                {
-                  label: 'Передача и сопровождение',
-                  icon: Settings,
-                  classic: '«Чёрный ящик» без документации и логов',
-                  ai: 'SQL-миграции, журнал задач, документация',
-                  aiHighlight: 'прозрачная приёмка',
-                },
-              ].map((item, idx) => {
-                const Icon = item.icon
-                return (
-                  <LocalReveal key={item.label} delay={idx * 40}>
-                    <div className="group relative overflow-hidden rounded-2xl border border-white/5 bg-white/[0.01] p-5 backdrop-blur-sm transition-all duration-300 hover:border-white/10 hover:bg-white/[0.02] grid md:grid-cols-[1.2fr_1fr_1.15fr] gap-4 items-center">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-slate-400 group-hover:text-amber-400 group-hover:border-amber-400/30 transition-all duration-300">
-                          <Icon className="h-4.5 w-4.5" />
-                        </div>
-                        <h3 className="text-xs sm:text-sm font-bold text-slate-200 tracking-wide group-hover:text-white transition-colors">
-                          {item.label}
-                        </h3>
-                      </div>
-
-                      <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center text-xs text-slate-300 flex items-center justify-center gap-2 font-medium">
-                        <Clock3 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                        <span>{item.classic}</span>
-                      </div>
-
-                      <div className="relative flex flex-col items-center justify-center gap-1.5 rounded-xl border border-amber-500/20 bg-gradient-to-r from-amber-500/10 to-orange-500/5 p-3.5 text-center text-xs text-amber-300 font-extrabold shadow-[0_0_15px_rgba(245,158,11,0.03)] group-hover:border-amber-500/40 group-hover:shadow-[0_0_20px_rgba(245,158,11,0.12)] transition-all duration-300">
-                        <div className="flex items-center gap-1.5">
-                          <Zap className="h-3.5 w-3.5 shrink-0 text-amber-400" />
-                          <span>{item.ai}</span>
-                        </div>
-                        <span className="inline-block px-2 py-0.5 rounded-full bg-amber-500/15 text-[0.6rem] font-bold uppercase tracking-wider text-amber-400 border border-amber-500/20">
-                          {item.aiHighlight}
-                        </span>
-                      </div>
-                    </div>
-                  </LocalReveal>
-                )
-              })}
-            </div>
-          </section>
-
-          <div className="h-px bg-gradient-to-r from-transparent via-white/8 to-transparent" />
-
-          {/* Process Section */}
-          <section id="process" className="scroll-mt-20 py-16 md:py-20">
-            <LocalReveal>
-              <p className="text-[0.65rem] font-bold uppercase tracking-[0.25em] text-amber-400 mb-2.5">Методология</p>
-              <h2 className="font-display text-2xl font-bold text-white sm:text-3xl tracking-wide">
-                Процесс AI-assisted Engineering
-              </h2>
-              <p className="mt-3 max-w-2xl text-xs leading-relaxed text-slate-400">
-                Каждая задача проходит структурированный инженерный цикл: от формализации ТЗ и контрактов данных до
-                автотестов и контролируемого релиза.
-              </p>
-            </LocalReveal>
-
-            <div className="relative mt-10">
-              <div className="absolute left-5 top-0 hidden h-full w-px bg-gradient-to-b from-amber-500/20 via-cyan-500/10 to-transparent sm:block" />
-
-              <div className="space-y-4 sm:space-y-6">
-                {[
-                  {
-                    step: '01',
-                    title: 'Анализ требований и постановка ТЗ',
-                    text: 'Декомпозирую требования стейкхолдеров до атомарных сценариев и acceptance criteria. Фиксирую схемы процессов, контракты API, структуру БД и правила эскалации на человека.',
-                    icon: MessageCircleMore,
-                  },
-                  {
-                    step: '02',
-                    title: 'Проектирование и AI-assisted Engineering',
-                    text: 'Собираю рабочую кодовую базу (Python, Next.js, TypeScript, SQL-миграции) в связке с ИИ-инструментами, лично контролируя архитектуру, изоляцию данных (RLS/RBAC) и бизнес-логику.',
-                    icon: Code2,
-                  },
-                  {
-                    step: '03',
-                    title: 'Интеграции API, вебхуки и оркестрация',
-                    text: 'Связываю интерфейсы, CRM, PostgreSQL/Supabase, Telegram и внешние сервисы через REST API, вебхуки, очереди задач с ретраями и low-code оркестраторы (n8n).',
-                    icon: Layers,
-                  },
-                  {
-                    step: '04',
-                    title: 'Контроль качества, LLM-валидация и тесты',
-                    text: 'Проверяю галлюцинации и граничные кейсы, настраиваю двухэтапную валидацию (ИИ-критик), автотесты и UAT-приёмку на реальных сценариях до выката.',
-                    icon: Play,
-                  },
-                  {
-                    step: '05',
-                    title: 'Поставка в контур и наблюдаемость',
-                    text: 'Контейнеризирую и разворачиваю сервисы (Docker/VPS), настраиваю журналы задач, логирование ошибок и телеметрию стоимости/качества (Langfuse).',
-                    icon: HeartHandshake,
-                  },
-                ].map((step, idx) => (
-                  <LocalReveal key={step.step} delay={idx * 40}>
-                    <div className="group flex gap-4 sm:gap-6">
-                      <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-slate-900 text-xs font-extrabold text-slate-300 transition-all duration-300 group-hover:border-amber-400/40 group-hover:bg-amber-400/5 group-hover:text-amber-400 shadow-md">
-                        {step.step}
-                      </div>
-                      <div className="rounded-2xl border border-white/5 bg-white/[0.01] p-5 sm:p-6 transition-all duration-300 hover:bg-white/[0.02] hover:border-white/10 flex-1">
-                        <div className="flex items-center gap-2.5">
-                          <step.icon className="h-4.5 w-4.5 text-amber-400 shrink-0" />
-                          <h3 className="text-sm sm:text-base font-bold text-white tracking-wide">{step.title}</h3>
-                        </div>
-                        <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-400 font-normal">
-                          {step.text}
-                        </p>
-                      </div>
-                    </div>
-                  </LocalReveal>
                 ))}
               </div>
-            </div>
-          </section>
+            </section>
 
-          <div className="h-px bg-gradient-to-r from-transparent via-white/8 to-transparent" />
+            {/* 02. STRENGTHS SECTION */}
+            <section id="strengths" className="scroll-mt-20 py-14 md:py-18">
+              <StrengthsShowcase activeRole={activeRole} onRoleChange={setActiveRole} />
+            </section>
 
-          {/* Tech Stack Section */}
-          <section id="tech-stack" className="scroll-mt-20 py-16 md:py-20">
-            <LocalReveal>
-              <p className="text-[0.65rem] font-bold uppercase tracking-[0.25em] text-cyan-400 mb-2.5">Технологии</p>
-              <h2 className="font-display text-2xl font-bold text-white sm:text-3xl tracking-wide">
-                Используемый технологический стек
-              </h2>
-              <p className="mt-3 max-w-2xl text-xs leading-relaxed text-slate-400 mb-8">
-                Проверенный стек для системного анализа, AI-оркестрации, интеграций и AI-assisted сборки рабочих сервисов.
-              </p>
-            </LocalReveal>
+            <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              {techCategories.map((cat, idx) => {
-                const CatIcon = cat.icon
-                return (
-                  <LocalReveal key={cat.title} delay={idx * 40}>
-                    <div className="rounded-2xl border border-white/5 bg-white/[0.015] p-5 transition-all duration-300 hover:border-white/10 hover:bg-white/[0.025]">
-                      <div className="flex items-center gap-2.5 mb-4">
-                        <div className={`flex h-8 w-8 items-center justify-center rounded-lg border ${cat.colorClass}`}>
-                          <CatIcon className="h-4 w-4" />
-                        </div>
-                        <h3 className="text-sm font-bold text-white tracking-wide">{cat.title}</h3>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {cat.items.map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded-xl border border-white/5 bg-slate-900/60 px-3 py-1.5 text-xs font-semibold text-slate-300 transition duration-300 hover:border-amber-400/20 hover:text-white"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </LocalReveal>
-                )
-              })}
-            </div>
-          </section>
-
-          <div className="h-px bg-gradient-to-r from-transparent via-white/8 to-transparent" />
-
-          {/* End CTA */}
-          <section className="pt-16">
-            <LocalReveal>
-              <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-950 p-8 sm:p-12 shadow-2xl backdrop-blur-md">
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.01)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.01)_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none -z-10 opacity-30" />
-                <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-amber-500/10 blur-[80px] pointer-events-none -z-10" />
-                <div className="absolute -bottom-16 -left-16 h-40 w-40 rounded-full bg-cyan-500/10 blur-[80px] pointer-events-none -z-10" />
-
-                <h2 className="font-display text-2xl font-bold text-white sm:text-3xl tracking-wide max-w-2xl leading-tight">
-                  Готов обсудить задачи и роль в вашей команде
-                </h2>
-                <p className="mt-4 max-w-xl text-xs sm:text-sm leading-relaxed text-slate-400 font-normal">
-                  Напишите в Telegram или на почту — разберём архитектуру коммерческих кейсов, обсудим ваши процессы и
-                  при необходимости подниму рабочее демо на стенде к созвону.
-                </p>
-                <div className="mt-8 flex flex-col sm:flex-row gap-4">
-                  <a
-                    href={TELEGRAM_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 px-6 py-4 text-xs font-extrabold text-white transition duration-300 shadow-[0_4px_25px_rgba(245,158,11,0.25)] hover:shadow-[0_4px_30px_rgba(245,158,11,0.4)] border-t border-white/20"
-                  >
-                    <MessageCircleMore className="h-4.5 w-4.5" />
-                    Написать в Telegram: {TELEGRAM_HANDLE}
-                  </a>
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    className="inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-6 py-4 text-xs font-bold text-slate-200 transition duration-300 hover:border-cyan-400/40 hover:bg-cyan-500/5 hover:text-cyan-300"
-                  >
-                    <Mail className="h-4.5 w-4.5 text-cyan-400" />
-                    {CONTACT_EMAIL}
-                  </a>
-                </div>
-              </div>
-            </LocalReveal>
-          </section>
-        </main>
-      </div>
-
-      {/* Footer */}
-      <footer className="border-t border-white/10 bg-slate-950 py-10">
-        <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 md:flex-row">
-          <div className="flex items-center gap-3 text-xs text-slate-500">
-            <span className="inline-flex items-center gap-2 font-bold text-slate-300">
-              <img
-                src="/brand-logo.png"
-                alt=""
-                width={20}
-                height={20}
-                className="h-5 w-5 shrink-0 rounded-md border border-amber-400/20 object-cover"
-              />
-              Илгизар Мухамадиев · ilgizar.ru
-            </span>
-            <span>© {new Date().getFullYear()}</span>
-          </div>
-          <div className="flex items-center gap-4 text-xs text-slate-500 font-semibold">
-            <button
-              type="button"
-              onClick={() => setActiveModal('policy')}
-              className="transition hover:text-slate-300 cursor-pointer"
-            >
-              Конфиденциальность
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveModal('cookie')}
-              className="transition hover:text-slate-300 cursor-pointer"
-            >
-              Cookie
-            </button>
-          </div>
-        </div>
-      </footer>
-
-      {/* Drawer Details Modal */}
-      <CaseDetailsDrawer
-        caseData={selectedCaseObj}
-        isOpen={selectedCaseId !== null}
-        locale="ru"
-        onClose={handleCloseDrawer}
-      />
-
-      {/* Policy / Cookie Modal */}
-      <AnimatePresence>
-        {activeModal && (
-          <motion.div
-            key="legal-modal-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActiveModal(null)}
-            aria-hidden="true"
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50"
-          />
-        )}
-        {activeModal && (
-          <motion.div
-            key="legal-modal-container"
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-0 flex items-center justify-center p-4 sm:p-6 z-[60] pointer-events-none"
-          >
-            <div
-              ref={legalModalRef}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="legal-modal-title"
-              className="relative w-full max-w-2xl max-h-[85vh] overflow-hidden pointer-events-auto rounded-2xl border border-white/10 bg-slate-950/95 p-6 sm:p-8 backdrop-blur-xl shadow-2xl flex flex-col"
-            >
-              <button
-                ref={legalCloseButtonRef}
-                type="button"
-                onClick={() => setActiveModal(null)}
-                className="absolute top-4 right-4 p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-slate-400 hover:text-white transition-colors cursor-pointer"
-                aria-label="Закрыть"
-              >
-                <X className="h-4 w-4" />
-              </button>
-
-                {activeModal === 'policy' ? (
-                  <div className="flex flex-col h-full overflow-hidden">
-                    <h3
-                      id="legal-modal-title"
-                      className="text-xl font-bold text-white mb-4 pb-3 border-b border-white/10 shrink-0 pr-8"
-                    >
-                      Политика конфиденциальности
-                    </h3>
-                    <div className="space-y-4 text-xs sm:text-sm text-slate-300 overflow-y-auto pr-2 scrollbar-thin flex-1">
-                      <p>
-                        Настоящая политика обработки персональных данных составлена в соответствии с требованиями
-                        Федерального закона от 27.07.2006 №152-ФЗ «О персональных данных» и определяет порядок обработки
-                        персональных данных и меры по обеспечению их безопасности Оператором сайта{' '}
-                        <strong>ilgizar.ru</strong>.
-                      </p>
-                      <h4 className="text-sm font-bold text-white mt-4">1. Общие положения</h4>
-                      <p>
-                        1.1. Оператор ставит важнейшей целью соблюдение прав и свобод человека при обработке его
-                        персональных данных, включая защиту прав на неприкосновенность частной жизни.
-                      </p>
-                      <p>
-                        1.2. Настоящая политика применяется ко всей информации, которую Оператор может получить о
-                        посетителях веб-сайта <strong>https://ilgizar.ru</strong>.
-                      </p>
-                      <h4 className="text-sm font-bold text-white mt-4">2. Основные понятия</h4>
-                      <ul className="list-disc pl-5 space-y-1">
-                        <li>
-                          <strong>Автоматизированная обработка</strong> — обработка данных с помощью средств
-                          вычислительной техники.
-                        </li>
-                        <li>
-                          <strong>Персональные данные</strong> — любая информация, относящаяся к определённому
-                          Пользователю.
-                        </li>
-                        <li>
-                          <strong>Пользователь</strong> — любой посетитель веб-сайта.
-                        </li>
-                      </ul>
-                      <h4 className="text-sm font-bold text-white mt-4">3. Сбор данных</h4>
-                      <p>Мы обрабатываем:</p>
-                      <ul className="list-disc pl-5 space-y-1">
-                        <li>Фамилию, имя, отчество (при наличии).</li>
-                        <li>Электронный адрес (e-mail).</li>
-                        <li>Номера телефонов и аккаунты в мессенджерах (Telegram).</li>
-                        <li>Технические данные (cookie, IP-адреса) через сервисы аналитики.</li>
-                      </ul>
-                      <h4 className="text-sm font-bold text-white mt-4">4. Цели обработки</h4>
-                      <p>
-                        Цель обработки — оперативная связь по вопросам найма и проектов, проведение консультаций по
-                        автоматизации и предоставление доступа к сервисам сайта. Данные не передаются третьим лицам, за
-                        исключением установленных законодательством случаев.
-                      </p>
-                      <p className="mt-4 pt-3 border-t border-white/5 text-slate-400">
-                        По любым вопросам обработки данных обращайтесь на почту: <strong>{CONTACT_EMAIL}</strong>.
-                      </p>
-                    </div>
+            {/* 03. CASES BENTO GRID SECTION */}
+            <section id="cases" className="scroll-mt-20 py-14 md:py-18">
+              <Reveal>
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-400">
+                      03 · Кейсы и эффект ИИ
+                    </p>
+                    <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                      Проекты в фокусе
+                    </h2>
+                    <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
+                      Откройте любую карточку: внутри есть интерактивное сравнение «До и После внедрения ИИ»,
+                      схема контура и ключевые инженерные решения.
+                    </p>
                   </div>
-                ) : (
-                  <div className="flex flex-col h-full overflow-hidden">
-                    <h3
-                      id="legal-modal-title"
-                      className="text-xl font-bold text-white mb-4 pb-3 border-b border-white/10 shrink-0 pr-8"
-                    >
-                      Политика использования файлов cookie
-                    </h3>
-                    <div className="space-y-4 text-xs sm:text-sm text-slate-300 overflow-y-auto pr-2 scrollbar-thin flex-1">
-                      <h4 className="text-sm font-bold text-white">1. Что такое cookie</h4>
-                      <p>
-                        Cookie — это небольшие текстовые файлы, которые сохраняются в вашем браузере при посещении
-                        сайта. Они помогают корректно отображать страницы, обеспечивать базовую безопасность и сохранять
-                        настройки.
-                      </p>
-                      <h4 className="text-sm font-bold text-white mt-4">2. Какие cookie мы используем</h4>
-                      <ul className="list-disc pl-5 space-y-1">
-                        <li>Обязательные технические cookie для корректной работы сайта.</li>
-                        <li>Функциональные cookie для удобства использования интерфейса.</li>
-                        <li>Аналитические cookie для анонимной оценки трафика.</li>
-                      </ul>
-                      <h4 className="text-sm font-bold text-white mt-4">3. Управление cookie</h4>
-                      <p>
-                        Вы можете заблокировать или очистить файлы cookie в настройках своего браузера в любой момент.
-                        Обратите внимание, что отключение обязательных файлов может нарушить работу интерактивных
-                        элементов.
-                      </p>
-                      <p className="mt-4 pt-3 border-t border-white/5 text-slate-400">
-                        Подробнее: <strong>{CONTACT_EMAIL}</strong>.
-                      </p>
-                    </div>
-                  </div>
-                )}
 
-                <div className="mt-6 pt-4 border-t border-white/10 flex justify-end shrink-0">
                   <button
                     type="button"
-                    onClick={() => setActiveModal(null)}
-                    className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition duration-300 cursor-pointer"
+                    onClick={() => setShowAllCases((prev) => !prev)}
+                    className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-white/12 bg-slate-900/75 px-3.5 py-2 font-mono text-xs font-semibold text-slate-200 transition hover:border-amber-400/40 hover:text-amber-300 cursor-pointer sm:self-end"
                   >
-                    Понятно, закрыть
+                    {showAllCases ? 'Показать фокус под роль (5)' : 'Показать все кейсы (6)'}
                   </button>
                 </div>
+              </Reveal>
+
+              <LayoutGroup>
+                <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+                  {displayedCaseIds.map((caseId, idx) => {
+                    const project = CASES_BY_ID[caseId]
+                    const visual = CASE_VISUALS[caseId]
+                    if (!project || !visual) return null
+
+                    // Флагман всегда на 2 колонки; при показе всех 6 кейсов последний (drevo) тоже растягиваем на 2 колонки, чтобы сетка была ровной
+                    const isFeatured =
+                      Boolean(project.isFlagship) ||
+                      (showAllCases && idx === displayedCaseIds.length - 1 && displayedCaseIds.length % 2 === 0)
+
+                    return (
+                      <CaseBentoCard
+                        key={caseId}
+                        project={project}
+                        icon={visual.icon}
+                        iconColorClass={visual.colorClass}
+                        spotlightColor={visual.spotlightColor}
+                        onOpen={setSelectedCaseId}
+                        featured={isFeatured}
+                      />
+                    )
+                  })}
+                </div>
+              </LayoutGroup>
+
+              <div className="mt-6 rounded-xl border border-white/[0.08] bg-slate-900/40 px-4 py-3.5 text-sm leading-relaxed text-slate-400">
+                Исходный код, архитектурные схемы и дашборды сохранены. На собеседовании разберу структуру БД,
+                очереди и код или подниму релевантный прототип на демо-стенде к созвону.
+              </div>
+            </section>
+
+            <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+            {/* 04. EXPERIENCE TIMELINE SECTION */}
+            <section id="experience" className="scroll-mt-20 py-14 md:py-18">
+              <Reveal>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-amber-400">
+                  04 · Карьера
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                  Опыт работы и управление командами
+                </h2>
+                <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
+                  6+ лет управления IT- и операционными командами, 2 года B2B-продаж и внедрений в СКБ Контур и
+                  коммерческая поставка AI-систем под ключ.
+                </p>
+              </Reveal>
+
+              <div ref={experienceListRef} className="relative mt-8 space-y-4">
+                <ScrollTimelineTrack
+                  containerRef={experienceListRef}
+                  gradientClass="from-amber-400 via-amber-300/90 to-cyan-400"
+                  onActiveIndexChange={setExperienceActiveIdx}
+                />
+
+                {EXPERIENCE_TIMELINE.map((item, idx) => {
+                  const isReached = idx <= experienceActiveIdx
+                  const isCurrent = idx === experienceActiveIdx
+                  return (
+                    <div key={item.period} className="relative z-10 flex gap-5">
+                      <div className="hidden pt-5 sm:block">
+                        <span
+                          data-timeline-node="true"
+                          className={`relative z-10 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border bg-[#030712] font-mono text-xs font-bold transition-all duration-300 ${
+                            isCurrent
+                              ? 'border-amber-400/80 text-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.4)] scale-105'
+                              : isReached
+                                ? 'border-amber-400/50 text-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.2)]'
+                                : 'border-white/15 text-slate-400'
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
+                              isCurrent
+                                ? 'bg-amber-400/20 opacity-100'
+                                : isReached
+                                  ? 'bg-amber-400/10 opacity-100'
+                                  : 'opacity-0'
+                            }`}
+                          />
+                          <span className="relative z-10">0{idx + 1}</span>
+                        </span>
+                      </div>
+
+                      <Reveal delay={idx * 45} className="flex-1 min-w-0">
+                        <div
+                          className={`rounded-2xl border p-5 transition-colors duration-300 sm:p-6 linear-specular ${
+                            isCurrent
+                              ? 'border-amber-400/25 bg-slate-900/65'
+                              : 'border-white/[0.08] bg-slate-900/45 hover:border-white/18 hover:bg-slate-900/70'
+                          }`}
+                        >
+                          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+                            <div>
+                              <h3 className="font-display text-base font-bold text-white sm:text-lg">
+                                {item.role}
+                              </h3>
+                              <p className="mt-0.5 text-sm font-semibold text-amber-300/95">{item.org}</p>
+                            </div>
+                            <div className="flex shrink-0 flex-wrap items-center gap-2 font-mono text-xs text-slate-400">
+                              <span className="rounded-md border border-white/10 bg-slate-950/80 px-2.5 py-1 text-slate-200">
+                                {item.period}
+                              </span>
+                              <span className="text-slate-500">{item.duration}</span>
+                            </div>
+                          </div>
+
+                          <p className="mt-3 text-sm leading-relaxed text-slate-300">{item.summary}</p>
+
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            {item.highlights.map((tag) => (
+                              <span
+                                key={tag}
+                                className="rounded-lg border border-white/[0.08] bg-slate-950/80 px-2.5 py-1 font-mono text-xs text-slate-300"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </Reveal>
+                    </div>
+                  )
+                })}
+              </div>
+
+              <Reveal delay={120}>
+                <div className="mt-5 flex items-start gap-3.5 rounded-2xl border border-white/[0.08] bg-slate-900/45 px-5 py-4 text-sm leading-relaxed text-slate-300">
+                  <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" />
+                  <span>
+                    <strong className="text-white">Образование:</strong> среднее специальное (СПО КГАМТ, 2013),
+                    специальность «Программное обеспечение вычислительной техники и автоматизированных систем».{' '}
+                    <strong className="text-white">Английский:</strong> A1 (чтение техдокументации и работа с
+                    промптами через ИИ-инструменты).
+                  </span>
+                </div>
+              </Reveal>
+            </section>
+
+            <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+            {/* 05. TEAM VALUE SECTION */}
+            <section id="comparison" className="scroll-mt-20 py-14 md:py-18">
+              <Reveal>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-400">
+                  05 · Формат взаимодействия
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                  Ценность AI-assisted Engineering для команды
+                </h2>
+                <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
+                  Не противопоставляю себя классической разработке, а закрываю разрыв между бизнесом, аналитикой
+                  и AI-интеграциями. Беру на себя прототипы, связки API и проверку гипотез, оставляя команде
+                  чистую схему БД, миграции и тесты.
+                </p>
+              </Reveal>
+
+              <Reveal delay={60}>
+                <TeamValueMatrix />
+              </Reveal>
+            </section>
+
+            <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+            {/* 06. PROCESS SECTION */}
+            <section id="process" className="scroll-mt-20 py-14 md:py-18">
+              <Reveal>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-amber-400">
+                  06 · Методология
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                  Как я веду задачу от идеи до запуска
+                </h2>
+                <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
+                  Последовательный инженерный цикл: от формализации ТЗ и контрактов данных до автотестов и
+                  контролируемого релиза.
+                </p>
+              </Reveal>
+
+              <div ref={processListRef} className="relative mt-8">
+                <ScrollTimelineTrack
+                  containerRef={processListRef}
+                  gradientClass="from-amber-400 via-cyan-400 to-emerald-400"
+                  onActiveIndexChange={setProcessActiveIdx}
+                />
+
+                <div className="relative z-10 space-y-4">
+                  {PROCESS_STEPS.map((step, idx) => {
+                    const StepIcon = step.icon
+                    const isReached = idx <= processActiveIdx
+                    const isCurrent = idx === processActiveIdx
+                    return (
+                      <div key={step.step} className="group flex gap-4 sm:gap-5">
+                        <div
+                          data-timeline-node="true"
+                          className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-[#030712] font-mono text-xs font-bold transition-all duration-300 sm:mt-5 ${
+                            isCurrent
+                              ? 'border-cyan-400/80 text-cyan-300 shadow-[0_0_20px_rgba(34,211,238,0.35)] scale-105'
+                              : isReached
+                                ? 'border-amber-400/50 text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.2)]'
+                                : 'border-white/15 text-slate-300 group-hover:border-amber-400/50 group-hover:text-amber-300'
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
+                              isCurrent
+                                ? 'bg-cyan-400/15 opacity-100'
+                                : isReached
+                                  ? 'bg-amber-400/10 opacity-100'
+                                  : 'bg-amber-400/10 opacity-0 group-hover:opacity-100'
+                            }`}
+                          />
+                          <span className="relative z-10">{step.step}</span>
+                        </div>
+
+                        <Reveal delay={idx * 40} className="flex-1 min-w-0">
+                          <div
+                            className={`rounded-2xl border p-5 transition-colors duration-300 sm:p-6 linear-specular ${
+                              isCurrent
+                                ? 'border-cyan-400/25 bg-slate-900/65'
+                                : 'border-white/[0.08] bg-slate-900/45 hover:border-white/18 hover:bg-slate-900/70'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <StepIcon className="h-4.5 w-4.5 shrink-0 text-amber-400" />
+                              <h3 className="font-display text-base font-bold text-white">
+                                {step.title}
+                              </h3>
+                            </div>
+                            <p className="mt-2 text-sm leading-relaxed text-slate-300">{step.text}</p>
+                          </div>
+                        </Reveal>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            </section>
+
+            <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+            {/* 07. TECH STACK SECTION */}
+            <section id="tech-stack" className="scroll-mt-20 py-14 md:py-18">
+              <Reveal>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-400">
+                  07 · Технологии
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                  Рабочий стек технологий
+                </h2>
+                <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
+                  Честная матрица: базовые инженерные и аналитические компетенции плюс стек для AI-assisted
+                  сборки рабочих сервисов.
+                </p>
+              </Reveal>
+
+              <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                {TECH_CATEGORIES.map((cat, idx) => {
+                  const CatIcon = cat.icon
+                  return (
+                    <Reveal key={cat.title} delay={idx * 40}>
+                      <SpotlightCard
+                        spotlightColor={cat.spotlightColor}
+                        className="h-full rounded-2xl border border-white/[0.08] bg-slate-900/50 p-5 transition-colors duration-300 hover:border-white/18 sm:p-6"
+                      >
+                        <div className="relative z-10">
+                          <div className="mb-4 flex items-start justify-between gap-2.5">
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <div
+                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${cat.colorClass}`}
+                              >
+                                <CatIcon className="h-4.5 w-4.5" />
+                              </div>
+                              <h3 className="font-display text-base font-bold leading-snug text-white">
+                                {cat.title}
+                              </h3>
+                            </div>
+                            <span className="mt-1 shrink-0 whitespace-nowrap rounded-md border border-white/10 bg-slate-950/80 px-2 py-0.5 font-mono text-[10px] text-slate-400">
+                              {cat.tier}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap gap-2">
+                            {cat.items.map((tech) => (
+                              <span
+                                key={tech}
+                                className="rounded-lg border border-white/[0.08] bg-slate-950/80 px-3 py-1.5 font-mono text-xs font-medium text-slate-200 transition-colors hover:border-amber-400/35 hover:text-white"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </SpotlightCard>
+                    </Reveal>
+                  )
+                })}
+              </div>
+            </section>
+
+            <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+            {/* FINAL CTA */}
+            <section className="pt-14">
+              <Reveal>
+                <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-gradient-to-br from-slate-900 via-[#070d1f] to-[#030712] p-7 shadow-2xl sm:p-11 linear-specular">
+                  <div className="pointer-events-none absolute inset-0 bg-tech-grid opacity-45" />
+                  <div className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-amber-500/15 blur-[90px]" />
+                  <div className="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-cyan-500/12 blur-[90px]" />
+
+                  <div className="relative z-10">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      Готов к созвону и разбору задач
+                    </span>
+
+                    <h2 className="mt-4 max-w-2xl font-display text-2xl font-bold leading-tight text-white sm:text-3xl">
+                      Обсудим ваши процессы и роль в команде
+                    </h2>
+                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-[15px]">
+                      Напишите в Telegram или на почту. Разберем архитектуру коммерческих кейсов, обсудим ваши
+                      сценарии, а при необходимости я подниму рабочее демо на стенде к созвону.
+                    </p>
+
+                    <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                      <a
+                        href={TELEGRAM_URL}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-amber-400 px-6 py-4 text-sm font-extrabold text-slate-950 shadow-[0_0_26px_rgba(251,191,36,0.28)] transition duration-300 hover:bg-amber-300"
+                      >
+                        <MessageCircleMore className="h-4.5 w-4.5" />
+                        Написать в Telegram: {TELEGRAM_HANDLE}
+                      </a>
+                      <a
+                        href={`mailto:${CONTACT_EMAIL}`}
+                        className="inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-4 text-sm font-bold text-slate-100 transition duration-300 hover:border-cyan-400/45 hover:bg-cyan-500/10 hover:text-cyan-200"
+                      >
+                        <Mail className="h-4.5 w-4.5 text-cyan-400" />
+                        {CONTACT_EMAIL}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </Reveal>
+            </section>
+          </main>
+        </div>
+
+        {/* Footer */}
+        <footer className="relative z-10 border-t border-white/[0.08] bg-[#030712]/85 py-9 backdrop-blur-md">
+          <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:px-6 md:flex-row lg:px-8">
+            <div className="flex items-center gap-3 text-xs text-slate-500">
+              <span className="inline-flex items-center gap-2 font-semibold text-slate-300">
+                <img
+                  src="/brand-logo.png"
+                  alt=""
+                  width={20}
+                  height={20}
+                  className="h-5 w-5 shrink-0 rounded-md border border-amber-400/25 object-cover"
+                />
+                Илгизар Мухамадиев · ilgizar.ru
+              </span>
+              <span className="font-mono" suppressHydrationWarning>© {new Date().getFullYear()}</span>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+            <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-semibold text-slate-500">
+              <button
+                type="button"
+                onClick={() => setActiveModal('policy')}
+                className="transition hover:text-slate-300 cursor-pointer"
+              >
+                Конфиденциальность (152-ФЗ)
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveModal('cookie')}
+                className="transition hover:text-slate-300 cursor-pointer"
+              >
+                Cookie
+              </button>
+              <button
+                type="button"
+                onClick={() => setCookieSettingsOpen(true)}
+                className="transition hover:text-amber-300 cursor-pointer"
+              >
+                Настройки cookie
+              </button>
+            </div>
+          </div>
+        </footer>
+
+        {/* Case Details Drawer */}
+        <CaseDetailsDrawer
+          caseData={selectedCaseObj}
+          isOpen={selectedCaseId !== null}
+          onClose={handleCloseDrawer}
+        />
+
+        {/* 152-ФЗ Cookie Consent & Yandex.Metrika 115133656 */}
+        <CookieConsentMetrika
+          forceOpen={cookieSettingsOpen}
+          onCloseForceOpen={() => setCookieSettingsOpen(false)}
+          onOpenPolicy={() => setActiveModal('policy')}
+          onOpenCookiePolicy={() => setActiveModal('cookie')}
+        />
+
+        {/* Policy / Cookie Modal */}
+        <LegalModal activeModal={activeModal} onClose={handleCloseLegalModal} />
+      </div>
+    </MotionConfig>
   )
 }
