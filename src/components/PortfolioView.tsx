@@ -140,6 +140,7 @@ const CASE_VISUALS: Record<
 
 const EXPERIENCE_TIMELINE = [
   {
+    year: '2025',
     period: 'Окт 2025 - н.в.',
     duration: 'Текущий фокус',
     role: 'AI-интегратор / Инженер AI-автоматизации',
@@ -149,6 +150,7 @@ const EXPERIENCE_TIMELINE = [
     highlights: ['Коммерческая поставка по ТЗ', 'Hybrid RAG + RLS/RBAC', '10+ интеграций API/CMS'],
   },
   {
+    year: '2022',
     period: 'Янв 2022 - Окт 2025',
     duration: '3 года 10 мес.',
     role: 'Операционный руководитель / Проектный аналитик',
@@ -158,6 +160,7 @@ const EXPERIENCE_TIMELINE = [
     highlights: ['Команда до 6 чел.', 'Регламенты и KPI', 'Автоматизация отчетности'],
   },
   {
+    year: '2019',
     period: 'Авг 2019 - Янв 2022',
     duration: '2 года 6 мес.',
     role: 'Руководитель IT-проекта (Project Manager)',
@@ -167,6 +170,7 @@ const EXPERIENCE_TIMELINE = [
     highlights: ['Команда до 10+ чел.', '100 000+ пользователей', '+40% к эффективности команды'],
   },
   {
+    year: '2017',
     period: 'Янв 2017 - Янв 2019',
     duration: '2 года 1 мес.',
     role: 'Менеджер по продажам B2B IT-сервисов',
@@ -736,7 +740,7 @@ export function PortfolioView() {
                       <div className="hidden pt-5 sm:block">
                         <span
                           data-timeline-node="true"
-                          className={`relative z-10 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border bg-[#030712] font-mono text-xs font-bold transition-all duration-300 ${
+                          className={`relative z-10 flex h-9 w-[54px] items-center justify-center overflow-hidden rounded-full border bg-[#030712] font-mono text-[11px] font-bold tracking-tight transition-all duration-300 ${
                             isCurrent
                               ? 'border-amber-400/80 text-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.4)] scale-105'
                               : isReached
@@ -754,7 +758,7 @@ export function PortfolioView() {
                                   : 'opacity-0'
                             }`}
                           />
-                          <span className="relative z-10">0{idx + 1}</span>
+                          <span className="relative z-10">{item.year}</span>
                         </span>
                       </div>
 
