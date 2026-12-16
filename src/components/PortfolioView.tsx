@@ -6,11 +6,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bot,
-  Brain,
   Briefcase,
   Code2,
   Cpu,
-  Database,
   Download,
   GraduationCap,
   HeartHandshake,
@@ -21,16 +19,15 @@ import {
   MessageCircleMore,
   Play,
   Search,
-  Settings,
   Target,
   Terminal,
-  Users,
   Workflow,
 } from 'lucide-react'
 import { CookieConsentMetrika } from '@/components/CookieConsentMetrika'
 import { LegalModal } from '@/components/LegalModal'
 import { StrengthsShowcase } from '@/components/StrengthsShowcase'
 import { TeamValueMatrix } from '@/components/TeamValueMatrix'
+import { TechStackMatrix } from '@/components/TechStackMatrix'
 import { CaseBentoCard } from '@/components/cases/CaseBentoCard'
 import { CaseDetailsDrawer } from '@/components/cases/CaseDetailsDrawer'
 import { ConstellationCanvas } from '@/components/ui/ConstellationCanvas'
@@ -250,70 +247,6 @@ const PROCESS_STEPS = [
     title: 'Поставка в контур и наблюдаемость',
     text: 'Упаковываю сервисы в Docker на VPS, подключаю журналы задач, логирование ошибок и телеметрию стоимости и качества ответов (Langfuse).',
     icon: HeartHandshake,
-  },
-] as const
-
-// Строго Tier A + Tier B, без Tier C
-const TECH_CATEGORIES = [
-  {
-    title: 'Анализ, Архитектура и PM',
-    tier: 'Core · Tier A',
-    icon: Users,
-    colorClass: 'text-amber-300 bg-amber-500/10 border-amber-400/25',
-    spotlightColor: 'rgba(245, 158, 11, 0.12)',
-    items: [
-      'ТЗ / User Stories',
-      'BPMN 2.0',
-      'RAG-контуры',
-      'Human-in-the-Loop',
-      'UAT / Приемка',
-      'Scrum / Kanban',
-    ],
-  },
-  {
-    title: 'AI и Оркестрация',
-    tier: 'Core + AI-assisted',
-    icon: Brain,
-    colorClass: 'text-cyan-300 bg-cyan-500/10 border-cyan-400/25',
-    spotlightColor: 'rgba(34, 211, 238, 0.12)',
-    items: [
-      'LLM API / OpenRouter',
-      'LangGraph',
-      'Pydantic AI',
-      'Prompt Engineering',
-      'pgvector',
-      'Langfuse',
-    ],
-  },
-  {
-    title: 'Интеграции и Автоматизация',
-    tier: 'Core + AI-assisted',
-    icon: Settings,
-    colorClass: 'text-emerald-300 bg-emerald-500/10 border-emerald-400/25',
-    spotlightColor: 'rgba(52, 211, 153, 0.12)',
-    items: [
-      'Python 3.11 / 3.13',
-      'Playwright',
-      'Pyrogram MTProto',
-      'n8n',
-      'Telegram Bot API',
-      'REST API / Webhooks',
-    ],
-  },
-  {
-    title: 'Веб, БД и Инфраструктура',
-    tier: 'AI-assisted · Tier B',
-    icon: Database,
-    colorClass: 'text-violet-300 bg-violet-500/10 border-violet-400/25',
-    spotlightColor: 'rgba(167, 139, 250, 0.12)',
-    items: [
-      'PostgreSQL',
-      'Supabase + RLS',
-      'SQLite',
-      'Next.js / React',
-      'TypeScript',
-      'Docker / VPS',
-    ],
   },
 ] as const
 
@@ -998,48 +931,9 @@ export function PortfolioView() {
                 </p>
               </Reveal>
 
-              <div className="mt-8 grid gap-4 sm:grid-cols-2">
-                {TECH_CATEGORIES.map((cat, idx) => {
-                  const CatIcon = cat.icon
-                  return (
-                    <Reveal key={cat.title} delay={idx * 40}>
-                      <SpotlightCard
-                        spotlightColor={cat.spotlightColor}
-                        className="h-full rounded-2xl border border-white/[0.08] bg-slate-900/50 p-5 transition-colors duration-300 hover:border-white/18 sm:p-6"
-                      >
-                        <div className="relative z-10">
-                          <div className="mb-4 flex items-start justify-between gap-2.5">
-                            <div className="flex min-w-0 items-center gap-2.5">
-                              <div
-                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${cat.colorClass}`}
-                              >
-                                <CatIcon className="h-4.5 w-4.5" />
-                              </div>
-                              <h3 className="font-display text-base font-bold leading-snug text-white">
-                                {cat.title}
-                              </h3>
-                            </div>
-                            <span className="mt-1 shrink-0 whitespace-nowrap rounded-md border border-white/10 bg-slate-950/80 px-2 py-0.5 font-mono text-[10px] text-slate-400">
-                              {cat.tier}
-                            </span>
-                          </div>
-
-                          <div className="flex flex-wrap gap-2">
-                            {cat.items.map((tech) => (
-                              <span
-                                key={tech}
-                                className="rounded-lg border border-white/[0.08] bg-slate-950/80 px-3 py-1.5 font-mono text-xs font-medium text-slate-200 transition-colors hover:border-amber-400/35 hover:text-white"
-                              >
-                                {tech}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </SpotlightCard>
-                    </Reveal>
-                  )
-                })}
-              </div>
+              <Reveal delay={60}>
+                <TechStackMatrix onOpenCase={setSelectedCaseId} />
+              </Reveal>
             </section>
 
             <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
