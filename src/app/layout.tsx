@@ -24,9 +24,9 @@ const monoFont = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Илгизар Мухамадиев | AI Automation & Integration Engineer, Системный аналитик, AI PM',
+  title: 'Илгизар Мухамадиев | Инженер AI-автоматизации и интеграций, Системный аналитик, AI PM',
   description:
-    'Портфолио AI Automation & Integration Engineer и системного аналитика: AI-assisted engineering, RAG-контуры, мультиагентные системы, API и CRM-интеграции, PostgreSQL/Supabase и автотесты.',
+    'Портфолио инженера AI-автоматизации и системного аналитика: RAG-контуры, мультиагентные системы, API и CRM-интеграции, PostgreSQL/Supabase, инженерная сборка с ИИ и автотесты.',
   applicationName: SITE_NAME,
   robots: {
     index: true,
@@ -40,9 +40,9 @@ export const metadata: Metadata = {
     locale: 'ru_RU',
     url: `${SITE_URL}/portfolio`,
     siteName: SITE_NAME,
-    title: 'Илгизар Мухамадиев | AI Automation & Integration Engineer',
+    title: 'Илгизар Мухамадиев | Инженер AI-автоматизации и интеграций',
     description:
-      'Коммерческие кейсы и инженерный подход на роли AI Automation & Integration Engineer, Системного/Бизнес-аналитика и AI PM.',
+      'Коммерческие кейсы и инженерный подход на роли инженера AI-автоматизации, системного/бизнес-аналитика и AI PM.',
     images: [
       {
         url: '/ilgizar-hero.jpg',
@@ -54,9 +54,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Илгизар Мухамадиев | AI Automation & Integration Engineer',
+    title: 'Илгизар Мухамадиев | Инженер AI-автоматизации и интеграций',
     description:
-      'Коммерческие кейсы и инженерный подход на роли AI Automation & Integration Engineer, Системного/Бизнес-аналитика и AI PM.',
+      'Коммерческие кейсы и инженерный подход на роли инженера AI-автоматизации, системного/бизнес-аналитика и AI PM.',
     images: ['/ilgizar-hero.jpg'],
   },
   icons: {

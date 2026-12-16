@@ -95,8 +95,8 @@ const ASSISTED_COUNT = ALL_ITEMS.filter((i) => i.tier === 'ai-assisted').length
 
 const FILTER_TABS: { id: TierFilter; label: string }[] = [
   { id: 'all', label: `Весь стек (${ALL_ITEMS.length})` },
-  { id: 'core', label: `Core · сам (${CORE_COUNT})` },
-  { id: 'ai-assisted', label: `AI-assisted (${ASSISTED_COUNT})` },
+  { id: 'core', label: `Основной · сам (${CORE_COUNT})` },
+  { id: 'ai-assisted', label: `Сборка с ИИ (${ASSISTED_COUNT})` },
 ]
 
 interface TechStackMatrixProps {
@@ -128,7 +128,7 @@ export function TechStackMatrix({ onOpenCase }: TechStackMatrixProps) {
           <div className="flex items-center gap-2.5">
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
             <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-300">
-              STACK MATRIX · {ALL_ITEMS.length} ТЕХНОЛОГИИ
+              МАТРИЦА СТЕКА · {ALL_ITEMS.length} ТЕХНОЛОГИИ
             </span>
           </div>
 
@@ -261,7 +261,7 @@ export function TechStackMatrix({ onOpenCase }: TechStackMatrixProps) {
                       : 'border-cyan-400/35 bg-cyan-400/12 text-cyan-200'
                   }`}
                 >
-                  {activeTech.tier === 'core' ? 'Core · делаю сам' : 'AI-assisted'}
+                  {activeTech.tier === 'core' ? 'Основной · делаю сам' : 'Сборка с ИИ'}
                 </span>
                 <span className="text-slate-400">используется в кейсах:</span>
               </div>
@@ -288,13 +288,13 @@ export function TechStackMatrix({ onOpenCase }: TechStackMatrixProps) {
                 <span className="inline-flex items-center gap-2">
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-400" />
                   <span>
-                    <strong className="font-semibold text-slate-200">Core:</strong> проектирую и защищаю сам
+                    <strong className="font-semibold text-slate-200">Основной стек:</strong> проектирую и защищаю сам
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
                   <span>
-                    <strong className="font-semibold text-slate-200">AI-assisted:</strong> собираю с ИИ, тестирую и
+                    <strong className="font-semibold text-slate-200">Сборка с ИИ:</strong> собираю с ИИ, тестирую и
                     контролирую архитектуру
                   </span>
                 </span>

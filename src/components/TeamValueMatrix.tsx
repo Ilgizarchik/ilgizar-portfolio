@@ -26,7 +26,7 @@ const TEAM_VALUE_ROWS: TeamValueRow[] = [
   },
   {
     code: '02',
-    tag: 'SPEC',
+    tag: 'ТЗ И СХЕМЫ',
     label: 'Перевод запросов бизнеса в ТЗ',
     before: 'Разрыв между ожиданиями бизнеса и разработкой',
     after: 'Схемы BPMN, контракты API и логическая структура БД',
@@ -34,23 +34,23 @@ const TEAM_VALUE_ROWS: TeamValueRow[] = [
   },
   {
     code: '03',
-    tag: 'INTEGRATIONS',
+    tag: 'ИНТЕГРАЦИИ',
     label: 'Интеграции AI, RAG и внешних API',
-    before: 'Отвлекает core-разработчиков от основного продукта',
+    before: 'Отвлекает основную разработку от продукта',
     after: 'Выделенный контур интеграций, очередей и автоматизаций',
-    artifact: 'Разгрузка Core',
+    artifact: 'Разгрузка команды',
   },
   {
     code: '04',
-    tag: 'LLM QA',
+    tag: 'КАЧЕСТВО LLM',
     label: 'Надежность и контроль ответов LLM',
     before: 'Ручная проверка промптов на глаз без метрик',
     after: 'Двухэтапная валидация (ИИ-критик), Human-in-the-Loop и автотесты',
-    artifact: 'HITL · Автотесты',
+    artifact: 'Критик · Автотесты',
   },
   {
     code: '05',
-    tag: 'HANDOFF',
+    tag: 'ПЕРЕДАЧА',
     label: 'Передача и сопровождение',
     before: '«Черный ящик» без логов, миграций и документации',
     after: 'SQL-миграции, журнал задач и понятная документация для команды',
@@ -85,7 +85,7 @@ export function TeamValueMatrix() {
           <div className="flex items-center gap-2.5">
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
             <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-300">
-              WORKFLOW MATRIX · 5 ЗОН ОТВЕТСТВЕННОСТИ
+              МАТРИЦА ВЗАИМОДЕЙСТВИЯ · 5 ЗОН ОТВЕТСТВЕННОСТИ
             </span>
           </div>
 

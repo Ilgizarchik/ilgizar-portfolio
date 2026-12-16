@@ -67,7 +67,7 @@ export function CaseBentoCard({
               {project.isFlagship ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-slate-950/85 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300 backdrop-blur-md">
                   <Sparkles className="h-3 w-3" />
-                  Flagship · Коммерческая поставка
+                  Флагман · Коммерческая поставка
                 </span>
               ) : (
                 <span className="inline-flex items-center rounded-full border border-white/15 bg-slate-950/80 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-200 backdrop-blur-md">

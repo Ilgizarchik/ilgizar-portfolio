@@ -435,7 +435,7 @@ export function BeforeAfterShowcase({ caseData }: BeforeAfterShowcaseProps) {
                             isActive ? 'text-amber-300' : 'text-slate-500'
                           }`}
                         >
-                          STEP {step.stage}
+                          ШАГ {step.stage}
                         </span>
                         <span className="rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
                           {step.tag}

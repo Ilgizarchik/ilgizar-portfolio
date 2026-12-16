@@ -27,7 +27,7 @@ const ROLE_THEMES: Record<
   }
 > = {
   'ai-automation': {
-    shortLabel: 'AI Automation',
+    shortLabel: 'AI-автоматизация',
     spotlight: 'rgba(245, 158, 11, 0.14)',
     dotClass: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]',
     domainText: 'text-amber-300/90',
@@ -36,7 +36,7 @@ const ROLE_THEMES: Record<
     tagHover: 'group-hover:border-amber-400/25',
   },
   'business-analyst': {
-    shortLabel: 'Business Analyst',
+    shortLabel: 'Системный аналитик',
     spotlight: 'rgba(34, 211, 238, 0.14)',
     dotClass: 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]',
     domainText: 'text-cyan-300/90',
@@ -59,7 +59,7 @@ const STRENGTHS_BY_ROLE: Record<StrengthRoleType, StrengthItem[]> = {
   'ai-automation': [
     {
       code: '01',
-      domain: 'RAG & AGENTS',
+      domain: 'RAG И АГЕНТЫ',
       title: 'RAG-контуры и мультиагентные графы',
       detail:
         'Проектирую Hybrid RAG на pgvector, оркестрацию агентов в LangGraph и валидацию схем через Pydantic AI.',
@@ -67,15 +67,15 @@ const STRENGTHS_BY_ROLE: Record<StrengthRoleType, StrengthItem[]> = {
     },
     {
       code: '02',
-      domain: 'LLM QUALITY',
+      domain: 'КАЧЕСТВО LLM',
       title: 'Контроль качества LLM без галлюцинаций',
       detail:
         'Настраиваю двухэтапную проверку ответов (ИИ-критик), Human-in-the-Loop согласование и аудит логов ошибок.',
-      tags: ['ИИ-критик', 'HITL', 'Langfuse'],
+      tags: ['ИИ-критик', 'Контроль человеком', 'Langfuse'],
     },
     {
       code: '03',
-      domain: 'INTEGRATIONS',
+      domain: 'ИНТЕГРАЦИИ',
       title: 'API, вебхуки, Telegram и n8n',
       detail:
         'Связываю CRM-воронки, Telegram Bot API / MTProto (Pyrogram), внешние REST API и многоузловые сценарии в n8n.',
@@ -83,7 +83,7 @@ const STRENGTHS_BY_ROLE: Record<StrengthRoleType, StrengthItem[]> = {
     },
     {
       code: '04',
-      domain: 'DATA & OPS',
+      domain: 'БД И ОЧЕРЕДИ',
       title: 'БД, права доступа и очереди задач',
       detail:
         'Проектирую PostgreSQL и Supabase (RLS/RBAC), веду SQL-миграции, собираю очереди с ретраями и логом событий.',
@@ -91,8 +91,8 @@ const STRENGTHS_BY_ROLE: Record<StrengthRoleType, StrengthItem[]> = {
     },
     {
       code: '05',
-      domain: 'DELIVERY',
-      title: 'AI-assisted сборка сервисов и админок',
+      domain: 'СБОРКА И ТЕСТЫ',
+      title: 'Сборка веб-сервисов и админок с ИИ',
       detail:
         'Собираю рабочие веб-интерфейсы и воркеры (Next.js, TypeScript, Python, Playwright, Docker/VPS) с автотестами.',
       tags: ['Next.js', 'Python', 'Docker / VPS'],
@@ -101,39 +101,39 @@ const STRENGTHS_BY_ROLE: Record<StrengthRoleType, StrengthItem[]> = {
   'business-analyst': [
     {
       code: '01',
-      domain: 'REQUIREMENTS',
+      domain: 'ТРЕБОВАНИЯ',
       title: 'Сбор требований и четкое ТЗ',
       detail:
-        'Провожу интервью со стейкхолдерами, раскладываю задачи на User Stories, Use Cases и проверяемые acceptance criteria.',
-      tags: ['ТЗ', 'User Stories', 'Acceptance Criteria'],
+        'Провожу интервью со стейкхолдерами, раскладываю задачи на User Stories, Use Cases и проверяемые критерии приемки.',
+      tags: ['ТЗ', 'User Stories', 'Критерии приемки'],
     },
     {
       code: '02',
-      domain: 'ARCHITECTURE',
+      domain: 'АРХИТЕКТУРА',
       title: 'Схемы BPMN, контракты API и БД',
       detail:
         'Описываю процессы в BPMN 2.0 и блок-схемах, фиксирую контракты REST API / webhooks и логические модели БД.',
-      tags: ['BPMN 2.0', 'API Contracts', 'Схемы БД'],
+      tags: ['BPMN 2.0', 'Контракты API', 'Схемы БД'],
     },
     {
       code: '03',
-      domain: 'AI GUARDRAILS',
+      domain: 'КОНТРОЛЬ ИИ',
       title: 'Границы AI и передача на оператора',
       detail:
         'Заранее проектирую, где модель отвечает по базе знаний, как ловить сбои и когда передавать диалог человеку (Hand-off).',
-      tags: ['RAG Scope', 'Fallbacks', 'Hand-off'],
+      tags: ['Границы RAG', 'Сценарии сбоев', 'Передача человеку'],
     },
     {
       code: '04',
-      domain: 'PROCESS AUDIT',
+      domain: 'АУДИТ ПРОЦЕССОВ',
       title: 'Аудит рутины и дорожные карты',
       detail:
         'Нахожу узкие места в операционных процессах, считаю экономию времени и формирую поэтапный план автоматизации.',
-      tags: ['Аудит процессов', 'Roadmap', 'KPI'],
+      tags: ['Аудит процессов', 'Дорожная карта', 'KPI'],
     },
     {
       code: '05',
-      domain: 'VALIDATION',
+      domain: 'ПРИЕМКА И UAT',
       title: 'A/B-проверки, логи и UAT-приемка',
       detail:
         'Проверяю гипотезы на реальных сценариях, разбираю логи ошибок и принимаю готовый функционал по критериям качества.',
@@ -143,7 +143,7 @@ const STRENGTHS_BY_ROLE: Record<StrengthRoleType, StrengthItem[]> = {
   'ai-pm': [
     {
       code: '01',
-      domain: 'ROI & STRATEGY',
+      domain: 'ОЦЕНКА ROI',
       title: 'Приоритизация AI-пилотов по OPEX/ROI',
       detail:
         'Веду внедрение от оценки бизнес-эффекта и декомпозиции рисков до приемки и передачи команде в эксплуатацию.',
@@ -151,7 +151,7 @@ const STRENGTHS_BY_ROLE: Record<StrengthRoleType, StrengthItem[]> = {
     },
     {
       code: '02',
-      domain: 'LEADERSHIP',
+      domain: 'УПРАВЛЕНИЕ',
       title: 'Координация команд до 10+ человек',
       detail:
         'Синхронизирую разработку, дизайн, аналитику, контент и бизнес-заказчиков по Scrum/Kanban с прозрачными сроками.',
@@ -159,7 +159,7 @@ const STRENGTHS_BY_ROLE: Record<StrengthRoleType, StrengthItem[]> = {
     },
     {
       code: '03',
-      domain: 'STAKEHOLDERS',
+      domain: 'ПЕРЕГОВОРЫ',
       title: 'Защита решений перед ЛПР',
       detail:
         'Объясняю техническую ценность на языке цифр и окупаемости (опыт B2B-продаж и демо корпоративного ПО в СКБ Контур).',
@@ -167,7 +167,7 @@ const STRENGTHS_BY_ROLE: Record<StrengthRoleType, StrengthItem[]> = {
     },
     {
       code: '04',
-      domain: 'FAST MVP',
+      domain: 'БЫСТРЫЙ MVP',
       title: 'Проверка гипотез за 2-5 дней',
       detail:
         'Быстро собираю рабочий AI-прототип, чтобы проверить спрос и экономику до вложений в дорогую разработку.',
@@ -175,11 +175,11 @@ const STRENGTHS_BY_ROLE: Record<StrengthRoleType, StrengthItem[]> = {
     },
     {
       code: '05',
-      domain: 'GOVERNANCE',
+      domain: 'РЕГЛАМЕНТЫ И SLA',
       title: 'Регламенты, SLA и контроль качества',
       detail:
         'Выстраиваю Human-in-the-Loop, метрики стоимости генерации (Langfuse), UAT-приемку и понятную отчетность.',
-      tags: ['SLA', 'HITL', 'Langfuse'],
+      tags: ['SLA', 'Контроль человеком', 'Langfuse'],
     },
   ],
 }
@@ -216,7 +216,7 @@ export function StrengthsShowcase({ activeRole, onRoleChange }: StrengthsShowcas
           <div
             role="tablist"
             aria-label="Переключить роль для просмотра компетенций"
-            className="inline-flex shrink-0 flex-wrap items-center gap-1 self-start rounded-xl border border-white/10 bg-slate-900/75 p-1 backdrop-blur-md sm:flex-nowrap sm:self-end"
+            className="flex w-full flex-wrap items-center gap-1 self-start rounded-xl border border-white/10 bg-slate-900/75 p-1 backdrop-blur-md sm:inline-flex sm:w-auto sm:shrink-0 sm:flex-nowrap sm:self-end"
           >
             {ROLE_ORDER.map((roleId) => {
               const active = activeRole === roleId

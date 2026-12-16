@@ -150,7 +150,7 @@ export function NotFoundView() {
 
           <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-amber-300">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
-            HTTP 404 · ROUTE NOT FOUND
+            HTTP 404 · МАРШРУТ НЕ НАЙДЕН
           </span>
 
           <div className="mt-4 font-mono text-6xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-200 to-cyan-300 sm:text-7xl">

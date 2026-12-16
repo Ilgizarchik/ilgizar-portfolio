@@ -64,7 +64,7 @@ export const CASES_DATA: CaseStudy[] = [
     title: 'AI News Control Center: коммерческая AI-платформа',
     description:
       'Коммерческая AI-платформа полного цикла по ТЗ и допсоглашениям: Hybrid RAG с изоляцией данных, очередь publish_jobs с ретраями и дистрибуция в 10+ внешних API и CMS.',
-    category: 'Коммерческая AI-платформа · Flagship',
+    category: 'Коммерческая AI-платформа · Флагман',
     isFlagship: true,
     roleSummary:
       'Спроектировал архитектуру БД и Hybrid RAG, написал ТЗ, интегрировал 10+ внешних API и CMS, собрал очередь publish_jobs с ретраями, настроил RLS/RBAC и покрыл критичную логику 60+ автотестами.',
@@ -238,7 +238,7 @@ export const CASES_DATA: CaseStudy[] = [
           title: 'Текст и голос 24/7',
           detail:
             'Прием сообщений через Telegram Webhooks и расшифровка аудио пациентов через модуль распознавания речи.',
-          tag: 'Telegram · Audio',
+          tag: 'Telegram · Голос',
         },
         {
           id: 'n8n',
@@ -262,7 +262,7 @@ export const CASES_DATA: CaseStudy[] = [
           title: 'Веб-панель администратора',
           detail:
             'Живой мониторинг обращений и быстрая передача нестандартных вопросов живому сотруднику (Hand-off).',
-          tag: 'Admin UI',
+          tag: 'Панель админа',
         },
       ],
     },
@@ -404,7 +404,7 @@ export const CASES_DATA: CaseStudy[] = [
   {
     id: 'saas-hub',
     shortTitle: 'Central Automation Hub',
-    title: 'Central Automation Hub: Multi-tenant SaaS-платформа',
+    title: 'Central Automation Hub: мультиарендная SaaS-платформа',
     description:
       'Мультиарендная SaaS-архитектура для сети независимых сайтов с ИИ-консультантами, изоляцией клиентских БД, маршрутизацией по доменам и Hand-off в CRM.',
     category: 'SaaS-архитектура и ИИ',
@@ -419,7 +419,7 @@ export const CASES_DATA: CaseStudy[] = [
       afterShort: 'Часы на едином multi-tenant ядре',
       beforeBar: 95,
       afterBar: 12,
-      deltaBadge: 'Часы vs недели',
+      deltaBadge: 'Часы вместо недель',
     },
     impactComparison: {
       headline: 'Единое SaaS-ядро вместо десятков разрозненных сайтов',
@@ -461,7 +461,7 @@ export const CASES_DATA: CaseStudy[] = [
           title: 'Domain-based Routing',
           detail:
             'Reverse Proxy и роутер определяют проект по входящему домену и подгружают нужный конфиг дизайна и агента.',
-          tag: 'Domain Routing',
+          tag: 'Роутинг доменов',
         },
         {
           id: 'isolation',
@@ -477,7 +477,7 @@ export const CASES_DATA: CaseStudy[] = [
           title: 'RAG-агент проекта',
           detail:
             'Ассистент консультирует строго по базе знаний конкретного клиента без утечки контекста между проектами.',
-          tag: 'Scoped RAG',
+          tag: 'Изоляция RAG',
         },
         {
           id: 'crm',
@@ -485,7 +485,7 @@ export const CASES_DATA: CaseStudy[] = [
           title: 'Hand-off в CRM',
           detail:
             'При нестандартном вопросе или готовности к сделке диалог передается оператору с полной историей контекста.',
-          tag: 'CRM Hand-off',
+          tag: 'Передача в CRM',
         },
       ],
     },
@@ -583,7 +583,7 @@ export const CASES_DATA: CaseStudy[] = [
           stage: '03',
           title: 'Извлечение сущностей',
           detail: 'Автоматическое выделение контактов, бюджета и сути проблемы прямо из текста диалога.',
-          tag: 'Entity Extraction',
+          tag: 'Извлечение данных',
         },
         {
           id: 'webhook',
@@ -674,7 +674,7 @@ export const CASES_DATA: CaseStudy[] = [
           title: 'Data Hooks (Supabase)',
           detail:
             'Загрузка и синхронизация карточек персон, документов и связей из PostgreSQL / Supabase.',
-          tag: 'Supabase · State',
+          tag: 'Supabase · Данные',
         },
         {
           id: 'bfs-dfs',
@@ -689,7 +689,7 @@ export const CASES_DATA: CaseStudy[] = [
           stage: '03',
           title: 'Custom Layouting Engine',
           detail: 'Математическая раскладка поколений и ветвей на бесконечном холсте без пересечения линий.',
-          tag: 'Layout Engine',
+          tag: 'Движок раскладки',
         },
         {
           id: 'canvas',

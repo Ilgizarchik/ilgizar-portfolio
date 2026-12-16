@@ -142,10 +142,10 @@ const EXPERIENCE_TIMELINE = [
   {
     period: 'Окт 2025 - н.в.',
     duration: 'Текущий фокус',
-    role: 'AI-интегратор / AI Automation Engineer',
+    role: 'AI-интегратор / Инженер AI-автоматизации',
     org: 'Коммерческие AI-проекты и автоматизация (ГПХ / NDA)',
     summary:
-      'Разбираю бизнес-процессы, пишу ТЗ, проектирую архитектуру БД, RAG и мультиагентные сценарии. Собрал и поставил по ТЗ коммерческую AI-платформу (AI News Control Center) в формате AI-assisted engineering: Docker/VPS, 50+ SQL-миграций и 60+ автотестов.',
+      'Разбираю бизнес-процессы, пишу ТЗ, проектирую архитектуру БД, RAG и мультиагентные сценарии. Собрал и поставил по ТЗ коммерческую AI-платформу (AI News Control Center) в формате инженерной сборки с ИИ (AI-assisted): Docker/VPS, 50+ SQL-миграций и 60+ автотестов.',
     highlights: ['Коммерческая поставка по ТЗ', 'Hybrid RAG + RLS/RBAC', '10+ интеграций API/CMS'],
   },
   {
@@ -160,7 +160,7 @@ const EXPERIENCE_TIMELINE = [
   {
     period: 'Авг 2019 - Янв 2022',
     duration: '2 года 6 мес.',
-    role: 'Руководитель IT-проекта / Project Manager',
+    role: 'Руководитель IT-проекта (Project Manager)',
     org: 'WWMobile Agency (B2C digital-продукты)',
     summary:
       'Координировал команды до 10+ человек (разработка, дизайн, SEO, контент, закупка трафика), писал ТЗ, принимал релизы и вел продуктовую аналитику. Запустил 3 digital-продукта и автоматизировал часть командной рутины.',
@@ -189,16 +189,16 @@ const ROLE_CONTENT: Record<
   }
 > = {
   'ai-automation': {
-    title: 'AI Automation & Integration Engineer',
+    title: 'Инженер AI-автоматизации и интеграций',
     description:
-      'Проектирую и внедряю AI-платформы, мультиагентные сценарии, RAG-контуры, CRM-автоматизации и API-интеграции. Работаю в формате AI-assisted engineering: разбираю процесс, пишу ТЗ и схему БД, собираю сервис, покрываю критичные сценарии автотестами и довожу проект до стабильной работы.',
+      'Проектирую и внедряю AI-платформы, мультиагентные сценарии, RAG-контуры, CRM-автоматизации и API-интеграции. Работаю в формате инженерной сборки с ИИ (AI-assisted): разбираю процесс, пишу ТЗ и схему БД, собираю сервис, покрываю критичные сценарии автотестами и довожу проект до стабильной работы.',
     badge: 'AI-интеграция и Автоматизация',
     accentHex: '#f59e0b',
     accentPill: 'bg-amber-400/15 border-amber-400/40 text-amber-300',
     casesOrder: ['ainews', 'medbot', 'sales-agent', 'saas-hub', 'urfirma-ai'],
   },
   'business-analyst': {
-    title: 'Системный / Бизнес-аналитик (AI & Automation)',
+    title: 'Системный / Бизнес-аналитик (AI и автоматизация)',
     description:
       'Перевожу запросы бизнеса в проверяемые спецификации, схемы процессов и контракты данных. Декомпозирую AI-сценарии, проектирую REST API и модели БД, продумываю обработку сбоев, передачу на оператора и провожу UAT-приемку.',
     badge: 'Системный и Бизнес-анализ',
@@ -207,7 +207,7 @@ const ROLE_CONTENT: Record<
     casesOrder: ['ainews', 'saas-hub', 'urfirma-ai', 'medbot', 'drevo'],
   },
   'ai-pm': {
-    title: 'AI Project / Product Manager (внедрение AI)',
+    title: 'AI Project / Product Manager (внедрение ИИ)',
     description:
       'Веду внедрение AI-инструментов и автоматизаций от оценки эффекта (OPEX/ROI) и ТЗ до приемки в работу. За плечами 6+ лет управления IT- и операционными командами до 10+ человек, B2B-переговоры в СКБ Контур и сборка рабочих AI-пилотов.',
     badge: 'AI PM и Внедрение',
@@ -226,7 +226,7 @@ const PROCESS_STEPS = [
   },
   {
     step: '02',
-    title: 'Архитектура и AI-assisted сборка',
+    title: 'Архитектура и сборка с ИИ',
     text: 'Собираю рабочую кодовую базу (Python, Next.js, TypeScript, SQL-миграции) в связке с ИИ-инструментами. Лично контролирую архитектуру, изоляцию данных (RLS/RBAC) и логику.',
     icon: Code2,
   },
@@ -470,7 +470,7 @@ export function PortfolioView() {
                     </h1>
 
                     <p className="mt-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-amber-300 sm:text-[13px]">
-                      AI Automation &amp; Integration · Системный анализ · AI PM
+                      AI-АВТОМАТИЗАЦИЯ И ИНТЕГРАЦИИ · СИСТЕМНЫЙ АНАЛИЗ · AI PM
                     </p>
                   </div>
 
@@ -485,8 +485,8 @@ export function PortfolioView() {
                       className="flex flex-col gap-1.5 rounded-2xl border border-white/10 bg-slate-900/75 p-1.5 backdrop-blur-md md:flex-row"
                     >
                       {[
-                        { id: 'ai-automation', label: 'AI Automation', icon: Bot },
-                        { id: 'business-analyst', label: 'Business Analyst', icon: Search },
+                        { id: 'ai-automation', label: 'AI-автоматизация', icon: Bot },
+                        { id: 'business-analyst', label: 'Системный аналитик', icon: Search },
                         { id: 'ai-pm', label: 'AI PM / Внедрение', icon: Target },
                       ].map((tab) => {
                         const Icon = tab.icon
@@ -546,7 +546,7 @@ export function PortfolioView() {
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/15" />
                       <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/75 px-3 py-1.5 backdrop-blur-md">
                         <span className="font-mono text-[10px] font-semibold text-slate-200">
-                          AI-assisted · B2B
+                          AI-интеграции · B2B
                         </span>
                         <span className="h-2 w-2 rounded-full bg-emerald-400" />
                       </div>
@@ -822,7 +822,7 @@ export function PortfolioView() {
                   05 · Формат взаимодействия
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
-                  Ценность AI-assisted Engineering для команды
+                  Ценность инженерной сборки с ИИ для команды
                 </h2>
                 <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
                   Не противопоставляю себя классической разработке, а закрываю разрыв между бизнесом, аналитикой
@@ -926,8 +926,7 @@ export function PortfolioView() {
                   Рабочий стек технологий
                 </h2>
                 <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
-                  Честная матрица: базовые инженерные и аналитические компетенции плюс стек для AI-assisted
-                  сборки рабочих сервисов.
+                  Честная матрица: базовые инженерные и аналитические компетенции плюс технологии для сборки сервисов с ИИ.
                 </p>
               </Reveal>
 
