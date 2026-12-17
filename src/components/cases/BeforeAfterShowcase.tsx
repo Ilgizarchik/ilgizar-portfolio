@@ -182,10 +182,10 @@ export function BeforeAfterShowcase({ caseData, locale = 'ru' }: BeforeAfterShow
     <section
       ref={sectionRef}
       aria-label={badgeLabel}
-      className="relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/70 p-5 sm:p-6 linear-specular"
+      className="relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/85 p-5 sm:p-6 linear-specular"
     >
       {/* Фоновая инженерная сетка + мягкий цветовой акцент кейса */}
-      <div className="pointer-events-none absolute inset-0 bg-tech-grid opacity-40" />
+      <div className="pointer-events-none absolute inset-0 bg-tech-grid opacity-20" />
       <div
         className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full blur-[90px] opacity-20"
         style={{ backgroundColor: caseData.accentHex }}
@@ -196,7 +196,7 @@ export function BeforeAfterShowcase({ caseData, locale = 'ru' }: BeforeAfterShow
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/70 px-3 py-1">
             <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-200">
+            <span className="text-xs font-semibold uppercase tracking-[0.06em] text-slate-200">
               {badgeLabel}
             </span>
           </div>
@@ -242,10 +242,10 @@ export function BeforeAfterShowcase({ caseData, locale = 'ru' }: BeforeAfterShow
         </div>
 
         {/* Заголовок трансформации */}
-        <h3 className="mt-4 font-display text-lg sm:text-xl font-bold text-white leading-snug">
+        <h3 className="mt-4 font-display text-lg sm:text-xl font-semibold text-slate-50 leading-snug">
           {impactComparison.headline}
         </h3>
-        <p className="mt-2 text-sm leading-relaxed text-slate-300">
+        <p className="mt-2 text-[15px] leading-relaxed text-slate-200">
           {impactComparison.summary}
         </p>
 
@@ -305,7 +305,7 @@ export function BeforeAfterShowcase({ caseData, locale = 'ru' }: BeforeAfterShow
                 <button
                   type="button"
                   onClick={handleReplay}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono text-[11px] font-medium text-slate-300 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white cursor-pointer"
                 >
                   <RotateCcw className="h-3 w-3" />
                   {copy.replay}
@@ -333,7 +333,7 @@ export function BeforeAfterShowcase({ caseData, locale = 'ru' }: BeforeAfterShow
                           initial={{ opacity: 0.4, scale: 0.94 }}
                           animate={{ opacity: 1, scale: 1 }}
                           transition={{ duration: 0.25, delay: isAfter ? idx * 0.06 : 0 }}
-                          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold ${
+                          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold ${
                             isAfter
                               ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300'
                               : 'border-rose-400/25 bg-rose-500/10 text-rose-200/90'
@@ -389,7 +389,7 @@ export function BeforeAfterShowcase({ caseData, locale = 'ru' }: BeforeAfterShow
                               : 'bg-white/[0.02] border border-transparent text-slate-400'
                           }`}
                         >
-                          <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500 shrink-0 pt-0.5">
+                          <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-slate-400 shrink-0 pt-0.5">
                             {copy.beforePrefix}
                           </span>
                           <span className="leading-snug">{metric.beforeValue}</span>
@@ -402,7 +402,7 @@ export function BeforeAfterShowcase({ caseData, locale = 'ru' }: BeforeAfterShow
                               : 'bg-white/[0.02] border border-transparent text-slate-500'
                           }`}
                         >
-                          <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-400/80 shrink-0 pt-0.5">
+                          <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-emerald-400/80 shrink-0 pt-0.5">
                             {copy.afterPrefix}
                           </span>
                           <span className="leading-snug">{metric.afterValue}</span>
@@ -430,7 +430,7 @@ export function BeforeAfterShowcase({ caseData, locale = 'ru' }: BeforeAfterShow
                 <button
                   type="button"
                   onClick={() => setIsAutoPlaying((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider transition cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.05em] transition cursor-pointer ${
                     isAutoPlaying
                       ? 'border-emerald-400/35 bg-emerald-500/10 text-emerald-300'
                       : 'border-white/10 bg-white/[0.03] text-slate-400 hover:text-white'
@@ -473,12 +473,12 @@ export function BeforeAfterShowcase({ caseData, locale = 'ru' }: BeforeAfterShow
                       <div className="flex items-center justify-between gap-2">
                         <span
                           className={`font-mono text-[11px] font-bold ${
-                            isActive ? 'text-amber-300' : 'text-slate-500'
+                            isActive ? 'text-amber-300' : 'text-slate-400'
                           }`}
                         >
                           {copy.stepPrefix} {step.stage}
                         </span>
-                        <span className="rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                        <span className="rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] text-slate-300">
                           {step.tag}
                         </span>
                       </div>
@@ -515,7 +515,7 @@ export function BeforeAfterShowcase({ caseData, locale = 'ru' }: BeforeAfterShow
                       <span className="text-sm font-bold text-white">{activeStep.title}</span>
                       <span className="ml-auto font-mono text-[11px] text-slate-400">{activeStep.tag}</span>
                     </div>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-300">{activeStep.detail}</p>
+                    <p className="mt-2 text-[15px] leading-relaxed text-slate-200">{activeStep.detail}</p>
                   </motion.div>
                 </AnimatePresence>
               )}

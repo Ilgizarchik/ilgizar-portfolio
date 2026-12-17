@@ -158,14 +158,14 @@ export function TeamValueMatrix({ locale = 'ru' }: { locale?: Locale }) {
             ? 'rgba(52, 211, 153, 0.14)'
             : 'rgba(251, 191, 36, 0.12)'
       }
-      className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-[2px]"
+      className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80 backdrop-blur-[2px]"
     >
       <div className="relative z-10">
         {/* Верхняя панель управления матрицей */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-slate-950/60 px-5 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-300">
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-200">
               {copy.headerBadge}
             </span>
           </div>
@@ -209,8 +209,8 @@ export function TeamValueMatrix({ locale = 'ru' }: { locale?: Locale }) {
         </div>
 
         {/* Заголовки колонок на desktop */}
-        <div className="hidden grid-cols-[1.15fr_1fr_1.35fr] gap-6 border-b border-white/[0.06] bg-slate-950/35 px-6 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] md:grid">
-          <span className="text-slate-500">{copy.colTask}</span>
+        <div className="hidden grid-cols-[1.15fr_1fr_1.35fr] gap-6 border-b border-white/[0.06] bg-slate-950/35 px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] md:grid">
+          <span className="text-slate-400">{copy.colTask}</span>
           <span
             className={`transition-colors duration-200 ${
               viewMode === 'before' ? 'text-rose-300' : 'text-slate-400'
@@ -223,7 +223,7 @@ export function TeamValueMatrix({ locale = 'ru' }: { locale?: Locale }) {
               viewMode === 'after'
                 ? 'text-emerald-300'
                 : viewMode === 'before'
-                  ? 'text-slate-500'
+                  ? 'text-slate-400'
                   : 'text-amber-300'
             }`}
           >
@@ -253,20 +253,20 @@ export function TeamValueMatrix({ locale = 'ru' }: { locale?: Locale }) {
                   />
                 )}
 
-                {/* Колонка 1: Задача и моноширинный тег */}
+                {/* Колонка 1: Задача и тег */}
                 <div className="flex items-start gap-3">
                   <span
                     className={`mt-0.5 font-mono text-xs font-bold transition-colors ${
-                      isHovered ? 'text-amber-300' : 'text-slate-500'
+                      isHovered ? 'text-amber-300' : 'text-slate-400'
                     }`}
                   >
                     {row.code}
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-sm font-semibold leading-snug text-white sm:text-[15px]">
+                    <h3 className="text-sm font-semibold leading-snug text-slate-50 sm:text-[15px]">
                       {row.label}
                     </h3>
-                    <span className="mt-1 inline-block font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">
+                    <span className="mt-1 inline-block text-[11px] font-medium uppercase tracking-[0.06em] text-slate-400">
                       {row.tag}
                     </span>
                   </div>
@@ -274,7 +274,7 @@ export function TeamValueMatrix({ locale = 'ru' }: { locale?: Locale }) {
 
                 {/* Колонка 2: Узкое место без AI-контура */}
                 <div className="pl-7 md:pl-0">
-                  <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-slate-500 md:hidden">
+                  <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-400 md:hidden">
                     {copy.colBefore}
                   </div>
                   <div className="flex items-start gap-2.5">
@@ -289,12 +289,12 @@ export function TeamValueMatrix({ locale = 'ru' }: { locale?: Locale }) {
                       }`}
                     />
                     <p
-                      className={`text-xs leading-relaxed transition-colors sm:text-sm ${
+                      className={`text-sm leading-relaxed transition-colors ${
                         viewMode === 'before'
                           ? 'font-medium text-rose-200'
                           : viewMode === 'after'
                             ? 'text-slate-500 line-through decoration-slate-600/70'
-                            : 'text-slate-400'
+                            : 'text-slate-300'
                       }`}
                     >
                       {row.before}
@@ -308,7 +308,7 @@ export function TeamValueMatrix({ locale = 'ru' }: { locale?: Locale }) {
                     viewMode === 'before' ? 'opacity-40' : 'opacity-100'
                   }`}
                 >
-                  <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-amber-300/80 md:hidden">
+                  <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-amber-300/80 md:hidden">
                     {copy.colAfter}
                   </div>
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
@@ -322,7 +322,7 @@ export function TeamValueMatrix({ locale = 'ru' }: { locale?: Locale }) {
                         }`}
                       />
                       <p
-                        className={`text-xs leading-relaxed transition-colors sm:text-sm ${
+                        className={`text-sm leading-relaxed transition-colors ${
                           viewMode === 'after' ? 'font-medium text-white' : 'text-slate-100'
                         }`}
                       >
@@ -331,7 +331,7 @@ export function TeamValueMatrix({ locale = 'ru' }: { locale?: Locale }) {
                     </div>
 
                     <span
-                      className={`self-start shrink-0 whitespace-nowrap rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold transition-colors sm:self-center ${
+                      className={`self-start shrink-0 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-semibold transition-colors sm:self-center ${
                         viewMode === 'after'
                           ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200'
                           : 'border-amber-400/25 bg-amber-400/10 text-amber-200'
@@ -347,13 +347,13 @@ export function TeamValueMatrix({ locale = 'ru' }: { locale?: Locale }) {
         </div>
 
         {/* Нижняя полоса конкретных артефактов на передаче */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-slate-950/55 px-5 py-3.5 text-xs text-slate-400 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-slate-950/55 px-5 py-3.5 text-xs text-slate-300 sm:px-6">
           <span>{copy.deliverablesLabel}</span>
           <div className="flex flex-wrap gap-2">
             {copy.deliverables.map((tag) => (
               <span
                 key={tag}
-                className="rounded-md border border-white/[0.08] bg-slate-900/80 px-2.5 py-1 font-mono text-[11px] text-slate-300"
+                className="rounded-md border border-white/[0.08] bg-slate-900/80 px-2.5 py-1 text-xs font-medium text-slate-200"
               >
                 {tag}
               </span>

@@ -192,7 +192,7 @@ export function CaseDetailsDrawer({
                 className="h-2 w-2 shrink-0 rounded-full"
                 style={{ backgroundColor: caseData.accentHex }}
               />
-              <span className="min-w-0 truncate font-mono text-xs font-semibold uppercase tracking-[0.14em] text-slate-200">
+              <span className="min-w-0 truncate text-xs font-semibold tracking-[0.04em] text-slate-200">
                 {caseData.shortTitle}
               </span>
             </div>
@@ -219,18 +219,18 @@ export function CaseDetailsDrawer({
 
               <div className="relative z-10">
                 <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/80 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-200 backdrop-blur-md">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-200 backdrop-blur-md">
                     {caseData.isFlagship && <Sparkles className="h-3 w-3 text-amber-400" />}
                     {caseData.category}
                   </span>
                 </div>
                 <h2
                   id="case-drawer-title"
-                  className="font-display text-2xl font-extrabold leading-tight text-white md:text-3xl"
+                  className="font-display text-2xl font-bold leading-tight text-slate-50 md:text-3xl"
                 >
                   {caseData.title}
                 </h2>
-                <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-300">
+                <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-slate-200">
                   {caseData.description}
                 </p>
               </div>
@@ -254,7 +254,7 @@ export function CaseDetailsDrawer({
                       >
                         <AnimatedMetric value={result.value} triggerKey={`${caseData.id}-${idx}`} />
                       </div>
-                      <div className="mt-1.5 text-xs font-medium text-slate-400 leading-snug">
+                      <div className="mt-1.5 text-xs font-medium text-slate-300 leading-snug">
                         {result.label}
                       </div>
                     </motion.div>
@@ -273,9 +273,9 @@ export function CaseDetailsDrawer({
               >
                 <div className="mb-3 flex items-center gap-2.5 text-amber-300">
                   <span className="h-2 w-2 rounded-full bg-amber-400" />
-                  <h3 className="font-display text-lg font-bold text-white">{copy.problem}</h3>
+                  <h3 className="font-display text-lg font-semibold text-slate-50">{copy.problem}</h3>
                 </div>
-                <p className="rounded-2xl border border-amber-400/20 bg-amber-500/[0.06] p-5 text-sm sm:text-[15px] leading-relaxed text-slate-200">
+                <p className="rounded-2xl border border-amber-400/20 bg-amber-500/[0.06] p-5 text-[15px] leading-relaxed text-slate-200">
                   {caseData.problem}
                 </p>
               </motion.section>
@@ -288,7 +288,7 @@ export function CaseDetailsDrawer({
               >
                 <div className="mb-4 flex items-center gap-2.5 text-emerald-400">
                   <CheckCircle2 className="h-5 w-5" />
-                  <h3 className="font-display text-lg font-bold text-white">{copy.solution}</h3>
+                  <h3 className="font-display text-lg font-semibold text-slate-50">{copy.solution}</h3>
                 </div>
                 <ul className="space-y-3">
                   {caseData.solution.map((item, idx) => {
@@ -302,9 +302,9 @@ export function CaseDetailsDrawer({
                         className="flex items-start gap-3.5 rounded-2xl border border-white/[0.08] bg-slate-900/55 p-4 sm:p-5"
                       >
                         <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-emerald-400" />
-                        <div className="text-sm leading-relaxed">
-                          <strong className="mb-1 block font-semibold text-white">{headline}</strong>
-                          <span className="text-slate-300">{rest.join(': ')}</span>
+                        <div className="text-[15px] leading-relaxed">
+                          <strong className="mb-1 block font-semibold text-slate-50">{headline}</strong>
+                          <span className="text-slate-200">{rest.join(': ')}</span>
                         </div>
                       </motion.li>
                     )
@@ -317,7 +317,7 @@ export function CaseDetailsDrawer({
                 <div className="pointer-events-none absolute top-2 right-2 opacity-[0.04]">
                   <Server className="h-32 w-32" />
                 </div>
-                <h3 className="mb-4 flex items-center gap-2 font-display text-lg font-bold text-white">
+                <h3 className="mb-4 flex items-center gap-2 font-display text-lg font-semibold text-slate-50">
                   <Server className="h-4.5 w-4.5 text-cyan-400" />
                   {copy.tech}
                 </h3>
@@ -326,16 +326,16 @@ export function CaseDetailsDrawer({
                     <TechBadge key={tech} technology={tech} />
                   ))}
                 </div>
-                <h4 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                <h4 className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-slate-300">
                   {copy.architecture}
                 </h4>
                 <ul className="space-y-2.5">
                   {caseData.architectureOptions.map((opt) => (
                     <li
                       key={opt}
-                      className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-slate-900/75 p-3 font-mono text-xs sm:text-[13px] leading-relaxed text-slate-200"
+                      className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-slate-900/75 p-3 text-sm leading-relaxed text-slate-200"
                     >
-                      <span className="shrink-0 text-amber-400">{'->'}</span>
+                      <span className="shrink-0 font-mono text-amber-400">{'->'}</span>
                       <span>{opt}</span>
                     </li>
                   ))}
@@ -344,8 +344,8 @@ export function CaseDetailsDrawer({
 
               {/* Финальный CTA внутри кейса */}
               <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-slate-900/90 to-slate-950 p-6 linear-specular">
-                <h3 className="font-display text-lg font-bold text-white">{copy.ctaTitle}</h3>
-                <p className="mt-2 mb-5 text-sm leading-relaxed text-slate-300">{copy.ctaText}</p>
+                <h3 className="font-display text-lg font-semibold text-slate-50">{copy.ctaTitle}</h3>
+                <p className="mt-2 mb-5 text-[15px] leading-relaxed text-slate-200">{copy.ctaText}</p>
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <a
                     href={TELEGRAM_URL}

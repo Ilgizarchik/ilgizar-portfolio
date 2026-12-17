@@ -148,7 +148,7 @@ export function ConstellationCanvas({
       const pairFactor = 1 - pairDist / connectDist
       const radialRatio = distFromMouse / mouseRadius
       const mouseFactor = 1 - Math.max(0, (radialRatio - 0.25) / 0.75)
-      const alpha = Math.min(0.75, pairFactor * mouseFactor * 0.9)
+      const alpha = Math.min(0.55, pairFactor * mouseFactor * 0.68)
       if (alpha <= 0.01) return
 
       const rgb = a.isAccent && b.isAccent ? accent : primary
@@ -208,12 +208,12 @@ export function ConstellationCanvas({
         const absDx = Math.abs(dxm)
         const absDy = Math.abs(dym)
 
-        let alpha = 0.18
+        let alpha = 0.12
         if (absDx < spotlightRadius && absDy < spotlightRadius) {
           const distM = Math.hypot(dxm, dym)
           if (distM < spotlightRadius) {
             const boost = 1 - distM / spotlightRadius
-            alpha = 0.18 + boost * 0.77
+            alpha = 0.12 + boost * 0.58
           }
         }
 
@@ -283,7 +283,7 @@ export function ConstellationCanvas({
           const dmSq = dmx * dmx + dmy * dmy
           if (dmSq < anchorDistSq) {
             const dm = Math.sqrt(dmSq)
-            const lineAlpha = Math.min(0.55, (1 - dm / anchorDist) * 0.65)
+            const lineAlpha = Math.min(0.42, (1 - dm / anchorDist) * 0.5)
             if (lineAlpha > 0.01) {
               const rgb = a.isAccent ? accent : primary
               ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${lineAlpha.toFixed(3)})`

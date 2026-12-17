@@ -368,13 +368,13 @@ export function StrengthsShowcase({
       <Reveal>
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-cyan-400">
               {copy.eyebrow}
             </p>
-            <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-semibold text-slate-50 sm:text-3xl">
               {copy.heading}
             </h2>
-            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
+            <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-slate-300">
               {copy.description}
             </p>
           </div>
@@ -395,7 +395,7 @@ export function StrengthsShowcase({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onRoleChange(roleId)}
-                  className={`relative rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`relative rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -438,7 +438,7 @@ export function StrengthsShowcase({
                 spotlightColor={theme.spotlight}
                 onMouseEnter={() => setHoveredIdx(idx)}
                 onMouseLeave={() => setHoveredIdx(null)}
-                className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-900/55 transition-colors duration-300 hover:border-white/20 hover:bg-slate-900/80 ${
+                className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-900/80 transition-colors duration-300 hover:border-white/20 hover:bg-slate-900/90 ${
                   isPrimary ? 'p-6' : 'p-5'
                 } ${spanClass}`}
               >
@@ -457,32 +457,32 @@ export function StrengthsShowcase({
                     <div className="flex items-center gap-2 min-w-0">
                       <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${theme.dotClass}`} />
                       <span
-                        className={`truncate font-mono text-[10px] font-bold uppercase tracking-[0.18em] ${theme.domainText}`}
+                        className={`truncate text-[11px] font-semibold uppercase tracking-[0.08em] ${theme.domainText}`}
                       >
                         {item.domain}
                       </span>
                     </div>
-                    <span className="font-mono text-xs font-bold text-slate-600 transition-colors group-hover:text-slate-300">
+                    <span className="font-mono text-xs font-bold text-slate-500 transition-colors group-hover:text-slate-300">
                       {item.code}
                     </span>
                   </div>
 
                   {/* Заголовок и описание */}
                   <h3
-                    className={`mt-3 font-display font-bold leading-snug text-white ${
+                    className={`mt-3 font-display font-semibold leading-snug text-slate-50 ${
                       isPrimary ? 'text-base sm:text-[17px]' : 'text-base'
                     }`}
                   >
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300">{item.detail}</p>
+                  <p className="mt-2 text-[15px] leading-relaxed text-slate-200">{item.detail}</p>
 
                   {/* Артефакты и инструменты */}
                   <div className="mt-auto pt-4 flex flex-wrap gap-1.5 border-t border-white/[0.06]">
                     {item.tags.map((tag) => (
                       <span
                         key={tag}
-                        className={`rounded-md border border-white/[0.08] bg-slate-950/75 px-2 py-0.5 font-mono text-[11px] text-slate-300 transition-colors group-hover:text-white ${theme.tagHover}`}
+                        className={`rounded-md border border-white/[0.08] bg-slate-950/75 px-2.5 py-1 text-xs font-medium text-slate-200 transition-colors group-hover:text-white ${theme.tagHover}`}
                       >
                         {tag}
                       </span>

@@ -263,7 +263,7 @@ export function PortfolioView() {
         {/* Линейная инженерная сетка, интерактивная сеть созвездий и фоновые световые акценты */}
         <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
           <div
-            className="absolute inset-0 bg-tech-grid opacity-30"
+            className="absolute inset-0 bg-tech-grid opacity-20"
             style={{
               maskImage: 'radial-gradient(ellipse 85% 55% at 50% 0%, #000 35%, transparent 100%)',
               WebkitMaskImage:
@@ -300,7 +300,7 @@ export function PortfolioView() {
             </a>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-              <span className="hidden items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300 lg:inline-flex">
+              <span className="hidden items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300 lg:inline-flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 {copy.header.openToOffers}
               </span>
@@ -369,7 +369,7 @@ export function PortfolioView() {
           {/* Desktop Sticky TOC */}
           <aside className="sticky top-20 hidden h-fit w-60 shrink-0 lg:block pl-8">
             <nav aria-label={copy.toc.navAria} className="space-y-1 pt-10">
-              <p className="mb-3 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-slate-500">
+              <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                 {copy.toc.title}
               </p>
               {copy.toc.sections.map((s) => {
@@ -392,8 +392,8 @@ export function PortfolioView() {
                       />
                     )}
                     <span
-                      className={`relative z-10 font-mono text-[10px] ${
-                        isActive ? 'text-amber-300' : 'text-slate-600'
+                      className={`relative z-10 font-mono text-[11px] ${
+                        isActive ? 'text-amber-300' : 'text-slate-500'
                       }`}
                     >
                       {s.code}
@@ -404,8 +404,8 @@ export function PortfolioView() {
               })}
 
               {/* Быстрая карточка локации и статуса под оглавлением */}
-              <div className="mt-6 rounded-xl border border-white/[0.07] bg-slate-900/40 p-3.5 text-[11px] leading-relaxed text-slate-400">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+              <div className="mt-6 rounded-xl border border-white/[0.07] bg-slate-900/75 p-3.5 text-xs leading-relaxed text-slate-400">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
                   {copy.toc.formatLabel}
                 </div>
                 <div className="mt-1 font-medium text-slate-200">{copy.toc.formatLocation}</div>
@@ -426,18 +426,18 @@ export function PortfolioView() {
                       <span className="leading-snug">{copy.hero.locationBadge}</span>
                     </div>
 
-                    <h1 className="mt-5 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
+                    <h1 className="mt-5 font-display text-4xl font-bold tracking-[-0.015em] text-slate-50 sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
                       {copy.hero.name}
                     </h1>
 
-                    <p className="mt-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-amber-300 sm:text-[13px]">
+                    <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-amber-300 sm:text-sm">
                       {copy.hero.subtitle}
                     </p>
                   </div>
 
                   {/* Интерактивный Role Switcher с плавным layoutId-переключением */}
                   <div className="mt-7">
-                    <p className="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                    <p className="mb-2.5 text-xs font-medium tracking-[0.02em] text-slate-300">
                       {copy.hero.roleSwitchPrompt}
                     </p>
                     <div
@@ -510,7 +510,7 @@ export function PortfolioView() {
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/15" />
                       <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/75 px-3 py-1.5 backdrop-blur-md">
-                        <span className="font-mono text-[10px] font-semibold text-slate-200">
+                        <span className="text-[11px] font-semibold text-slate-100">
                           {copy.hero.photoBadge}
                         </span>
                         <span className="h-2 w-2 rounded-full bg-emerald-400" />
@@ -523,7 +523,7 @@ export function PortfolioView() {
               {/* Динамическая карточка роли */}
               <SpotlightCard
                 spotlightColor={`${currentContent.accentHex}24`}
-                className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/55 p-6 sm:p-8"
+                className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80 p-6 sm:p-8"
               >
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -535,15 +535,15 @@ export function PortfolioView() {
                     className="relative z-10"
                   >
                     <span
-                      className={`inline-flex items-center rounded-full border px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] ${currentContent.accentPill}`}
+                      className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.06em] ${currentContent.accentPill}`}
                     >
                       {currentContent.badge}
                     </span>
 
-                    <h2 className="mt-4 font-display text-2xl font-bold text-white sm:text-[26px]">
+                    <h2 className="mt-4 font-display text-2xl font-semibold text-slate-50 sm:text-[26px]">
                       {currentContent.title}
                     </h2>
-                    <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-[15px]">
+                    <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-200 sm:text-base">
                       {currentContent.description}
                     </p>
                   </motion.div>
@@ -584,7 +584,7 @@ export function PortfolioView() {
                 {copy.hero.telemetry.map((item) => (
                   <div
                     key={item.label}
-                    className="rounded-2xl border border-white/[0.08] bg-slate-900/45 p-4 linear-specular"
+                    className="rounded-2xl border border-white/[0.08] bg-slate-900/75 p-4 linear-specular"
                   >
                     <div
                       className={`font-mono text-2xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r ${item.accent}`}
@@ -594,7 +594,7 @@ export function PortfolioView() {
                     <div className="mt-1 text-xs font-semibold text-slate-200 leading-snug">
                       {item.label}
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] text-slate-500 leading-snug">
+                    <div className="mt-0.5 text-xs text-slate-400 leading-snug">
                       {item.hint}
                     </div>
                   </div>
@@ -618,13 +618,13 @@ export function PortfolioView() {
               <Reveal>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-400">
+                    <p className="text-xs font-semibold uppercase tracking-[0.1em] text-emerald-400">
                       {copy.casesSection.eyebrow}
                     </p>
-                    <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                    <h2 className="mt-2 font-display text-2xl font-semibold text-slate-50 sm:text-3xl">
                       {copy.casesSection.heading}
                     </h2>
-                    <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
+                    <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-slate-300">
                       {copy.casesSection.description}
                     </p>
                   </div>
@@ -632,7 +632,7 @@ export function PortfolioView() {
                   <button
                     type="button"
                     onClick={() => setShowAllCases((prev) => !prev)}
-                    className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-white/12 bg-slate-900/75 px-3.5 py-2 font-mono text-xs font-semibold text-slate-200 transition hover:border-amber-400/40 hover:text-amber-300 cursor-pointer sm:self-end"
+                    className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-white/12 bg-slate-900/75 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-amber-400/40 hover:text-amber-300 cursor-pointer sm:self-end"
                   >
                     {showAllCases ? copy.casesSection.showRoleFocus : copy.casesSection.showAll}
                   </button>
@@ -667,7 +667,7 @@ export function PortfolioView() {
                 </div>
               </LayoutGroup>
 
-              <div className="mt-6 rounded-xl border border-white/[0.08] bg-slate-900/40 px-4 py-3.5 text-sm leading-relaxed text-slate-400">
+              <div className="mt-6 rounded-xl border border-white/[0.08] bg-slate-900/75 px-4 py-3.5 text-[15px] leading-relaxed text-slate-300">
                 {copy.casesSection.demoDisclaimer}
               </div>
             </section>
@@ -677,13 +677,13 @@ export function PortfolioView() {
             {/* 04. EXPERIENCE TIMELINE SECTION */}
             <section id="experience" className="scroll-mt-20 py-14 md:py-18">
               <Reveal>
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-amber-400">
+                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-amber-400">
                   {copy.experienceSection.eyebrow}
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                <h2 className="mt-2 font-display text-2xl font-semibold text-slate-50 sm:text-3xl">
                   {copy.experienceSection.heading}
                 </h2>
-                <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
+                <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-slate-300">
                   {copy.experienceSection.description}
                 </p>
               </Reveal>
@@ -729,13 +729,13 @@ export function PortfolioView() {
                         <div
                           className={`rounded-2xl border p-5 transition-colors duration-300 sm:p-6 linear-specular ${
                             isCurrent
-                              ? 'border-amber-400/25 bg-slate-900/65'
-                              : 'border-white/[0.08] bg-slate-900/45 hover:border-white/18 hover:bg-slate-900/70'
+                              ? 'border-amber-400/25 bg-slate-900/85'
+                              : 'border-white/[0.08] bg-slate-900/75 hover:border-white/18 hover:bg-slate-900/85'
                           }`}
                         >
                           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
                             <div>
-                              <h3 className="font-display text-base font-bold text-white sm:text-lg">
+                              <h3 className="font-display text-base font-semibold text-slate-50 sm:text-lg">
                                 {item.role}
                               </h3>
                               <p className="mt-0.5 text-sm font-semibold text-amber-300/95">{item.org}</p>
@@ -744,17 +744,17 @@ export function PortfolioView() {
                               <span className="rounded-md border border-white/10 bg-slate-950/80 px-2.5 py-1 text-slate-200">
                                 {item.period}
                               </span>
-                              <span className="text-slate-500">{item.duration}</span>
+                              <span className="text-slate-400">{item.duration}</span>
                             </div>
                           </div>
 
-                          <p className="mt-3 text-sm leading-relaxed text-slate-300">{item.summary}</p>
+                          <p className="mt-3 text-[15px] leading-relaxed text-slate-200">{item.summary}</p>
 
                           <div className="mt-4 flex flex-wrap gap-2">
                             {item.highlights.map((tag) => (
                               <span
                                 key={tag}
-                                className="rounded-lg border border-white/[0.08] bg-slate-950/80 px-2.5 py-1 font-mono text-xs text-slate-300"
+                                className="rounded-lg border border-white/[0.08] bg-slate-950/80 px-2.5 py-1 text-xs font-medium text-slate-200"
                               >
                                 {tag}
                               </span>
@@ -768,7 +768,7 @@ export function PortfolioView() {
               </div>
 
               <Reveal delay={120}>
-                <div className="mt-5 flex items-start gap-3.5 rounded-2xl border border-white/[0.08] bg-slate-900/45 px-5 py-4 text-sm leading-relaxed text-slate-300">
+                <div className="mt-5 flex items-start gap-3.5 rounded-2xl border border-white/[0.08] bg-slate-900/75 px-5 py-4 text-[15px] leading-relaxed text-slate-200">
                   <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" />
                   <span>
                     <strong className="text-white">{copy.experienceSection.educationLabel}</strong>{' '}
@@ -785,13 +785,13 @@ export function PortfolioView() {
             {/* 05. TEAM VALUE SECTION */}
             <section id="comparison" className="scroll-mt-20 py-14 md:py-18">
               <Reveal>
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-400">
+                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-cyan-400">
                   {copy.teamValueSection.eyebrow}
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                <h2 className="mt-2 font-display text-2xl font-semibold text-slate-50 sm:text-3xl">
                   {copy.teamValueSection.heading}
                 </h2>
-                <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
+                <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-slate-300">
                   {copy.teamValueSection.description}
                 </p>
               </Reveal>
@@ -806,13 +806,13 @@ export function PortfolioView() {
             {/* 06. PROCESS SECTION */}
             <section id="process" className="scroll-mt-20 py-14 md:py-18">
               <Reveal>
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-amber-400">
+                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-amber-400">
                   {copy.processSection.eyebrow}
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                <h2 className="mt-2 font-display text-2xl font-semibold text-slate-50 sm:text-3xl">
                   {copy.processSection.heading}
                 </h2>
-                <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
+                <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-slate-300">
                   {copy.processSection.description}
                 </p>
               </Reveal>
@@ -858,17 +858,17 @@ export function PortfolioView() {
                           <div
                             className={`rounded-2xl border p-5 transition-colors duration-300 sm:p-6 linear-specular ${
                               isCurrent
-                                ? 'border-cyan-400/25 bg-slate-900/65'
-                                : 'border-white/[0.08] bg-slate-900/45 hover:border-white/18 hover:bg-slate-900/70'
+                                ? 'border-cyan-400/25 bg-slate-900/85'
+                                : 'border-white/[0.08] bg-slate-900/75 hover:border-white/18 hover:bg-slate-900/85'
                             }`}
                           >
                             <div className="flex items-center gap-2.5">
                               <StepIcon className="h-4.5 w-4.5 shrink-0 text-amber-400" />
-                              <h3 className="font-display text-base font-bold text-white">
+                              <h3 className="font-display text-base font-semibold text-slate-50">
                                 {step.title}
                               </h3>
                             </div>
-                            <p className="mt-2 text-sm leading-relaxed text-slate-300">{step.text}</p>
+                            <p className="mt-2 text-[15px] leading-relaxed text-slate-200">{step.text}</p>
                           </div>
                         </Reveal>
                       </div>
@@ -883,13 +883,13 @@ export function PortfolioView() {
             {/* 07. TECH STACK SECTION */}
             <section id="tech-stack" className="scroll-mt-20 py-14 md:py-18">
               <Reveal>
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-400">
+                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-cyan-400">
                   {copy.techStackSection.eyebrow}
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                <h2 className="mt-2 font-display text-2xl font-semibold text-slate-50 sm:text-3xl">
                   {copy.techStackSection.heading}
                 </h2>
-                <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
+                <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-slate-300">
                   {copy.techStackSection.description}
                 </p>
               </Reveal>
@@ -905,20 +905,20 @@ export function PortfolioView() {
             <section className="pt-14">
               <Reveal>
                 <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-gradient-to-br from-slate-900 via-[#070d1f] to-[#030712] p-7 shadow-2xl sm:p-11 linear-specular">
-                  <div className="pointer-events-none absolute inset-0 bg-tech-grid opacity-45" />
+                  <div className="pointer-events-none absolute inset-0 bg-tech-grid opacity-20" />
                   <div className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-amber-500/15 blur-[90px]" />
                   <div className="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-cyan-500/12 blur-[90px]" />
 
                   <div className="relative z-10">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                       {copy.ctaSection.badge}
                     </span>
 
-                    <h2 className="mt-4 max-w-2xl font-display text-2xl font-bold leading-tight text-white sm:text-3xl">
+                    <h2 className="mt-4 max-w-2xl font-display text-2xl font-semibold leading-tight text-slate-50 sm:text-3xl">
                       {copy.ctaSection.heading}
                     </h2>
-                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-[15px]">
+                    <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-slate-200 sm:text-base">
                       {copy.ctaSection.description}
                     </p>
 
@@ -950,7 +950,7 @@ export function PortfolioView() {
         {/* Footer */}
         <footer className="relative z-10 border-t border-white/[0.08] bg-[#030712]/85 py-9 backdrop-blur-md">
           <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:px-6 md:flex-row lg:px-8">
-            <div className="flex items-center gap-3 text-xs text-slate-500">
+            <div className="flex items-center gap-3 text-xs text-slate-400">
               <span className="inline-flex items-center gap-2 font-semibold text-slate-300">
                 <img
                   src="/brand-logo.png"
@@ -963,7 +963,7 @@ export function PortfolioView() {
               </span>
               <span className="font-mono" suppressHydrationWarning>© {new Date().getFullYear()}</span>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-semibold text-slate-500">
+            <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-semibold text-slate-400">
               <nav
                 aria-label={locale === 'ru' ? 'Профили и публикации' : 'Profiles and publications'}
                 className="flex flex-wrap items-center justify-center gap-4 border-white/10 sm:border-r sm:pr-5"

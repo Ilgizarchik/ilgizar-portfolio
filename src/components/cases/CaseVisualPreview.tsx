@@ -459,7 +459,7 @@ export function CaseVisualPreview({ project, variant = 'card' }: CaseVisualPrevi
       className="relative h-full w-full overflow-hidden bg-[#040916]"
     >
       {/* Инженерная точечная сетка */}
-      <div className="pointer-events-none absolute inset-0 bg-tech-dots opacity-45" />
+      <div className="pointer-events-none absolute inset-0 bg-tech-dots opacity-20" />
 
       {/* Мягкое цветовое свечение кейса */}
       <div

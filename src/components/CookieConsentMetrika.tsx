@@ -196,7 +196,7 @@ export function CookieConsentMetrika({
                   aria-hidden="true"
                   className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]"
                 />
-                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-300">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-200">
                   {copy.badge}
                 </span>
               </div>
@@ -213,7 +213,7 @@ export function CookieConsentMetrika({
               )}
             </div>
 
-            <p className="mt-2.5 text-xs leading-relaxed text-slate-300 sm:text-[13px]">
+            <p className="mt-2.5 text-[13px] leading-relaxed text-slate-200">
               {copy.textBefore}{' '}
               <button
                 type="button"

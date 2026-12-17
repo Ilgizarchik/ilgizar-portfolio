@@ -247,14 +247,14 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
             ? 'rgba(34, 211, 238, 0.12)'
             : 'rgba(148, 163, 184, 0.1)'
       }
-      className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-[2px]"
+      className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80 backdrop-blur-[2px]"
     >
       <div className="relative z-10">
         {/* Верхняя панель управления матрицей стека */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-slate-950/60 px-5 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-300">
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-200">
               {copy.headerBadge}
             </span>
           </div>
@@ -273,7 +273,7 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
                   role="tab"
                   aria-selected={active}
                   onClick={() => setTierFilter(tab.id)}
-                  className={`relative rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`relative rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -320,14 +320,14 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
                 {/* Заголовок категории без иконок-штампов */}
                 <div className="mb-4 flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="font-mono text-xs font-bold text-slate-500">{cat.code}</span>
+                    <span className="font-mono text-xs font-bold text-slate-400">{cat.code}</span>
                     <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${cat.dotClass}`} />
-                    <h3 className="font-display text-sm font-bold text-white sm:text-[15px] sm:whitespace-nowrap">
+                    <h3 className="font-display text-sm font-semibold text-slate-50 sm:text-[15px] sm:whitespace-nowrap">
                       {cat.title}
                     </h3>
                   </div>
 
-                  <span className="shrink-0 rounded-md border border-white/[0.08] bg-slate-950/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-400">
+                  <span className="shrink-0 rounded-md border border-white/[0.08] bg-slate-950/80 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-400">
                     {matchedCount}/{cat.items.length}
                   </span>
                 </div>
@@ -349,7 +349,7 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
                         onClick={() =>
                           setSelectedTechName((prev) => (prev === tech.name ? null : tech.name))
                         }
-                        className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-xs font-medium transition-all duration-200 cursor-pointer ${
+                        className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer ${
                           !isMatch
                             ? 'border-white/[0.04] bg-slate-950/40 text-slate-500 opacity-25 hover:opacity-75'
                             : isActive
@@ -380,9 +380,9 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
           {activeTech ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono font-bold text-white">{activeTech.name}</span>
+                <span className="font-semibold text-slate-50">{activeTech.name}</span>
                 <span
-                  className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                  className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.05em] ${
                     activeTech.tier === 'core'
                       ? 'border-amber-400/35 bg-amber-400/12 text-amber-200'
                       : 'border-cyan-400/35 bg-cyan-400/12 text-cyan-200'
@@ -390,7 +390,7 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
                 >
                   {activeTech.tier === 'core' ? copy.tierCoreBadge : copy.tierAssistedBadge}
                 </span>
-                <span className="text-slate-400">{copy.usedInCases}</span>
+                <span className="text-slate-300">{copy.usedInCases}</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -399,7 +399,7 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
                     key={caseId}
                     type="button"
                     onClick={() => onOpenCase(caseId)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-200 transition hover:border-amber-400/45 hover:bg-amber-400/10 hover:text-amber-200 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-slate-200 transition hover:border-amber-400/45 hover:bg-amber-400/10 hover:text-amber-200 cursor-pointer"
                   >
                     <span>{caseLabels[caseId] ?? caseId}</span>
                     <span aria-hidden="true" className="text-amber-400">
@@ -411,7 +411,7 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
             </>
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-slate-400">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-slate-300">
                 <span className="inline-flex items-center gap-2">
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-400" />
                   <span>
@@ -427,7 +427,7 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
                   </span>
                 </span>
               </div>
-              <span className="font-mono text-[11px] text-slate-500">{copy.legendHint}</span>
+              <span className="text-xs text-slate-400">{copy.legendHint}</span>
             </>
           )}
         </div>

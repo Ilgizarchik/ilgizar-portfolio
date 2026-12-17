@@ -80,7 +80,7 @@ export function CaseBentoCard({
           }
         }}
         spotlightColor={spotlightColor}
-        className={`group flex h-full flex-col overflow-hidden rounded-2xl border bg-slate-900/55 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 ${
+        className={`group flex h-full flex-col overflow-hidden rounded-2xl border bg-slate-900/80 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 ${
           featured
             ? 'border-amber-400/25 hover:border-amber-400/45'
             : 'border-white/[0.08] hover:border-white/20'
@@ -98,12 +98,12 @@ export function CaseBentoCard({
           <div className="pointer-events-none absolute top-3.5 left-4 right-4 z-10 flex items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               {project.isFlagship ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-slate-950/85 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300 backdrop-blur-md">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-slate-950/85 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-amber-300 backdrop-blur-md">
                   <Sparkles className="h-3 w-3" />
                   {copy.flagshipBadge}
                 </span>
               ) : (
-                <span className="inline-flex items-center rounded-full border border-white/15 bg-slate-950/80 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-200 backdrop-blur-md">
+                <span className="inline-flex items-center rounded-full border border-white/15 bg-slate-950/80 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-200 backdrop-blur-md">
                   {project.category}
                 </span>
               )}
@@ -124,11 +124,11 @@ export function CaseBentoCard({
               >
                 {project.heroMetric.value}
               </div>
-              <div className="text-xs font-medium text-slate-300 leading-tight mt-0.5">
+              <div className="text-xs font-medium text-slate-200 leading-tight mt-0.5">
                 {project.heroMetric.label}
               </div>
             </div>
-            <span className="shrink-0 rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 font-mono text-[11px] font-bold text-emerald-300 backdrop-blur-md">
+            <span className="shrink-0 rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 backdrop-blur-md">
               {project.heroMetric.deltaBadge}
             </span>
           </div>
@@ -137,7 +137,7 @@ export function CaseBentoCard({
         {/* Тело карточки */}
         <div className="relative z-10 flex flex-1 flex-col p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
-            <h3 className="font-display text-lg sm:text-xl font-bold text-white leading-snug transition-colors group-hover:text-amber-300">
+            <h3 className="font-display text-lg sm:text-xl font-semibold text-slate-50 leading-snug transition-colors group-hover:text-amber-300">
               {project.title}
             </h3>
             <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-slate-400 transition-all duration-300 group-hover:border-amber-400/40 group-hover:bg-amber-400/10 group-hover:text-amber-300">
@@ -145,17 +145,17 @@ export function CaseBentoCard({
             </span>
           </div>
 
-          <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
+          <p className="mt-2.5 text-[15px] leading-relaxed text-slate-200">
             {project.roleSummary}
           </p>
 
           {/* Мини-блок «До -> После» прямо на карточке с анимацией при скролле */}
-          <div className="mt-4 rounded-xl border border-white/[0.07] bg-slate-950/75 p-3.5">
-            <div className="flex items-start justify-between gap-2 text-[11px] leading-snug">
-              <div className="flex items-start gap-1.5 text-slate-400">
+          <div className="mt-4 rounded-xl border border-white/[0.07] bg-slate-950/85 p-3.5">
+            <div className="flex items-start justify-between gap-2 text-xs leading-snug">
+              <div className="flex items-start gap-1.5 text-slate-300">
                 <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-400/75" />
                 <span>
-                  <span className="font-mono text-[10px] uppercase text-slate-500">{copy.beforeLabel}</span>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-slate-400">{copy.beforeLabel}</span>
                   {project.heroMetric.beforeShort}
                 </span>
               </div>
@@ -177,10 +177,10 @@ export function CaseBentoCard({
               />
             </div>
 
-            <div className="mt-2 flex items-start gap-1.5 text-xs font-medium text-emerald-200/95 leading-snug">
+            <div className="mt-2 flex items-start gap-1.5 text-[13px] font-medium text-emerald-100 leading-snug">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
               <span>
-                <span className="font-mono text-[10px] font-semibold uppercase text-emerald-300/90">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-emerald-300">
                   {isAiCase ? copy.afterAiLabel : copy.afterArchLabel}
                 </span>
                 {project.heroMetric.afterShort}
@@ -195,13 +195,13 @@ export function CaseBentoCard({
                 <TechBadge key={tech} technology={tech} compact />
               ))}
               {hiddenTechCount > 0 && (
-                <span className="inline-flex items-center rounded-md border border-white/[0.07] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-slate-400">
+                <span className="inline-flex items-center rounded-md border border-white/[0.07] bg-white/[0.03] px-2 py-0.5 font-mono text-xs text-slate-300">
                   +{hiddenTechCount}
                 </span>
               )}
             </div>
 
-            <span className="ml-auto inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400 transition-colors group-hover:text-amber-300">
+            <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-semibold tracking-[0.02em] text-slate-300 transition-colors group-hover:text-amber-300">
               {copy.ctaLabel}
               <ArrowUpRight className="h-3.5 w-3.5" />
             </span>

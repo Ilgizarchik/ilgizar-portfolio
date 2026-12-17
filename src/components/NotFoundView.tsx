@@ -94,7 +94,7 @@ export function NotFoundView() {
       {/* Фиксированный интерактивный фон как на главной */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div
-          className="absolute inset-0 bg-tech-grid opacity-30"
+          className="absolute inset-0 bg-tech-grid opacity-20"
           style={{
             maskImage: 'radial-gradient(ellipse 85% 60% at 50% 45%, #000 35%, transparent 100%)',
             WebkitMaskImage:
@@ -126,7 +126,7 @@ export function NotFoundView() {
       {/* Центральная карточка 404 */}
       <SpotlightCard
         spotlightColor="rgba(251, 191, 36, 0.14)"
-        className="relative z-10 w-full max-w-xl overflow-hidden rounded-3xl border border-white/12 bg-slate-900/65 p-6 text-center backdrop-blur-md sm:p-10"
+        className="relative z-10 w-full max-w-xl overflow-hidden rounded-3xl border border-white/12 bg-slate-900/80 p-6 text-center backdrop-blur-md sm:p-10"
       >
         <div className="relative z-10">
           {/* Анимированная SVG-схема потерянного маршрута */}
@@ -211,7 +211,7 @@ export function NotFoundView() {
             </svg>
           </div>
 
-          <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-amber-300">
+          <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-amber-300">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
             {copy.eyebrow}
           </span>
@@ -220,11 +220,11 @@ export function NotFoundView() {
             404
           </div>
 
-          <h1 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+          <h1 className="mt-2 font-display text-2xl font-semibold text-slate-50 sm:text-3xl">
             {copy.title}
           </h1>
 
-          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-300">
+          <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-slate-200">
             {copy.description}
           </p>
 
@@ -254,7 +254,7 @@ export function NotFoundView() {
           </div>
 
           {/* Быстрые переходы */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-white/[0.08] pt-5 font-mono text-xs text-slate-400">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-white/[0.08] pt-5 text-xs font-medium text-slate-300">
             <Link href={casesHref} className="transition hover:text-amber-300">
               {copy.casesLink}
             </Link>
