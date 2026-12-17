@@ -587,7 +587,10 @@ export function PortfolioView() {
           {/* Content Area */}
           <main className="min-w-0 flex-1 px-4 pb-24 sm:px-6 lg:px-0 lg:pr-8">
             {/* 01. HERO SECTION */}
-            <section id="hero-intro" className="scroll-mt-20 pt-6 sm:pt-9">
+            <section
+              id="hero-intro"
+              className="scroll-mt-20 pt-6 sm:pt-9 lg:grid lg:min-h-[calc(100svh-4rem-1px)] lg:auto-rows-max lg:grid-cols-1 lg:content-around"
+            >
               <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 lg:gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="contents lg:block lg:min-w-0">
                   <div className="contents lg:block">
@@ -714,14 +717,14 @@ export function PortfolioView() {
                 </AnimatePresence>
 
                 {/* Основные действия */}
-                <div className="relative z-10 mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2 min-[1160px]:flex min-[1160px]:flex-nowrap min-[1160px]:items-center">
+                <div className="relative z-10 mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
                   <a
                     href={currentContent.hhResumeUrl}
                     target="_blank"
                     rel="noreferrer"
                     aria-label={currentContent.hhButtonAria}
                     title={currentContent.hhButtonAria}
-                    className="inline-flex min-h-11 sm:min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-amber-400 px-4 xl:px-5 text-xs font-extrabold text-slate-950 transition duration-300 hover:bg-amber-300 sm:text-sm"
+                    className="inline-flex min-h-11 sm:min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-amber-400 px-2 text-xs font-extrabold text-slate-950 transition duration-300 hover:bg-amber-300 sm:text-sm"
                   >
                     <Briefcase className="h-4 w-4 shrink-0" />
                     {copy.hero.hhButton}
@@ -733,7 +736,7 @@ export function PortfolioView() {
                     aria-label={locale === 'ru' ? 'Скопировать бриф для HR' : 'Copy HR Brief'}
                     title={locale === 'ru' ? 'Скопировать бриф для HR' : 'Copy HR Brief'}
                     aria-live="polite"
-                    className={`inline-flex min-h-11 sm:min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-4 xl:px-5 text-xs font-bold transition duration-300 cursor-pointer sm:text-sm ${
+                    className={`inline-flex min-h-11 sm:min-h-12 shrink-0 items-center justify-center gap-2 text-center rounded-xl border px-2 text-xs font-bold transition duration-300 cursor-pointer sm:text-sm ${
                       copyBriefStatus === 'copied'
                         ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 shadow-[0_0_20px_rgba(52,211,153,0.18)]'
                         : copyBriefStatus === 'error'
@@ -755,14 +758,14 @@ export function PortfolioView() {
                   <a
                     href={resumeDownloadUrl}
                     download
-                    className="inline-flex min-h-11 sm:min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/12 bg-white/[0.04] px-4 xl:px-5 text-xs font-bold text-slate-100 transition duration-300 hover:border-cyan-400/40 hover:bg-white/[0.09] sm:text-sm"
+                    className="inline-flex min-h-11 sm:min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/12 bg-white/[0.04] px-2 text-xs font-bold text-slate-100 transition duration-300 hover:border-cyan-400/40 hover:bg-white/[0.09] sm:text-sm"
                   >
                     <Download className="h-4 w-4 shrink-0 text-cyan-400" />
                     {copy.hero.pdfButton}
                   </a>
                   <a
                     href="#cases"
-                    className="inline-flex min-h-11 sm:min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/[0.08] bg-transparent px-4 xl:px-5 text-xs font-semibold text-slate-300 transition hover:border-white/20 hover:text-white sm:text-sm"
+                    className="inline-flex min-h-11 sm:min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/[0.08] bg-transparent px-2 text-xs font-semibold text-slate-300 transition hover:border-white/20 hover:text-white sm:text-sm"
                   >
                     {copy.hero.casesButton}
                     <ArrowRight className="h-4 w-4 shrink-0" />
@@ -1084,42 +1087,38 @@ export function PortfolioView() {
             {/* FINAL CTA */}
             <section className="pt-14">
               <Reveal>
-                <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-gradient-to-br from-slate-900 via-[#070d1f] to-[#030712] p-7 shadow-2xl sm:p-11 linear-specular">
-                  <div className="pointer-events-none absolute inset-0 bg-tech-grid opacity-20" />
-                  <div className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-amber-500/15 blur-[90px]" />
-                  <div className="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-cyan-500/12 blur-[90px]" />
-
-                  <div className="relative z-10">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <div id="contacts" className="grid items-center gap-6 rounded-2xl border border-white/10 bg-slate-900/55 p-5 sm:p-8 xl:grid-cols-[1fr_17rem] xl:gap-10">
+                  <div>
+                    <span className="inline-flex items-center gap-2 text-sm font-medium text-emerald-300">
+                      <span className="size-2 rounded-full bg-emerald-400" />
                       {copy.ctaSection.badge}
                     </span>
-
-                    <h2 className="mt-4 max-w-2xl font-display text-2xl font-semibold leading-tight text-slate-50 sm:text-3xl">
+                    <h2 className="mt-3 font-display text-2xl font-semibold leading-tight text-slate-50 sm:text-3xl">
                       {copy.ctaSection.heading}
                     </h2>
-                    <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-slate-200 sm:text-base">
+                    <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-slate-300 sm:text-base">
                       {copy.ctaSection.description}
                     </p>
-
-                    <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                      <a
-                        href={TELEGRAM_URL}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-amber-400 px-6 py-4 text-sm font-extrabold text-slate-950 shadow-[0_0_26px_rgba(251,191,36,0.28)] transition duration-300 hover:bg-amber-300"
-                      >
-                        <MessageCircleMore className="h-4.5 w-4.5" />
-                        {copy.ctaSection.telegramCta} {TELEGRAM_HANDLE}
-                      </a>
-                      <a
-                        href={`mailto:${CONTACT_EMAIL}`}
-                        className="inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-4 text-sm font-bold text-slate-100 transition duration-300 hover:border-cyan-400/45 hover:bg-cyan-500/10 hover:text-cyan-200"
-                      >
-                        <Mail className="h-4.5 w-4.5 text-cyan-400" />
-                        {CONTACT_EMAIL}
-                      </a>
-                    </div>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+                    <a
+                      href={TELEGRAM_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={TELEGRAM_HANDLE}
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amber-400 px-3 text-sm font-bold text-slate-950 transition hover:bg-amber-300"
+                    >
+                      <MessageCircleMore className="size-4" />
+                      {copy.ctaSection.telegramCta}
+                      <ArrowUpRight className="size-4" />
+                    </a>
+                    <a
+                      href={`mailto:${CONTACT_EMAIL}`}
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-sm font-semibold text-slate-100 transition hover:border-white/30 hover:bg-white/10"
+                    >
+                      <Mail className="size-4" />
+                      {CONTACT_EMAIL}
+                    </a>
                   </div>
                 </div>
               </Reveal>

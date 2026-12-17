@@ -337,11 +337,11 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
         'Честная матрица: базовые компетенции в AI-интеграциях и архитектуре плюс стек для инженерной сборки сервисов с ИИ.',
     },
     ctaSection: {
-      badge: 'Готов к созвону и разбору задач',
-      heading: 'Обсудим ваши процессы и роль в команде',
+      badge: 'Готов к созвону',
+      heading: 'Обсудим вашу задачу?',
       description:
-        'Напишите в Telegram или на почту. Разберем архитектуру коммерческих кейсов, обсудим ваши сценарии, а при необходимости я подниму рабочее демо на стенде к созвону.',
-      telegramCta: 'Написать в Telegram:',
+        'Расскажите, что хотите автоматизировать. На созвоне разберём похожий проект. Если нужно, заранее подготовлю демо.',
+      telegramCta: 'Написать в Telegram',
     },
     footer: {
       brandLine: 'Мухамадиев Илгизар Булатович · ilgizar.ru',
@@ -557,11 +557,11 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
         'An honest skill matrix: core AI integration and architecture strengths paired with the stack used to build AI-assisted services.',
     },
     ctaSection: {
-      badge: 'Available for intro calls & technical walkthroughs',
-      heading: 'Let’s Discuss Your Workflows and Team Role',
+      badge: 'Available for a call',
+      heading: 'What would you like to automate?',
       description:
-        'Reach out via Telegram or email. We can walk through commercial system architectures, explore your automation bottlenecks, or spin up a tailored demo sandbox for our call.',
-      telegramCta: 'Message on Telegram:',
+        'Tell me about your workflow. I can walk you through a similar project on a call and prepare a demo in advance.',
+      telegramCta: 'Message on Telegram',
     },
     footer: {
       brandLine: 'Ilgizar Mukhamadiev · ilgizar.ru',
