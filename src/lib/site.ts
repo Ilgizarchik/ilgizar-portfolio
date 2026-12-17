@@ -67,7 +67,7 @@ export function resolveClientLocale(): Locale {
 
   try {
     const params = new URLSearchParams(window.location.search)
-    const queryLang = params.get('lang')
+    const queryLang = params.get('lang')?.trim().toLowerCase()
     if (queryLang === 'en' || queryLang === 'ru') {
       try {
         window.localStorage.setItem(LOCALE_STORAGE_KEY, queryLang)

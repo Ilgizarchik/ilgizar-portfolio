@@ -44,6 +44,7 @@ import {
   CONTACT_EMAIL,
   DEFAULT_ROLE,
   LOCALE_STORAGE_KEY,
+  parseRoleParam,
   resolveClientLocale,
   resolveClientRole,
   ROLE_ORDER,
@@ -136,12 +137,15 @@ export function PortfolioView() {
   const [activeModal, setActiveModal] = useState<'policy' | 'cookie' | null>(null)
   const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false)
   const copyTimerRef = useRef<number | null>(null)
+  const copyRequestIdRef = useRef(0)
+  const heroTabRefs = useRef<Partial<Record<RoleType, HTMLButtonElement | null>>>({})
   const experienceListRef = useRef<HTMLDivElement>(null)
   const [experienceActiveIdx, setExperienceActiveIdx] = useState(0)
   const processListRef = useRef<HTMLDivElement>(null)
   const [processActiveIdx, setProcessActiveIdx] = useState(0)
 
   const resetCopyStatus = useCallback(() => {
+    copyRequestIdRef.current += 1
     if (copyTimerRef.current !== null) {
       window.clearTimeout(copyTimerRef.current)
       copyTimerRef.current = null
@@ -150,14 +154,60 @@ export function PortfolioView() {
   }, [])
 
   useEffect(() => {
-    const resolvedLocale = resolveClientLocale()
-    const resolvedRole = resolveClientRole()
-    setLocale(resolvedLocale)
-    setActiveRole(resolvedRole)
-    document.documentElement.lang = resolvedLocale
-    document.title = UI_COPY[resolvedLocale].documentTitle
+    const syncFromLocation = () => {
+      const resolvedLocale = resolveClientLocale()
+      const resolvedRole = resolveClientRole()
+      setLocale(resolvedLocale)
+      setActiveRole(resolvedRole)
+      document.documentElement.lang = resolvedLocale
+      document.title = UI_COPY[resolvedLocale].documentTitle
+
+      try {
+        const url = new URL(window.location.href)
+        let changed = false
+
+        if (url.searchParams.has('role')) {
+          const parsedRole = parseRoleParam(url.searchParams.get('role'))
+          if (parsedRole) {
+            if (url.searchParams.get('role') !== parsedRole) {
+              url.searchParams.set('role', parsedRole)
+              changed = true
+            }
+          } else {
+            url.searchParams.delete('role')
+            changed = true
+          }
+        }
+
+        if (url.searchParams.has('lang')) {
+          const rawLang = url.searchParams.get('lang')
+          const normalizedLang = rawLang?.trim().toLowerCase()
+          if (normalizedLang === 'en') {
+            if (rawLang !== 'en') {
+              url.searchParams.set('lang', 'en')
+              changed = true
+            }
+          } else {
+            url.searchParams.delete('lang')
+            changed = true
+          }
+        }
+
+        if (changed) {
+          const nextUrl = `${url.pathname}${url.search}${url.hash}`
+          window.history.replaceState(null, '', nextUrl)
+        }
+      } catch {
+        // Ignore URL / history errors
+      }
+    }
+
+    syncFromLocation()
+    window.addEventListener('popstate', syncFromLocation)
 
     return () => {
+      window.removeEventListener('popstate', syncFromLocation)
+      copyRequestIdRef.current += 1
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current)
         copyTimerRef.current = null
@@ -223,7 +273,30 @@ export function PortfolioView() {
     [resetCopyStatus]
   )
 
+  const handleHeroTabKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLButtonElement>, currentIdx: number) => {
+      let nextIdx: number | null = null
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        nextIdx = (currentIdx + 1) % ROLE_ORDER.length
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        nextIdx = (currentIdx - 1 + ROLE_ORDER.length) % ROLE_ORDER.length
+      } else if (event.key === 'Home') {
+        nextIdx = 0
+      } else if (event.key === 'End') {
+        nextIdx = ROLE_ORDER.length - 1
+      }
+
+      if (nextIdx === null) return
+      event.preventDefault()
+      const nextRole = ROLE_ORDER[nextIdx]
+      handleRoleChange(nextRole)
+      heroTabRefs.current[nextRole]?.focus()
+    },
+    [handleRoleChange]
+  )
+
   const handleCopyHrBrief = useCallback(async () => {
+    const requestId = ++copyRequestIdRef.current
     const text = buildHrBrief(locale, activeRole)
     let copied = false
 
@@ -236,21 +309,32 @@ export function PortfolioView() {
       copied = false
     }
 
+    if (copyRequestIdRef.current !== requestId) {
+      return
+    }
+
     if (!copied && typeof document !== 'undefined') {
+      const textarea = document.createElement('textarea')
+      textarea.value = text
+      textarea.setAttribute('readonly', '')
+      textarea.style.position = 'fixed'
+      textarea.style.top = '-9999px'
+      textarea.style.opacity = '0'
+      document.body.appendChild(textarea)
       try {
-        const textarea = document.createElement('textarea')
-        textarea.value = text
-        textarea.setAttribute('readonly', '')
-        textarea.style.position = 'fixed'
-        textarea.style.top = '-9999px'
-        textarea.style.opacity = '0'
-        document.body.appendChild(textarea)
+        textarea.focus({ preventScroll: true })
         textarea.select()
+        textarea.setSelectionRange(0, text.length)
         copied = document.execCommand('copy')
-        document.body.removeChild(textarea)
       } catch {
         copied = false
+      } finally {
+        textarea.remove()
       }
+    }
+
+    if (copyRequestIdRef.current !== requestId) {
+      return
     }
 
     if (copyTimerRef.current !== null) {
@@ -258,8 +342,10 @@ export function PortfolioView() {
     }
     setCopyBriefStatus(copied ? 'copied' : 'error')
     copyTimerRef.current = window.setTimeout(() => {
-      setCopyBriefStatus('idle')
-      copyTimerRef.current = null
+      if (copyRequestIdRef.current === requestId) {
+        setCopyBriefStatus('idle')
+        copyTimerRef.current = null
+      }
     }, 2500)
   }, [activeRole, locale])
 
@@ -503,8 +589,8 @@ export function PortfolioView() {
           <main className="min-w-0 flex-1 px-4 pb-24 sm:px-6 lg:px-0 lg:pr-8">
             {/* 01. HERO SECTION */}
             <section id="hero-intro" className="scroll-mt-20 border-b border-white/[0.08] pt-8 pb-12 sm:pt-12 sm:pb-14">
-              <div className="grid items-center gap-8 lg:grid-cols-[1.35fr_0.65fr]">
-                <div>
+              <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
+                <div className="min-w-0">
                   <div>
                     <div className="inline-flex max-w-full items-start gap-2 rounded-2xl border border-white/10 bg-slate-900/75 px-3.5 py-2 text-xs text-slate-300 backdrop-blur-md sm:items-center sm:rounded-full sm:py-1.5">
                       <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400 sm:mt-0" />
@@ -530,17 +616,24 @@ export function PortfolioView() {
                       aria-label={copy.hero.roleTablistAria}
                       className="flex flex-col gap-1.5 rounded-2xl border border-white/10 bg-slate-900/75 p-1.5 backdrop-blur-md sm:flex-row"
                     >
-                      {ROLE_ORDER.map((roleId) => {
+                      {ROLE_ORDER.map((roleId, idx) => {
                         const Icon = ROLE_ICONS[roleId]
                         const active = activeRole === roleId
                         return (
                           <button
                             key={roleId}
+                            ref={(el) => {
+                              heroTabRefs.current[roleId] = el
+                            }}
+                            id={`hero-role-tab-${roleId}`}
                             type="button"
                             role="tab"
                             aria-selected={active}
+                            aria-controls="hero-role-panel"
+                            tabIndex={active ? 0 : -1}
                             onClick={() => handleRoleChange(roleId)}
-                            className={`relative flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-center text-xs font-bold transition-colors cursor-pointer sm:whitespace-nowrap sm:py-3 ${
+                            onKeyDown={(event) => handleHeroTabKeyDown(event, idx)}
+                            className={`relative flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-xs leading-snug font-bold transition-colors cursor-pointer sm:py-3 xl:px-4 xl:whitespace-nowrap ${
                               active ? 'text-slate-950' : 'text-slate-400 hover:text-white'
                             }`}
                           >
@@ -597,6 +690,9 @@ export function PortfolioView() {
 
               {/* Динамическая карточка роли */}
               <SpotlightCard
+                id="hero-role-panel"
+                role="tabpanel"
+                aria-labelledby={`hero-role-tab-${activeRole}`}
                 spotlightColor={`${currentContent.accentHex}24`}
                 className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80 p-6 sm:p-8"
               >
@@ -746,7 +842,7 @@ export function PortfolioView() {
                     const visual = CASE_VISUALS[caseId]
                     if (!project || !visual) return null
 
-                    // Флагман всегда на 2 колонки; при показе всех 6 кейсов последний (drevo) тоже растягиваем на 2 колонки, чтобы сетка была ровной
+                    // Флагман всегда на 2 колонки; при показе всех 6 кейсов последний элемент тоже растягиваем на 2 колонки, чтобы сетка была ровной
                     const isFeatured =
                       Boolean(project.isFlagship) ||
                       (showAllCases && idx === displayedCaseIds.length - 1 && displayedCaseIds.length % 2 === 0)

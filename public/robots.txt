@@ -3,6 +3,6 @@ Allow: /
 
 User-agent: Yandex
 Allow: /
-Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&lang
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&lang&role
 
 Sitemap: https://ilgizar.ru/sitemap.xml

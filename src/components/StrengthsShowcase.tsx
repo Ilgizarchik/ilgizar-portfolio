@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Reveal, SpotlightCard } from '@/components/ui/MotionPrimitives'
 import { ROLE_ORDER, type Locale, type RoleType } from '@/lib/site'
@@ -263,9 +263,32 @@ export function StrengthsShowcase({
   locale = 'ru',
 }: StrengthsShowcaseProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
+  const tabRefs = useRef<Partial<Record<StrengthRoleType, HTMLButtonElement | null>>>({})
   const copy = STRENGTHS_COPY[locale]
   const theme = ROLE_THEMES[activeRole]
   const items = copy.byRole[activeRole]
+
+  const handleTabKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLButtonElement>, currentIdx: number) => {
+      let nextIdx: number | null = null
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        nextIdx = (currentIdx + 1) % ROLE_ORDER.length
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        nextIdx = (currentIdx - 1 + ROLE_ORDER.length) % ROLE_ORDER.length
+      } else if (event.key === 'Home') {
+        nextIdx = 0
+      } else if (event.key === 'End') {
+        nextIdx = ROLE_ORDER.length - 1
+      }
+
+      if (nextIdx === null) return
+      event.preventDefault()
+      const nextRole = ROLE_ORDER[nextIdx]
+      onRoleChange(nextRole)
+      tabRefs.current[nextRole]?.focus()
+    },
+    [onRoleChange]
+  )
 
   return (
     <>
@@ -289,16 +312,23 @@ export function StrengthsShowcase({
             aria-label={copy.tablistAria}
             className="flex w-full flex-wrap items-center gap-1 self-start rounded-xl border border-white/10 bg-slate-900/75 p-1 backdrop-blur-md sm:inline-flex sm:w-auto sm:shrink-0 sm:flex-nowrap sm:self-end"
           >
-            {ROLE_ORDER.map((roleId) => {
+            {ROLE_ORDER.map((roleId, idx) => {
               const active = activeRole === roleId
               const roleMeta = ROLE_THEMES[roleId]
               return (
                 <button
                   key={roleId}
+                  ref={(el) => {
+                    tabRefs.current[roleId] = el
+                  }}
+                  id={`strengths-role-tab-${roleId}`}
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  aria-controls="strengths-role-panel"
+                  tabIndex={active ? 0 : -1}
                   onClick={() => onRoleChange(roleId)}
+                  onKeyDown={(event) => handleTabKeyDown(event, idx)}
                   className={`relative rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                   }`}
@@ -318,15 +348,20 @@ export function StrengthsShowcase({
         </div>
       </Reveal>
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={activeRole}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6"
-        >
+      <div
+        id="strengths-role-panel"
+        role="tabpanel"
+        aria-labelledby={`strengths-role-tab-${activeRole}`}
+      >
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeRole}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6"
+          >
           {items.map((item, idx) => {
             const isPrimary = idx < 2
             const isHovered = hoveredIdx === idx
@@ -398,6 +433,7 @@ export function StrengthsShowcase({
           })}
         </motion.div>
       </AnimatePresence>
+      </div>
     </>
   )
 }

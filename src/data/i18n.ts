@@ -67,7 +67,6 @@ export interface PortfolioCopy {
     subtitle: string
     roleSwitchPrompt: string
     roleTablistAria: string
-    photoBadge: string
     photoAlt: string
     hhButton: string
     pdfButton: string
@@ -165,7 +164,6 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       subtitle: 'AI-ИНТЕГРАЦИИ И АВТОМАТИЗАЦИЯ · ВАЙБКОДИНГ И AI-FIRST РАЗРАБОТКА',
       roleSwitchPrompt: 'Выберите направление, чтобы перестроить акценты, кейсы и ссылку на резюме:',
       roleTablistAria: 'Целевые роли кандидата',
-      photoBadge: 'AI-интеграции · B2B',
       photoAlt:
         'Мухамадиев Илгизар Булатович (Илгизар Мухамадиев) — AI-интегратор и AI-разработчик (Product Builder)',
       hhButton: 'Резюме на HH.ru',
@@ -235,7 +233,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
         accentPill: 'bg-cyan-400/15 border-cyan-400/40 text-cyan-300',
         hhResumeUrl: ROLE_HH_URLS['ai-builder'],
         hhButtonAria: 'Открыть резюме «Вайбкодер / AI-разработчик (AI-first, Product Builder)» на HH.ru',
-        casesOrder: ['ainews', 'saas-hub', 'sales-agent', 'drevo', 'medbot'],
+        casesOrder: ['ainews', 'saas-hub', 'sales-agent', 'medbot', 'drevo'],
         briefSummary:
           'Spec-Driven AI-разработка (Antigravity, Codex) коммерческих веб-приложений, SaaS-сервисов, ИИ-агентов и внутренних инструментов автоматизации от идеи и схемы БД до деплоя в Docker на VPS.',
         briefBullets: [
@@ -359,7 +357,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       eyebrow: '07 · Технологии',
       heading: 'Рабочий стек технологий',
       description:
-        'Честная матрица: базовые инженерные и аналитические компетенции плюс технологии для сборки сервисов с ИИ.',
+        'Честная матрица: базовые компетенции в AI-интеграциях и архитектуре плюс стек для инженерной сборки сервисов с ИИ.',
     },
     ctaSection: {
       badge: 'Готов к созвону и разбору задач',
@@ -407,7 +405,6 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       subtitle: 'AI INTEGRATIONS & AUTOMATION · VIBECODING & AI-FIRST PRODUCT BUILDING',
       roleSwitchPrompt: 'Select a focus track to tailor priorities, cases, and the HH.ru resume link:',
       roleTablistAria: 'Target candidate roles',
-      photoBadge: 'AI Integrations · B2B',
       photoAlt:
         'Ilgizar Mukhamadiev (Mukhamadiev Ilgizar Bulatovich) — AI Integrator & AI-First Product Builder',
       hhButton: 'HH.ru Resume',
@@ -477,7 +474,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
         accentPill: 'bg-cyan-400/15 border-cyan-400/40 text-cyan-300',
         hhResumeUrl: ROLE_HH_URLS['ai-builder'],
         hhButtonAria: 'Open HH.ru resume for Vibecoder / AI Developer (AI-first, Product Builder)',
-        casesOrder: ['ainews', 'saas-hub', 'sales-agent', 'drevo', 'medbot'],
+        casesOrder: ['ainews', 'saas-hub', 'sales-agent', 'medbot', 'drevo'],
         briefSummary:
           'Spec-Driven AI development (Antigravity, Codex) of commercial web apps, SaaS products, AI agents, and internal automation tools from idea and DB schema to Docker on VPS.',
         briefBullets: [
@@ -601,7 +598,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       eyebrow: '07 · Technology',
       heading: 'Working Tech Stack',
       description:
-        'An honest skill matrix: core systems analysis and delivery strengths paired with the stack used to build AI-assisted services.',
+        'An honest skill matrix: core AI integration and architecture strengths paired with the stack used to build AI-assisted services.',
     },
     ctaSection: {
       badge: 'Available for intro calls & technical walkthroughs',
