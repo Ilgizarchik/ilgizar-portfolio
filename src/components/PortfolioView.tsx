@@ -833,6 +833,7 @@ export function PortfolioView() {
             {/* 02. STRENGTHS SECTION */}
             <section id="strengths" className="scroll-mt-20 py-14 md:py-18">
               <StrengthsShowcase
+                onOpenCase={setSelectedCaseId}
                 activeRole={activeRole}
                 onRoleChange={handleRoleChange}
                 locale={locale}
