@@ -7,7 +7,9 @@ import {
   ArrowUpRight,
   Bot,
   Briefcase,
+  Check,
   Code2,
+  Copy,
   Cpu,
   Download,
   GraduationCap,
@@ -18,8 +20,6 @@ import {
   MapPin,
   MessageCircleMore,
   Play,
-  Search,
-  Target,
   Terminal,
   Workflow,
 } from 'lucide-react'
@@ -39,27 +39,33 @@ import {
   SpotlightCard,
 } from '@/components/ui/MotionPrimitives'
 import { CASES_DATA_BY_LOCALE, type CaseStudy } from '@/data/cases'
-import { UI_COPY, type RoleType } from '@/data/i18n'
+import { buildHrBrief, UI_COPY, type RoleType } from '@/data/i18n'
 import {
   CONTACT_EMAIL,
+  DEFAULT_ROLE,
   LOCALE_STORAGE_KEY,
   resolveClientLocale,
+  resolveClientRole,
+  ROLE_ORDER,
   SOCIAL_PROFILES,
   TELEGRAM_HANDLE,
   TELEGRAM_URL,
   type Locale,
 } from '@/lib/site'
 
-const hhResumeUrl = 'https://naberezhnye.hh.ru/resume/03e2bc9aff10a0da690039ed1f484f346d6844'
 const resumeDownloadUrl = '/files/resume-ilgizar-mukhamadiev.pdf'
+
+const ROLE_ICONS: Record<RoleType, React.ComponentType<{ className?: string }>> = {
+  'ai-automation': Bot,
+  'ai-builder': Code2,
+}
 
 const ROLE_CONSTELLATION_COLORS: Record<
   RoleType,
   { primary: readonly [number, number, number]; accent: readonly [number, number, number] }
 > = {
   'ai-automation': { primary: [56, 189, 248], accent: [251, 191, 36] },
-  'business-analyst': { primary: [34, 211, 238], accent: [129, 140, 248] },
-  'ai-pm': { primary: [52, 211, 153], accent: [56, 189, 248] },
+  'ai-builder': { primary: [34, 211, 238], accent: [129, 140, 248] },
 }
 
 const SECTION_IDS = [
@@ -122,22 +128,41 @@ const CASE_VISUALS: Record<
 
 export function PortfolioView() {
   const [locale, setLocale] = useState<Locale>('ru')
-  const [activeRole, setActiveRole] = useState<RoleType>('ai-automation')
+  const [activeRole, setActiveRole] = useState<RoleType>(DEFAULT_ROLE)
+  const [copyBriefStatus, setCopyBriefStatus] = useState<'idle' | 'copied' | 'error'>('idle')
   const [showAllCases, setShowAllCases] = useState(false)
   const [activeId, setActiveId] = useState<string>('hero-intro')
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null)
   const [activeModal, setActiveModal] = useState<'policy' | 'cookie' | null>(null)
   const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false)
+  const copyTimerRef = useRef<number | null>(null)
   const experienceListRef = useRef<HTMLDivElement>(null)
   const [experienceActiveIdx, setExperienceActiveIdx] = useState(0)
   const processListRef = useRef<HTMLDivElement>(null)
   const [processActiveIdx, setProcessActiveIdx] = useState(0)
 
+  const resetCopyStatus = useCallback(() => {
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = null
+    }
+    setCopyBriefStatus('idle')
+  }, [])
+
   useEffect(() => {
-    const resolved = resolveClientLocale()
-    setLocale(resolved)
-    document.documentElement.lang = resolved
-    document.title = UI_COPY[resolved].documentTitle
+    const resolvedLocale = resolveClientLocale()
+    const resolvedRole = resolveClientRole()
+    setLocale(resolvedLocale)
+    setActiveRole(resolvedRole)
+    document.documentElement.lang = resolvedLocale
+    document.title = UI_COPY[resolvedLocale].documentTitle
+
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current)
+        copyTimerRef.current = null
+      }
+    }
   }, [])
 
   useEffect(() => {
@@ -156,27 +181,87 @@ export function PortfolioView() {
     }
   }, [locale])
 
-  const handleLocaleChange = useCallback((nextLocale: Locale) => {
-    setLocale(nextLocale)
-    document.documentElement.lang = nextLocale
-    try {
-      window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale)
-    } catch {
-      // Ignore storage errors
-    }
-    try {
-      const url = new URL(window.location.href)
-      if (nextLocale === 'en') {
-        url.searchParams.set('lang', 'en')
-      } else {
-        url.searchParams.delete('lang')
+  const handleRoleChange = useCallback(
+    (nextRole: RoleType) => {
+      setActiveRole(nextRole)
+      resetCopyStatus()
+      try {
+        const url = new URL(window.location.href)
+        url.searchParams.set('role', nextRole)
+        const nextUrl = `${url.pathname}${url.search}${url.hash}`
+        window.history.replaceState(null, '', nextUrl)
+      } catch {
+        // Ignore history errors
       }
-      const nextUrl = `${url.pathname}${url.search}${url.hash}`
-      window.history.replaceState(null, '', nextUrl)
+    },
+    [resetCopyStatus]
+  )
+
+  const handleLocaleChange = useCallback(
+    (nextLocale: Locale) => {
+      setLocale(nextLocale)
+      resetCopyStatus()
+      document.documentElement.lang = nextLocale
+      try {
+        window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale)
+      } catch {
+        // Ignore storage errors
+      }
+      try {
+        const url = new URL(window.location.href)
+        if (nextLocale === 'en') {
+          url.searchParams.set('lang', 'en')
+        } else {
+          url.searchParams.delete('lang')
+        }
+        const nextUrl = `${url.pathname}${url.search}${url.hash}`
+        window.history.replaceState(null, '', nextUrl)
+      } catch {
+        // Ignore history errors
+      }
+    },
+    [resetCopyStatus]
+  )
+
+  const handleCopyHrBrief = useCallback(async () => {
+    const text = buildHrBrief(locale, activeRole)
+    let copied = false
+
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text)
+        copied = true
+      }
     } catch {
-      // Ignore history errors
+      copied = false
     }
-  }, [])
+
+    if (!copied && typeof document !== 'undefined') {
+      try {
+        const textarea = document.createElement('textarea')
+        textarea.value = text
+        textarea.setAttribute('readonly', '')
+        textarea.style.position = 'fixed'
+        textarea.style.top = '-9999px'
+        textarea.style.opacity = '0'
+        document.body.appendChild(textarea)
+        textarea.select()
+        copied = document.execCommand('copy')
+        document.body.removeChild(textarea)
+      } catch {
+        copied = false
+      }
+    }
+
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current)
+    }
+    setCopyBriefStatus(copied ? 'copied' : 'error')
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopyBriefStatus('idle')
+      copyTimerRef.current = null
+    }, 2500)
+  }, [activeRole, locale])
 
   const handleCloseDrawer = useCallback(() => {
     setSelectedCaseId(null)
@@ -443,27 +528,19 @@ export function PortfolioView() {
                     <div
                       role="tablist"
                       aria-label={copy.hero.roleTablistAria}
-                      className="flex flex-col gap-1.5 rounded-2xl border border-white/10 bg-slate-900/75 p-1.5 backdrop-blur-md md:flex-row"
+                      className="flex flex-col gap-1.5 rounded-2xl border border-white/10 bg-slate-900/75 p-1.5 backdrop-blur-md sm:flex-row"
                     >
-                      {[
-                        { id: 'ai-automation' as const, label: copy.roles['ai-automation'].tabLabel, icon: Bot },
-                        {
-                          id: 'business-analyst' as const,
-                          label: copy.roles['business-analyst'].tabLabel,
-                          icon: Search,
-                        },
-                        { id: 'ai-pm' as const, label: copy.roles['ai-pm'].tabLabel, icon: Target },
-                      ].map((tab) => {
-                        const Icon = tab.icon
-                        const active = activeRole === tab.id
+                      {ROLE_ORDER.map((roleId) => {
+                        const Icon = ROLE_ICONS[roleId]
+                        const active = activeRole === roleId
                         return (
                           <button
-                            key={tab.id}
+                            key={roleId}
                             type="button"
                             role="tab"
                             aria-selected={active}
-                            onClick={() => setActiveRole(tab.id as RoleType)}
-                            className={`relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-xs font-bold transition-colors cursor-pointer sm:py-3 ${
+                            onClick={() => handleRoleChange(roleId)}
+                            className={`relative flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-center text-xs font-bold transition-colors cursor-pointer sm:whitespace-nowrap sm:py-3 ${
                               active ? 'text-slate-950' : 'text-slate-400 hover:text-white'
                             }`}
                           >
@@ -476,9 +553,7 @@ export function PortfolioView() {
                                   background:
                                     activeRole === 'ai-automation'
                                       ? 'linear-gradient(135deg, #fbbf24 0%, #f97316 100%)'
-                                      : activeRole === 'business-analyst'
-                                        ? 'linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%)'
-                                        : 'linear-gradient(135deg, #34d399 0%, #14b8a6 100%)',
+                                      : 'linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%)',
                                 }}
                               />
                             )}
@@ -487,7 +562,7 @@ export function PortfolioView() {
                                 active ? 'text-slate-950' : 'text-slate-400'
                               }`}
                             />
-                            <span className="relative z-10">{tab.label}</span>
+                            <span className="relative z-10">{copy.roles[roleId].tabLabel}</span>
                           </button>
                         )
                       })}
@@ -511,7 +586,7 @@ export function PortfolioView() {
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/15" />
                       <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/75 px-3 py-1.5 backdrop-blur-md">
                         <span className="text-[11px] font-semibold text-slate-100">
-                          {copy.hero.photoBadge}
+                          {currentContent.photoBadge}
                         </span>
                         <span className="h-2 w-2 rounded-full bg-emerald-400" />
                       </div>
@@ -552,19 +627,44 @@ export function PortfolioView() {
                 {/* Основные действия */}
                 <div className="relative z-10 mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                   <a
-                    href={hhResumeUrl}
+                    href={currentContent.hhResumeUrl}
                     target="_blank"
                     rel="noreferrer"
+                    aria-label={currentContent.hhButtonAria}
+                    title={currentContent.hhButtonAria}
                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 text-xs font-extrabold text-slate-950 shadow-[0_0_24px_rgba(251,191,36,0.22)] transition duration-300 hover:bg-amber-300 sm:text-sm"
                   >
                     <Briefcase className="h-4 w-4" />
                     {copy.hero.hhButton}
                     <ArrowUpRight className="h-4 w-4 opacity-75" />
                   </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyHrBrief}
+                    aria-live="polite"
+                    className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-5 text-xs font-bold transition duration-300 cursor-pointer sm:text-sm ${
+                      copyBriefStatus === 'copied'
+                        ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 shadow-[0_0_20px_rgba(52,211,153,0.18)]'
+                        : copyBriefStatus === 'error'
+                          ? 'border-rose-400/50 bg-rose-500/15 text-rose-200'
+                          : 'border-white/12 bg-white/[0.04] text-slate-100 hover:border-amber-400/45 hover:bg-white/[0.09]'
+                    }`}
+                  >
+                    {copyBriefStatus === 'copied' ? (
+                      <Check className="h-4 w-4 text-emerald-300" />
+                    ) : (
+                      <Copy className="h-4 w-4 text-amber-300" />
+                    )}
+                    {copyBriefStatus === 'copied'
+                      ? copy.hero.copyBriefCopied
+                      : copyBriefStatus === 'error'
+                        ? copy.hero.copyBriefFailed
+                        : copy.hero.copyBriefButton}
+                  </button>
                   <a
                     href={resumeDownloadUrl}
                     download
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-6 text-xs font-bold text-slate-100 transition duration-300 hover:border-cyan-400/40 hover:bg-white/[0.09] sm:text-sm"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-5 text-xs font-bold text-slate-100 transition duration-300 hover:border-cyan-400/40 hover:bg-white/[0.09] sm:text-sm"
                   >
                     <Download className="h-4 w-4 text-cyan-400" />
                     {copy.hero.pdfButton}
@@ -606,7 +706,7 @@ export function PortfolioView() {
             <section id="strengths" className="scroll-mt-20 py-14 md:py-18">
               <StrengthsShowcase
                 activeRole={activeRole}
-                onRoleChange={setActiveRole}
+                onRoleChange={handleRoleChange}
                 locale={locale}
               />
             </section>

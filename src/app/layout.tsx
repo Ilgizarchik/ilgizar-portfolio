@@ -25,9 +25,9 @@ const monoFont = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title:
-    'Мухамадиев Илгизар Булатович (Илгизар Мухамадиев) | Инженер AI-автоматизации, Системный аналитик, AI PM',
+    'Мухамадиев Илгизар Булатович (Илгизар Мухамадиев) | AI-интегратор и AI-разработчик (Product Builder)',
   description:
-    'Официальное портфолио: Мухамадиев Илгизар Булатович — инженер AI-автоматизации и системный аналитик. RAG-контуры, мультиагентные системы, API и CRM-интеграции, PostgreSQL/Supabase, автотесты.',
+    'Официальное портфолио: Мухамадиев Илгизар Булатович — AI-интегратор и AI-разработчик (AI-first, Product Builder). RAG-контуры, мультиагентные системы, веб-приложения и SaaS, API и CRM-интеграции, PostgreSQL/Supabase, Docker, автотесты.',
   applicationName: SITE_NAME,
   robots: {
     index: true,
@@ -42,23 +42,23 @@ export const metadata: Metadata = {
     locale: 'ru_RU',
     url: `${SITE_URL}/portfolio/`,
     siteName: SITE_NAME,
-    title: 'Мухамадиев Илгизар Булатович | Инженер AI-автоматизации и интеграций',
+    title: 'Мухамадиев Илгизар Булатович | AI-интегратор и AI-разработчик (Product Builder)',
     description:
-      'Коммерческие кейсы и инженерный подход на роли инженера AI-автоматизации, системного/бизнес-аналитика и AI PM.',
+      'Коммерческие кейсы и инженерный подход: AI-интеграция и автоматизация бизнес-процессов, Spec-Driven AI-разработка веб-приложений, SaaS и ИИ-агентов.',
     images: [
       {
         url: '/ilgizar-hero.jpg',
         width: 980,
         height: 1280,
-        alt: 'Мухамадиев Илгизар Булатович — инженер AI-автоматизации и системный аналитик',
+        alt: 'Мухамадиев Илгизар Булатович — AI-интегратор и AI-разработчик (Product Builder)',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Мухамадиев Илгизар Булатович | Инженер AI-автоматизации и интеграций',
+    title: 'Мухамадиев Илгизар Булатович | AI-интегратор и AI-разработчик (Product Builder)',
     description:
-      'Коммерческие кейсы и инженерный подход на роли инженера AI-автоматизации, системного/бизнес-аналитика и AI PM.',
+      'Коммерческие кейсы и инженерный подход: AI-интеграция и автоматизация бизнес-процессов, Spec-Driven AI-разработка веб-приложений, SaaS и ИИ-агентов.',
     images: ['/ilgizar-hero.jpg'],
   },
   icons: {
@@ -75,7 +75,8 @@ const PERSON_JSON_LD = {
   alternateName: ['Илгизар Мухамадиев', 'Ilgizar Mukhamadiev'],
   url: `${SITE_URL}/portfolio/`,
   image: `${SITE_URL}/ilgizar-portfolio-photo.webp`,
-  jobTitle: 'Инженер AI-автоматизации и интеграций, Системный аналитик, AI PM',
+  jobTitle:
+    'AI-интегратор / Специалист по внедрению ИИ и автоматизации, Вайбкодер / AI-разработчик (Product Builder)',
   email: `mailto:${CONTACT_EMAIL}`,
   address: {
     '@type': 'PostalAddress',

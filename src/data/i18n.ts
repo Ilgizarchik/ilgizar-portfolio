@@ -1,6 +1,14 @@
-import type { Locale } from '@/lib/site'
+import {
+  buildPortfolioShareUrl,
+  CONTACT_EMAIL,
+  ROLE_HH_URLS,
+  TELEGRAM_HANDLE,
+  TELEGRAM_URL,
+  type Locale,
+  type RoleType,
+} from '@/lib/site'
 
-export type RoleType = 'ai-automation' | 'business-analyst' | 'ai-pm'
+export type { RoleType } from '@/lib/site'
 
 export interface ExperienceItem {
   year: string
@@ -24,9 +32,15 @@ export interface RoleCopy {
   title: string
   description: string
   badge: string
+  photoBadge: string
   accentHex: string
   accentPill: string
+  hhResumeUrl: string
+  hhButtonAria: string
   casesOrder: string[]
+  briefSummary: string
+  briefBullets: readonly string[]
+  briefStack: string
 }
 
 export interface PortfolioCopy {
@@ -57,6 +71,9 @@ export interface PortfolioCopy {
     photoAlt: string
     hhButton: string
     pdfButton: string
+    copyBriefButton: string
+    copyBriefCopied: string
+    copyBriefFailed: string
     casesButton: string
     telemetry: readonly {
       value: string
@@ -117,7 +134,7 @@ export interface PortfolioCopy {
 export const UI_COPY: Record<Locale, PortfolioCopy> = {
   ru: {
     documentTitle:
-      'Мухамадиев Илгизар Булатович (Илгизар Мухамадиев) | Инженер AI-автоматизации, Системный аналитик, AI PM',
+      'Мухамадиев Илгизар Булатович (Илгизар Мухамадиев) | AI-интегратор и AI-разработчик (Product Builder)',
     brandName: 'Илгизар Мухамадиев',
     header: {
       openToOffers: 'Открыт к предложениям',
@@ -145,14 +162,17 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
     hero: {
       locationBadge: 'Удаленно (РФ, МСК) · Набережные Челны · Штат / ГПХ',
       name: 'Илгизар Мухамадиев',
-      subtitle: 'AI-АВТОМАТИЗАЦИЯ И ИНТЕГРАЦИИ · СИСТЕМНЫЙ АНАЛИЗ · AI PM',
-      roleSwitchPrompt: 'Выберите роль, чтобы перестроить акценты и кейсы:',
+      subtitle: 'AI-ИНТЕГРАЦИИ И АВТОМАТИЗАЦИЯ · ВАЙБКОДИНГ И AI-FIRST РАЗРАБОТКА',
+      roleSwitchPrompt: 'Выберите направление, чтобы перестроить акценты, кейсы и ссылку на резюме:',
       roleTablistAria: 'Целевые роли кандидата',
       photoBadge: 'AI-интеграции · B2B',
       photoAlt:
-        'Мухамадиев Илгизар Булатович (Илгизар Мухамадиев) — инженер AI-автоматизации и системный аналитик',
-      hhButton: 'Посмотреть резюме на HH.ru',
+        'Мухамадиев Илгизар Булатович (Илгизар Мухамадиев) — AI-интегратор и AI-разработчик (Product Builder)',
+      hhButton: 'Резюме на HH.ru',
       pdfButton: 'Скачать резюме (.pdf)',
+      copyBriefButton: 'Скопировать бриф для HR',
+      copyBriefCopied: 'Бриф скопирован',
+      copyBriefFailed: 'Не удалось скопировать',
       casesButton: 'Смотреть кейсы',
       telemetry: [
         {
@@ -183,34 +203,49 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
     },
     roles: {
       'ai-automation': {
-        tabLabel: 'AI-автоматизация',
-        title: 'Инженер AI-автоматизации и интеграций',
+        tabLabel: 'AI-интегратор и автоматизация',
+        title: 'AI-интегратор / Специалист по внедрению ИИ и автоматизации',
         description:
-          'Проектирую и внедряю AI-платформы, мультиагентные сценарии, RAG-контуры, CRM-автоматизации и API-интеграции. Работаю в формате инженерной сборки с ИИ (AI-assisted): разбираю процесс, пишу ТЗ и схему БД, собираю сервис, покрываю критичные сценарии автотестами и довожу проект до стабильной работы.',
+          'Проектирую и внедряю AI-платформы, мультиагентные сценарии, Hybrid RAG-контуры, CRM-автоматизации и API-интеграции. Разбираю бизнес-процесс, фиксирую ТЗ и схему БД, собираю контур с контролем галлюцинаций и Human-in-the-Loop, покрываю критичные сценарии автотестами и довожу решение до стабильной работы.',
         badge: 'AI-интеграция и Автоматизация',
+        photoBadge: 'AI-интеграции · B2B',
         accentHex: '#f59e0b',
         accentPill: 'bg-amber-400/15 border-amber-400/40 text-amber-300',
+        hhResumeUrl: ROLE_HH_URLS['ai-automation'],
+        hhButtonAria: 'Открыть резюме «AI-интегратор / Специалист по внедрению ИИ и автоматизации» на HH.ru',
         casesOrder: ['ainews', 'medbot', 'sales-agent', 'saas-hub', 'urfirma-ai'],
+        briefSummary:
+          'Проектирование и внедрение коммерческих AI-платформ, Hybrid RAG, мультиагентных сценариев, CRM-автоматизаций и API-интеграций от ТЗ и схемы БД до Docker на VPS и автотестов.',
+        briefBullets: [
+          'AI News Control Center: коммерческая AI-платформа (10+ API/CMS, 50+ SQL-миграций, 60+ автотестов, до 90% экономии ручного времени, публикация < 60 сек).',
+          'AI-регистратура для медклиники (n8n 75+ узлов, 85% автоматизации первичных обращений, +40% ночных записей) и Legal AI Consultant (~2 сек передача лида в CRM 24/7).',
+          'Мультиагентный ИИ-конвейер лидогенерации (LangGraph, Pydantic AI, Playwright, pgvector): ответ 15 -> 1.5 мин, 30% в диалог, до 6 ч/день экономии.',
+        ],
+        briefStack:
+          'Hybrid RAG/pgvector, LangGraph, Pydantic AI, n8n, REST API/Webhooks, Telegram Bot API / Pyrogram, Python, PostgreSQL/Supabase (RLS), Next.js/TypeScript, Docker/VPS, Langfuse',
       },
-      'business-analyst': {
-        tabLabel: 'Системный аналитик',
-        title: 'Системный / Бизнес-аналитик (AI и автоматизация)',
+      'ai-builder': {
+        tabLabel: 'Вайбкодер / AI-разработчик',
+        title: 'Вайбкодер / AI-разработчик (AI-first, Product Builder)',
         description:
-          'Перевожу запросы бизнеса в проверяемые спецификации, схемы процессов и контракты данных. Декомпозирую AI-сценарии, проектирую REST API и модели БД, продумываю обработку сбоев, передачу на оператора и провожу UAT-приемку.',
-        badge: 'Системный и Бизнес-анализ',
+          'Собираю и довожу до релиза коммерческие веб-приложения, SaaS-сервисы, ИИ-агентов и внутренние инструменты автоматизации от идеи и ТЗ до деплоя в Docker на VPS. Работаю по подходу Spec-Driven AI-разработки (Antigravity, Codex): сначала проектирую схему БД, контракты API и граничные случаи, затем итеративно собираю модули, проверяю код, покрываю критичную логику автотестами и закрываю вопросы безопасности.',
+        badge: 'Spec-Driven · AI-First Product Builder',
+        photoBadge: 'AI-first · Product Builder',
         accentHex: '#22d3ee',
         accentPill: 'bg-cyan-400/15 border-cyan-400/40 text-cyan-300',
-        casesOrder: ['ainews', 'saas-hub', 'urfirma-ai', 'medbot', 'drevo'],
-      },
-      'ai-pm': {
-        tabLabel: 'AI PM / Внедрение',
-        title: 'AI Project / Product Manager (внедрение ИИ)',
-        description:
-          'Веду внедрение AI-инструментов и автоматизаций от оценки эффекта (OPEX/ROI) и ТЗ до приемки в работу. За плечами 6+ лет управления IT- и операционными командами до 10+ человек, B2B-переговоры в СКБ Контур и сборка рабочих AI-пилотов.',
-        badge: 'AI PM и Внедрение',
-        accentHex: '#34d399',
-        accentPill: 'bg-emerald-400/15 border-emerald-400/40 text-emerald-300',
-        casesOrder: ['ainews', 'saas-hub', 'medbot', 'sales-agent', 'urfirma-ai'],
+        hhResumeUrl: ROLE_HH_URLS['ai-builder'],
+        hhButtonAria: 'Открыть резюме «Вайбкодер / AI-разработчик (AI-first, Product Builder)» на HH.ru',
+        casesOrder: ['ainews', 'saas-hub', 'sales-agent', 'drevo', 'medbot'],
+        briefSummary:
+          'Spec-Driven AI-разработка (Antigravity, Codex) коммерческих веб-приложений, SaaS-сервисов, ИИ-агентов и внутренних инструментов автоматизации от идеи и схемы БД до деплоя в Docker на VPS.',
+        briefBullets: [
+          'AI News Control Center (Next.js 16, React 19, TypeScript, Supabase/pgvector, Python, Docker): RLS/RBAC, 50+ SQL-миграций, 59 тест-файлов (60+ проверок), до 90% экономии ручного времени.',
+          'Central Automation Hub (Multi-tenant SaaS, Data Isolation, Domain-based Routing, RAG, CRM hand-off): запуск в 10x быстрее (часы вместо недель).',
+          'Мультиагентный конвейер лидогенерации (LangGraph, Playwright, PostgreSQL) и Genealogy Viz Platform (ReactFlow, BFS/DFS, 1000+ узлов).',
+          'Продуктовый и бизнес-опыт: запуск 3 B2C-продуктов на 100 000+ пользователей (10 000+ платящих) и 2 года B2B-продаж IT-сервисов в СКБ Контур.',
+        ],
+        briefStack:
+          'Antigravity, Codex, Next.js, React, TypeScript, Tailwind CSS, Node.js, Python, PostgreSQL/Supabase (RLS, pgvector), LangGraph, Playwright, Docker/VPS, REST API, Telegram Bot API',
       },
     },
     casesSection: {
@@ -238,7 +273,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
           year: '2025',
           period: 'Окт 2025 - н.в.',
           duration: 'Текущий фокус',
-          role: 'AI-интегратор / Инженер AI-автоматизации',
+          role: 'AI-интегратор / AI-разработчик (AI-first)',
           org: 'Коммерческие AI-проекты и автоматизация (ГПХ / NDA)',
           summary:
             'Разбираю бизнес-процессы, пишу ТЗ, проектирую архитектуру БД, RAG и мультиагентные сценарии. Собрал и поставил по ТЗ коммерческую AI-платформу (AI News Control Center) в формате инженерной сборки с ИИ (AI-assisted): Docker/VPS, 50+ SQL-миграций и 60+ автотестов.',
@@ -280,7 +315,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       eyebrow: '05 · Формат взаимодействия',
       heading: 'Ценность инженерной сборки с ИИ для команды',
       description:
-        'Не противопоставляю себя классической разработке, а закрываю разрыв между бизнесом, аналитикой и AI-интеграциями. Беру на себя прототипы, связки API и проверку гипотез, оставляя команде чистую схему БД, миграции и тесты.',
+        'Не противопоставляю себя классической разработке, а закрываю разрыв между бизнесом, AI-интеграциями и быстрой продуктовой сборкой. Беру на себя MVP, связки API и проверку гипотез, оставляя команде чистую схему БД, миграции и тесты.',
     },
     processSection: {
       eyebrow: '06 · Методология',
@@ -341,7 +376,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
     },
   },
   en: {
-    documentTitle: 'Ilgizar Mukhamadiev | AI Automation, Systems Analysis & AI PM',
+    documentTitle: 'Ilgizar Mukhamadiev | AI Integrator & AI-First Product Builder',
     brandName: 'Ilgizar Mukhamadiev',
     header: {
       openToOffers: 'Open to offers',
@@ -369,14 +404,17 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
     hero: {
       locationBadge: 'Remote (UTC+3 / Moscow) · Naberezhnye Chelny · Full-time / Contract',
       name: 'Ilgizar Mukhamadiev',
-      subtitle: 'AI AUTOMATION & INTEGRATION · SYSTEMS ANALYSIS · AI PM',
-      roleSwitchPrompt: 'Select a target role to tailor priorities and case ordering:',
+      subtitle: 'AI INTEGRATIONS & AUTOMATION · VIBECODING & AI-FIRST PRODUCT BUILDING',
+      roleSwitchPrompt: 'Select a focus track to tailor priorities, cases, and the HH.ru resume link:',
       roleTablistAria: 'Target candidate roles',
       photoBadge: 'AI Integrations · B2B',
       photoAlt:
-        'Ilgizar Mukhamadiev (Mukhamadiev Ilgizar Bulatovich) — AI Automation Engineer & Systems Analyst',
-      hhButton: 'View Resume on HH.ru',
+        'Ilgizar Mukhamadiev (Mukhamadiev Ilgizar Bulatovich) — AI Integrator & AI-First Product Builder',
+      hhButton: 'HH.ru Resume',
       pdfButton: 'Download Resume (.pdf)',
+      copyBriefButton: 'Copy HR Brief',
+      copyBriefCopied: 'HR Brief Copied',
+      copyBriefFailed: 'Copy Failed',
       casesButton: 'Explore Cases',
       telemetry: [
         {
@@ -407,34 +445,49 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
     },
     roles: {
       'ai-automation': {
-        tabLabel: 'AI Automation',
-        title: 'AI Automation & Integration Engineer',
+        tabLabel: 'AI Integrator & Automation',
+        title: 'AI Integrator / AI & Business Automation Specialist',
         description:
-          'I design and ship AI platforms, multi-agent pipelines, RAG systems, CRM workflows, and API integrations. Working in an AI-assisted engineering format, I break down processes, write specs and DB schemas, build services covered by automated tests, and bring systems to reliable operation.',
+          'I design and ship AI platforms, multi-agent pipelines, Hybrid RAG systems, CRM workflows, and API integrations. I map business processes, define technical specs and DB schemas, build hallucination guardrails with Human-in-the-Loop checkpoints, cover critical flows with automated tests, and deliver reliable operations.',
         badge: 'AI Integration & Automation',
+        photoBadge: 'AI Integrations · B2B',
         accentHex: '#f59e0b',
         accentPill: 'bg-amber-400/15 border-amber-400/40 text-amber-300',
+        hhResumeUrl: ROLE_HH_URLS['ai-automation'],
+        hhButtonAria: 'Open HH.ru resume for AI Integrator / AI & Business Automation Specialist',
         casesOrder: ['ainews', 'medbot', 'sales-agent', 'saas-hub', 'urfirma-ai'],
+        briefSummary:
+          'End-to-end design and delivery of commercial AI platforms, Hybrid RAG, multi-agent pipelines, CRM automation, and API integrations from specs and DB schemas to Docker on VPS with autotests.',
+        briefBullets: [
+          'AI News Control Center: commercial AI platform (10+ APIs/CMS, 50+ SQL migrations, 60+ automated checks, up to 90% manual time saved, < 60s publishing).',
+          'AI Medical Receptionist (n8n 75+ nodes, 85% automated primary inquiries, +40% night bookings) & Legal AI Consultant (~2s CRM lead card 24/7).',
+          'Multi-Agent Lead Generation Pipeline (LangGraph, Pydantic AI, Playwright, pgvector): 15 -> 1.5 min response, 30% dialogue rate, up to 6 h/day saved.',
+        ],
+        briefStack:
+          'Hybrid RAG/pgvector, LangGraph, Pydantic AI, n8n, REST API/Webhooks, Telegram Bot API / Pyrogram, Python, PostgreSQL/Supabase (RLS), Next.js/TypeScript, Docker/VPS, Langfuse',
       },
-      'business-analyst': {
-        tabLabel: 'Systems Analyst',
-        title: 'Systems / Business Analyst (AI & Automation)',
+      'ai-builder': {
+        tabLabel: 'Vibecoder / AI Product Builder',
+        title: 'Vibecoder / AI Developer (AI-first, Product Builder)',
         description:
-          'I translate business needs into testable specifications, BPMN workflows, and data contracts. I decompose AI edge cases, design REST APIs and relational schemas, plan error fallback and human handoff, and run UAT acceptance.',
-        badge: 'Systems & Business Analysis',
+          'I build and ship commercial web apps, SaaS platforms, AI agents, and internal automation tools from idea and technical spec to Docker deployment on VPS. Using Spec-Driven AI development (Antigravity, Codex), I design database schemas, API contracts, and edge cases first, then iteratively assemble modules, review code, write automated tests for critical flows, and lock down security.',
+        badge: 'Spec-Driven · AI-First Product Builder',
+        photoBadge: 'AI-first · Product Builder',
         accentHex: '#22d3ee',
         accentPill: 'bg-cyan-400/15 border-cyan-400/40 text-cyan-300',
-        casesOrder: ['ainews', 'saas-hub', 'urfirma-ai', 'medbot', 'drevo'],
-      },
-      'ai-pm': {
-        tabLabel: 'AI PM / Delivery',
-        title: 'AI Project / Product Manager (AI Delivery)',
-        description:
-          'I lead AI implementation end to end from ROI/OPEX scoping and technical specs to production handoff. Backed by 6+ years managing IT and operations teams of up to 10+ people, enterprise B2B sales at SKB Kontur, and hands-on AI pilot delivery.',
-        badge: 'AI PM & Delivery',
-        accentHex: '#34d399',
-        accentPill: 'bg-emerald-400/15 border-emerald-400/40 text-emerald-300',
-        casesOrder: ['ainews', 'saas-hub', 'medbot', 'sales-agent', 'urfirma-ai'],
+        hhResumeUrl: ROLE_HH_URLS['ai-builder'],
+        hhButtonAria: 'Open HH.ru resume for Vibecoder / AI Developer (AI-first, Product Builder)',
+        casesOrder: ['ainews', 'saas-hub', 'sales-agent', 'drevo', 'medbot'],
+        briefSummary:
+          'Spec-Driven AI development (Antigravity, Codex) of commercial web apps, SaaS products, AI agents, and internal automation tools from idea and DB schema to Docker on VPS.',
+        briefBullets: [
+          'AI News Control Center (Next.js 16, React 19, TypeScript, Supabase/pgvector, Python, Docker): RLS/RBAC, 50+ SQL migrations, 59 test files (60+ checks), up to 90% manual time saved.',
+          'Central Automation Hub (Multi-tenant SaaS, Data Isolation, Domain-based Routing, RAG, CRM hand-off): 10x faster launch (hours instead of weeks).',
+          'Multi-Agent Lead Generation Pipeline (LangGraph, Playwright, PostgreSQL) & Genealogy Viz Platform (ReactFlow, BFS/DFS, 1000+ nodes).',
+          'Product & business background: launched 3 B2C products (100,000+ users, 10,000+ paying) + 2 years of enterprise B2B software sales at SKB Kontur.',
+        ],
+        briefStack:
+          'Antigravity, Codex, Next.js, React, TypeScript, Tailwind CSS, Node.js, Python, PostgreSQL/Supabase (RLS, pgvector), LangGraph, Playwright, Docker/VPS, REST API, Telegram Bot API',
       },
     },
     casesSection: {
@@ -462,7 +515,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
           year: '2025',
           period: 'Oct 2025 - Present',
           duration: 'Current focus',
-          role: 'AI Integrator / AI Automation Engineer',
+          role: 'AI Integrator / AI-First Product Builder',
           org: 'Commercial AI Projects & Automation (Contract / NDA)',
           summary:
             'Decompose business workflows, write technical specs, and design PostgreSQL schemas, Hybrid RAG, and multi-agent pipelines. Built and delivered a commercial AI platform (AI News Control Center) via AI-assisted engineering: Docker/VPS, 50+ SQL migrations, and 60+ automated tests.',
@@ -504,7 +557,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       eyebrow: '05 · Collaboration Model',
       heading: 'How AI-Assisted Engineering Helps Your Team',
       description:
-        'I complement core software engineering rather than competing with it — bridging business needs, systems analysis, and AI integrations. I handle prototypes, API wiring, and validation while leaving clean DB schemas, migrations, and tests.',
+        'I complement core software engineering rather than competing with it, bridging business needs, AI integrations, and fast product builds. I handle MVPs, API wiring, and validation while leaving clean DB schemas, migrations, and tests.',
     },
     processSection: {
       eyebrow: '06 · Delivery Process',
@@ -564,4 +617,47 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       cookieSettingsButton: 'Cookie Settings',
     },
   },
+}
+
+export function buildHrBrief(locale: Locale, role: RoleType): string {
+  const roleCopy = UI_COPY[locale].roles[role]
+  const shareUrl = buildPortfolioShareUrl(locale, role)
+
+  if (locale === 'en') {
+    return [
+      'Ilgizar Mukhamadiev',
+      `Role: ${roleCopy.title}`,
+      'Format: Remote (UTC+3 / Moscow) or Naberezhnye Chelny, Full-time / B2B Contract',
+      '',
+      `Focus: ${roleCopy.briefSummary}`,
+      '',
+      'Key highlights:',
+      ...roleCopy.briefBullets.map((item) => `- ${item}`),
+      '',
+      `Stack: ${roleCopy.briefStack}`,
+      'Demo: Source code, schemas, and dashboards are preserved; happy to spin up a live demo for a call.',
+      '',
+      `Portfolio (role link): ${shareUrl}`,
+      `HH.ru Resume: ${roleCopy.hhResumeUrl}`,
+      `Contacts: Telegram ${TELEGRAM_HANDLE} (${TELEGRAM_URL}) | ${CONTACT_EMAIL}`,
+    ].join('\n')
+  }
+
+  return [
+    'Мухамадиев Илгизар Булатович',
+    `Роль: ${roleCopy.title}`,
+    'Формат: удаленно (РФ, МСК) или Набережные Челны, полная занятость / ГПХ',
+    '',
+    `Фокус: ${roleCopy.briefSummary}`,
+    '',
+    'Ключевые факты:',
+    ...roleCopy.briefBullets.map((item) => `- ${item}`),
+    '',
+    `Стек: ${roleCopy.briefStack}`,
+    'Демо: исходный код, схемы и дашборды сохранены, готов поднять рабочее демо к созвону.',
+    '',
+    `Портфолио под роль: ${shareUrl}`,
+    `Резюме на HH.ru: ${roleCopy.hhResumeUrl}`,
+    `Контакты: Telegram ${TELEGRAM_HANDLE} (${TELEGRAM_URL}) | ${CONTACT_EMAIL}`,
+  ].join('\n')
 }

@@ -45,15 +45,15 @@ const TECH_CATEGORIES_BY_LOCALE: Record<Locale, TechCategory[]> = {
   ru: [
     {
       code: '01',
-      title: 'Анализ, Архитектура и PM',
+      title: 'Архитектура, ТЗ и Контроль ИИ',
       dotClass: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]',
       items: [
-        { name: 'ТЗ / User Stories', tier: 'core', cases: ['ainews', 'saas-hub'] },
-        { name: 'BPMN 2.0', tier: 'core', cases: ['medbot', 'urfirma-ai'] },
+        { name: 'ТЗ и контракты API', tier: 'core', cases: ['ainews', 'saas-hub'] },
+        { name: 'Spec-Driven (Antigravity, Codex)', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'drevo'] },
         { name: 'RAG-контуры', tier: 'core', cases: ['ainews', 'sales-agent', 'urfirma-ai'] },
         { name: 'Human-in-the-Loop', tier: 'core', cases: ['ainews', 'sales-agent'] },
-        { name: 'UAT / Приемка', tier: 'core', cases: ['ainews', 'medbot'] },
-        { name: 'Scrum / Kanban', tier: 'core', cases: ['ainews', 'saas-hub'] },
+        { name: 'Автотесты и UAT', tier: 'core', cases: ['ainews', 'medbot'] },
+        { name: 'Схемы процессов (BPMN)', tier: 'core', cases: ['medbot', 'urfirma-ai'] },
       ],
     },
     {
@@ -94,8 +94,8 @@ const TECH_CATEGORIES_BY_LOCALE: Record<Locale, TechCategory[]> = {
         },
         { name: 'Supabase + RLS', tier: 'ai-assisted', cases: ['ainews', 'urfirma-ai', 'drevo'] },
         { name: 'SQLite', tier: 'ai-assisted', cases: ['sales-agent'] },
-        { name: 'Next.js / React', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'urfirma-ai', 'drevo'] },
-        { name: 'TypeScript', tier: 'ai-assisted', cases: ['ainews', 'drevo'] },
+        { name: 'Next.js / React / Tailwind', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'urfirma-ai', 'drevo'] },
+        { name: 'TypeScript / Node.js', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'drevo'] },
         { name: 'Docker / VPS', tier: 'ai-assisted', cases: ['ainews', 'sales-agent', 'saas-hub'] },
       ],
     },
@@ -103,15 +103,15 @@ const TECH_CATEGORIES_BY_LOCALE: Record<Locale, TechCategory[]> = {
   en: [
     {
       code: '01',
-      title: 'Analysis, Architecture & PM',
+      title: 'Architecture, Specs & AI Control',
       dotClass: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]',
       items: [
-        { name: 'Specs / User Stories', tier: 'core', cases: ['ainews', 'saas-hub'] },
-        { name: 'BPMN 2.0', tier: 'core', cases: ['medbot', 'urfirma-ai'] },
+        { name: 'Tech Specs & API Contracts', tier: 'core', cases: ['ainews', 'saas-hub'] },
+        { name: 'Spec-Driven (Antigravity, Codex)', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'drevo'] },
         { name: 'RAG Loops', tier: 'core', cases: ['ainews', 'sales-agent', 'urfirma-ai'] },
         { name: 'Human-in-the-Loop', tier: 'core', cases: ['ainews', 'sales-agent'] },
-        { name: 'UAT / Acceptance', tier: 'core', cases: ['ainews', 'medbot'] },
-        { name: 'Scrum / Kanban', tier: 'core', cases: ['ainews', 'saas-hub'] },
+        { name: 'Autotests & UAT', tier: 'core', cases: ['ainews', 'medbot'] },
+        { name: 'Process Flows (BPMN)', tier: 'core', cases: ['medbot', 'urfirma-ai'] },
       ],
     },
     {
@@ -152,8 +152,8 @@ const TECH_CATEGORIES_BY_LOCALE: Record<Locale, TechCategory[]> = {
         },
         { name: 'Supabase + RLS', tier: 'ai-assisted', cases: ['ainews', 'urfirma-ai', 'drevo'] },
         { name: 'SQLite', tier: 'ai-assisted', cases: ['sales-agent'] },
-        { name: 'Next.js / React', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'urfirma-ai', 'drevo'] },
-        { name: 'TypeScript', tier: 'ai-assisted', cases: ['ainews', 'drevo'] },
+        { name: 'Next.js / React / Tailwind', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'urfirma-ai', 'drevo'] },
+        { name: 'TypeScript / Node.js', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'drevo'] },
         { name: 'Docker / VPS', tier: 'ai-assisted', cases: ['ainews', 'sales-agent', 'saas-hub'] },
       ],
     },

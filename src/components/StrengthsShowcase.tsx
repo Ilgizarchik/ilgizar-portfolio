@@ -3,9 +3,9 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Reveal, SpotlightCard } from '@/components/ui/MotionPrimitives'
-import type { Locale } from '@/lib/site'
+import { ROLE_ORDER, type Locale, type RoleType } from '@/lib/site'
 
-export type StrengthRoleType = 'ai-automation' | 'business-analyst' | 'ai-pm'
+export type StrengthRoleType = RoleType
 
 interface StrengthItem {
   code: string
@@ -34,21 +34,13 @@ const ROLE_THEMES: Record<
     pillBg: 'border-amber-400/40 bg-amber-400/15',
     tagHover: 'group-hover:border-amber-400/25',
   },
-  'business-analyst': {
+  'ai-builder': {
     spotlight: 'rgba(34, 211, 238, 0.14)',
     dotClass: 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]',
     domainText: 'text-cyan-300/90',
     topBarGradient: 'from-cyan-400 via-sky-400 to-blue-400',
     pillBg: 'border-cyan-400/40 bg-cyan-400/15',
     tagHover: 'group-hover:border-cyan-400/25',
-  },
-  'ai-pm': {
-    spotlight: 'rgba(52, 211, 153, 0.14)',
-    dotClass: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]',
-    domainText: 'text-emerald-300/90',
-    topBarGradient: 'from-emerald-400 via-teal-400 to-cyan-400',
-    pillBg: 'border-emerald-400/40 bg-emerald-400/15',
-    tagHover: 'group-hover:border-emerald-400/25',
   },
 }
 
@@ -70,9 +62,8 @@ const STRENGTHS_COPY: Record<
       'Инструменты и инженерные практики, проверенные на коммерческих и продуктовых задачах.',
     tablistAria: 'Переключить роль для просмотра компетенций',
     shortLabels: {
-      'ai-automation': 'AI-автоматизация',
-      'business-analyst': 'Системный аналитик',
-      'ai-pm': 'AI PM',
+      'ai-automation': 'AI-интегратор',
+      'ai-builder': 'Вайбкодер / AI-dev',
     },
     byRole: {
       'ai-automation': [
@@ -117,88 +108,46 @@ const STRENGTHS_COPY: Record<
           tags: ['Next.js', 'Python', 'Docker / VPS'],
         },
       ],
-      'business-analyst': [
+      'ai-builder': [
         {
           code: '01',
-          domain: 'ТРЕБОВАНИЯ',
-          title: 'Сбор требований и четкое ТЗ',
+          domain: 'SPEC-DRIVEN AI',
+          title: 'Инженерный контроль вместо генерации в чате',
           detail:
-            'Провожу интервью со стейкхолдерами, раскладываю задачи на User Stories, Use Cases и проверяемые критерии приемки.',
-          tags: ['ТЗ', 'User Stories', 'Критерии приемки'],
+            'Работаю по подходу Spec-Driven (Antigravity, Codex): сначала проектирую схему БД, контракты API и граничные случаи, затем итеративно собираю модули, проверяю код и отлаживаю баги до релиза.',
+          tags: ['Antigravity', 'Codex', 'Spec-Driven'],
         },
         {
           code: '02',
-          domain: 'АРХИТЕКТУРА',
-          title: 'Схемы BPMN, контракты API и БД',
+          domain: 'FULLSTACK MVP',
+          title: 'Веб-приложения, SaaS и админки под ключ',
           detail:
-            'Описываю процессы в BPMN 2.0 и блок-схемах, фиксирую контракты REST API / webhooks и логические модели БД.',
-          tags: ['BPMN 2.0', 'Контракты API', 'Схемы БД'],
+            'Собираю интерфейсы и серверную логику на Next.js, React, TypeScript, Tailwind CSS и Node.js: мультиарендные платформы, админ-панели и интерактивные графы.',
+          tags: ['Next.js / React', 'TypeScript', 'Tailwind CSS'],
         },
         {
           code: '03',
-          domain: 'КОНТРОЛЬ ИИ',
-          title: 'Границы AI и передача на оператора',
+          domain: 'БД И АВТОТЕСТЫ',
+          title: 'PostgreSQL, Supabase RLS, миграции и тесты',
           detail:
-            'Заранее проектирую, где модель отвечает по базе знаний, как ловить сбои и когда передавать диалог человеку (Hand-off).',
-          tags: ['Границы RAG', 'Сценарии сбоев', 'Передача человеку'],
+            'Проектирую реляционные схемы, изоляцию данных по клиентам (RLS/RBAC), векторный поиск pgvector, 50+ SQL-миграций и 60+ автотестов на критичную логику.',
+          tags: ['PostgreSQL', 'Supabase RLS', '60+ автотестов'],
         },
         {
           code: '04',
-          domain: 'АУДИТ ПРОЦЕССОВ',
-          title: 'Аудит рутины и дорожные карты',
+          domain: 'ЗАЩИТА ОТ ГАЛЛЮЦИНАЦИЙ',
+          title: 'Надежные AI-агенты и Hybrid RAG',
           detail:
-            'Нахожу узкие места в операционных процессах, считаю экономию времени и формирую поэтапный план автоматизации.',
-          tags: ['Аудит процессов', 'Дорожная карта', 'KPI'],
+            'Строю Hybrid RAG строго по базе знаний, двухэтапную проверку (ИИ-критик), агентов на LangGraph/Pydantic AI, очереди с ретраями и Human-in-the-Loop.',
+          tags: ['Hybrid RAG', 'LangGraph', 'ИИ-критик'],
         },
         {
           code: '05',
-          domain: 'ПРИЕМКА И UAT',
-          title: 'A/B-проверки, логи и UAT-приемка',
+          domain: 'ПРОДУКТ И РЕЛИЗ',
+          title: 'От идеи до Docker/VPS с продуктовым опытом',
           detail:
-            'Проверяю гипотезы на реальных сценариях, разбираю логи ошибок и принимаю готовый функционал по критериям качества.',
-          tags: ['A/B-тесты', 'Аудит логов', 'UAT'],
-        },
-      ],
-      'ai-pm': [
-        {
-          code: '01',
-          domain: 'ОЦЕНКА ROI',
-          title: 'Приоритизация AI-пилотов по OPEX/ROI',
-          detail:
-            'Веду внедрение от оценки бизнес-эффекта и декомпозиции рисков до приемки и передачи команде в эксплуатацию.',
-          tags: ['OPEX / ROI', 'Риски', 'Приемка'],
-        },
-        {
-          code: '02',
-          domain: 'УПРАВЛЕНИЕ',
-          title: 'Координация команд до 10+ человек',
-          detail:
-            'Синхронизирую разработку, дизайн, аналитику, контент и бизнес-заказчиков по Scrum/Kanban с прозрачными сроками.',
-          tags: ['10+ чел.', 'Scrum / Kanban', 'Релизы'],
-        },
-        {
-          code: '03',
-          domain: 'ПЕРЕГОВОРЫ',
-          title: 'Защита решений перед ЛПР',
-          detail:
-            'Объясняю техническую ценность на языке цифр и окупаемости (опыт B2B-продаж и демо корпоративного ПО в СКБ Контур).',
-          tags: ['B2B-демо', 'ЛПР', 'СКБ Контур'],
-        },
-        {
-          code: '04',
-          domain: 'БЫСТРЫЙ MVP',
-          title: 'Проверка гипотез за 2-5 дней',
-          detail:
-            'Быстро собираю рабочий AI-прототип, чтобы проверить спрос и экономику до вложений в дорогую разработку.',
-          tags: ['MVP 2-5 дн', 'Гипотезы', 'Пилоты'],
-        },
-        {
-          code: '05',
-          domain: 'РЕГЛАМЕНТЫ И SLA',
-          title: 'Регламенты, SLA и контроль качества',
-          detail:
-            'Выстраиваю Human-in-the-Loop, метрики стоимости генерации (Langfuse), UAT-приемку и понятную отчетность.',
-          tags: ['SLA', 'Контроль человеком', 'Langfuse'],
+            'Упаковываю сервисы в Docker на VPS с наблюдаемостью Langfuse. Опыт запуска 3 B2C-продуктов на 100 000+ пользователей (10 000+ платящих) и 2 года B2B-продаж в СКБ Контур.',
+          tags: ['Docker / VPS', '100K+ польз.', 'СКБ Контур'],
         },
       ],
     },
@@ -210,9 +159,8 @@ const STRENGTHS_COPY: Record<
       'Engineering workflows and delivery practices proven across commercial and product projects.',
     tablistAria: 'Switch role to preview strengths',
     shortLabels: {
-      'ai-automation': 'AI Automation',
-      'business-analyst': 'Systems Analyst',
-      'ai-pm': 'AI PM',
+      'ai-automation': 'AI Integrator',
+      'ai-builder': 'AI Product Builder',
     },
     byRole: {
       'ai-automation': [
@@ -257,95 +205,51 @@ const STRENGTHS_COPY: Record<
           tags: ['Next.js', 'Python', 'Docker / VPS'],
         },
       ],
-      'business-analyst': [
+      'ai-builder': [
         {
           code: '01',
-          domain: 'REQUIREMENTS',
-          title: 'Discovery & Testable Specifications',
+          domain: 'SPEC-DRIVEN AI',
+          title: 'Engineering Quality Beyond Chat Codegen',
           detail:
-            'Run stakeholder interviews and break down requests into User Stories, Use Cases, and verifiable acceptance criteria.',
-          tags: ['Tech Specs', 'User Stories', 'Acceptance'],
+            'Spec-Driven AI workflow (Antigravity, Codex): I design DB schemas, API contracts, and edge cases first, then iteratively build modules, review code, and debug through release.',
+          tags: ['Antigravity', 'Codex', 'Spec-Driven'],
         },
         {
           code: '02',
-          domain: 'ARCHITECTURE',
-          title: 'BPMN Workflows, API Contracts & DB',
+          domain: 'FULLSTACK MVP',
+          title: 'Web Apps, SaaS & Admin Consoles End-to-End',
           detail:
-            'Model processes in BPMN 2.0, specify REST API / webhook contracts, and design normalized database structures.',
-          tags: ['BPMN 2.0', 'API Contracts', 'DB Schemas'],
+            'Build frontends and backend logic with Next.js, React, TypeScript, Tailwind CSS, and Node.js: multi-tenant platforms, operations dashboards, and interactive graphs.',
+          tags: ['Next.js / React', 'TypeScript', 'Tailwind CSS'],
         },
         {
           code: '03',
-          domain: 'AI GUARDRAILS',
-          title: 'AI Boundaries & Human Handoff',
+          domain: 'DATA & AUTOTESTS',
+          title: 'PostgreSQL, Supabase RLS, Migrations & Tests',
           detail:
-            'Define upfront where LLMs strictly answer from RAG, how edge failures are caught, and when operators take over.',
-          tags: ['RAG Scope', 'Fallbacks', 'Human Handoff'],
+            'Architect relational schemas, tenant isolation (RLS/RBAC), pgvector search, 50+ SQL migrations, and 60+ automated tests guarding critical logic.',
+          tags: ['PostgreSQL', 'Supabase RLS', '60+ Autotests'],
         },
         {
           code: '04',
-          domain: 'PROCESS AUDIT',
-          title: 'Workflow Audits & Automation Roadmaps',
+          domain: 'HALLUCINATION GUARDRAILS',
+          title: 'Reliable AI Agents & Hybrid RAG',
           detail:
-            'Identify manual operational bottlenecks, quantify expected time savings, and build phased rollout plans.',
-          tags: ['Process Audit', 'Roadmap', 'KPI'],
+            'Build knowledge-grounded Hybrid RAG, two-stage AI-critic verification, LangGraph/Pydantic AI pipelines, retryable queues, and Human-in-the-Loop gates.',
+          tags: ['Hybrid RAG', 'LangGraph', 'AI Critic'],
         },
         {
           code: '05',
-          domain: 'ACCEPTANCE & UAT',
-          title: 'A/B Checks, Logs & UAT Sign-off',
+          domain: 'PRODUCT & RELEASE',
+          title: 'Idea to Docker/VPS Backed by Product Track',
           detail:
-            'Validate hypotheses on live workflows, diagnose runtime failure logs, and run strict UAT before production handoff.',
-          tags: ['A/B Checks', 'Log Audits', 'UAT'],
-        },
-      ],
-      'ai-pm': [
-        {
-          code: '01',
-          domain: 'ROI PRIORITIZATION',
-          title: 'AI Pilot Scoping by OPEX / ROI',
-          detail:
-            'Lead initiatives from business-case estimation and risk decomposition through UAT acceptance and operations transfer.',
-          tags: ['OPEX / ROI', 'Risk Mgmt', 'Delivery'],
-        },
-        {
-          code: '02',
-          domain: 'LEADERSHIP',
-          title: 'Cross-Functional Teams of 10+ People',
-          detail:
-            'Align engineering, design, analytics, content, and business stakeholders under Scrum/Kanban with predictable cadence.',
-          tags: ['10+ Team', 'Scrum / Kanban', 'Releases'],
-        },
-        {
-          code: '03',
-          domain: 'STAKEHOLDERS',
-          title: 'Defending Solutions to Executives',
-          detail:
-            'Translate technical choices into unit economics and payback metrics (backed by enterprise B2B sales at SKB Kontur).',
-          tags: ['B2B Demos', 'Executives', 'SKB Kontur'],
-        },
-        {
-          code: '04',
-          domain: 'RAPID MVP',
-          title: 'Validating Hypotheses in 2–5 Days',
-          detail:
-            'Build functional AI prototypes quickly to prove demand and ROI prior to committing large engineering budgets.',
-          tags: ['2–5d MVP', 'Hypotheses', 'Pilots'],
-        },
-        {
-          code: '05',
-          domain: 'GOVERNANCE & SLA',
-          title: 'SOPs, SLAs & Quality Telemetry',
-          detail:
-            'Establish Human-in-the-Loop gates, token cost monitoring (Langfuse), acceptance checklists, and transparent reporting.',
-          tags: ['SLA', 'HITL', 'Langfuse'],
+            'Ship containerized services on VPS with Langfuse telemetry. Backed by 3 B2C product launches (100,000+ users, 10,000+ paying) and 2 years of B2B software sales at SKB Kontur.',
+          tags: ['Docker / VPS', '100K+ Users', 'SKB Kontur'],
         },
       ],
     },
   },
 }
-
-const ROLE_ORDER: StrengthRoleType[] = ['ai-automation', 'business-analyst', 'ai-pm']
 
 interface StrengthsShowcaseProps {
   activeRole: StrengthRoleType
