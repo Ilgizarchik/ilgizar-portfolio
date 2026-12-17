@@ -8,6 +8,13 @@ export const CONTACT_EMAIL = 'ilgizarchik@gmail.com'
 export const TELEGRAM_URL = 'https://t.me/ilgizarchik'
 export const TELEGRAM_HANDLE = '@ilgizarchik'
 
+export const SOCIAL_PROFILES = [
+  { label: 'TenChat', href: 'https://tenchat.ru/ilgizarchik' },
+  { label: 'VC.ru', href: 'https://vc.ru/id190210' },
+  { label: 'GitHub', href: 'https://github.com/Ilgizarchik' },
+  { label: 'Telegram', href: TELEGRAM_URL },
+] as const
+
 export function resolveClientLocale(): Locale {
   if (typeof window === 'undefined') return 'ru'
 

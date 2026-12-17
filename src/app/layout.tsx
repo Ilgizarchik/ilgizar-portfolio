@@ -1,7 +1,7 @@
 import React from 'react'
 import type { Metadata, Viewport } from 'next'
 import { JetBrains_Mono, Manrope, Rubik } from 'next/font/google'
-import { CONTACT_EMAIL, SITE_NAME, SITE_URL, TELEGRAM_URL } from '@/lib/site'
+import { CONTACT_EMAIL, SITE_NAME, SITE_URL, SOCIAL_PROFILES } from '@/lib/site'
 import './globals.css'
 
 const bodyFont = Manrope({
@@ -83,7 +83,7 @@ const PERSON_JSON_LD = {
     addressRegion: 'Республика Татарстан',
     addressCountry: 'RU',
   },
-  sameAs: ['https://tenchat.ru/ilgizarchik', TELEGRAM_URL],
+  sameAs: SOCIAL_PROFILES.map((item) => item.href),
 }
 
 export const viewport: Viewport = {

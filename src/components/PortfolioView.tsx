@@ -44,6 +44,7 @@ import {
   CONTACT_EMAIL,
   LOCALE_STORAGE_KEY,
   resolveClientLocale,
+  SOCIAL_PROFILES,
   TELEGRAM_HANDLE,
   TELEGRAM_URL,
   type Locale,
@@ -963,6 +964,22 @@ export function PortfolioView() {
               <span className="font-mono" suppressHydrationWarning>© {new Date().getFullYear()}</span>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-semibold text-slate-500">
+              <nav
+                aria-label={locale === 'ru' ? 'Профили и публикации' : 'Profiles and publications'}
+                className="flex flex-wrap items-center justify-center gap-4 border-white/10 sm:border-r sm:pr-5"
+              >
+                {SOCIAL_PROFILES.map((profile) => (
+                  <a
+                    key={profile.label}
+                    href={profile.href}
+                    target="_blank"
+                    rel="me noopener noreferrer"
+                    className="text-slate-400 transition hover:text-amber-300"
+                  >
+                    {profile.label}
+                  </a>
+                ))}
+              </nav>
               <button
                 type="button"
                 onClick={() => setActiveModal('policy')}
