@@ -113,11 +113,11 @@ export function NotFoundView() {
           className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-slate-900/70 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition hover:border-amber-400/40"
         >
           <img
-            src="/brand-logo.png"
+            src="/brand-logo.svg"
             alt=""
             width={22}
             height={22}
-            className="h-5.5 w-5.5 rounded-md border border-amber-400/30 object-cover"
+            className="h-5.5 w-5.5"
           />
           <span className="font-display">{copy.brand}</span>
         </Link>

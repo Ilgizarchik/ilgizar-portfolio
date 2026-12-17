@@ -461,11 +461,11 @@ export function PortfolioView() {
               className="inline-flex min-w-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-white transition hover:opacity-90"
             >
               <img
-                src="/brand-logo.png"
+                src="/brand-logo.svg"
                 alt=""
                 width={32}
                 height={32}
-                className="h-8 w-8 shrink-0 rounded-lg border border-amber-400/30 object-cover shadow-[0_0_16px_rgba(245,158,11,0.2)]"
+                className="h-8 w-8 shrink-0"
               />
               <span className="truncate font-display">{copy.brandName}</span>
             </a>
@@ -1151,11 +1151,11 @@ export function PortfolioView() {
             <div className="flex items-center gap-3 text-xs text-slate-400">
               <span className="inline-flex items-center gap-2 font-semibold text-slate-300">
                 <img
-                  src="/brand-logo.png"
+                  src="/brand-logo.svg"
                   alt=""
                   width={20}
                   height={20}
-                  className="h-5 w-5 shrink-0 rounded-md border border-amber-400/25 object-cover"
+                  className="h-5 w-5 shrink-0"
                 />
                 {copy.footer.brandLine}
               </span>

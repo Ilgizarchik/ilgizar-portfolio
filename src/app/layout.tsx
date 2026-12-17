@@ -62,9 +62,9 @@ export const metadata: Metadata = {
     images: ['/ilgizar-hero.jpg'],
   },
   icons: {
-    icon: [{ url: '/favicon.png?v=3', type: 'image/png', sizes: '64x64' }],
-    shortcut: '/favicon.png?v=3',
-    apple: [{ url: '/apple-touch-icon.png?v=3', sizes: '180x180', type: 'image/png' }],
+    icon: [{ url: '/favicon.png?v=4', type: 'image/png', sizes: '64x64' }],
+    shortcut: '/favicon.png?v=4',
+    apple: [{ url: '/apple-touch-icon.png?v=4', sizes: '180x180', type: 'image/png' }],
   },
 }
 
