@@ -1,7 +1,7 @@
 import React from 'react'
 import type { Metadata, Viewport } from 'next'
 import { JetBrains_Mono, Manrope, Rubik } from 'next/font/google'
-import { SITE_NAME, SITE_URL } from '@/lib/site'
+import { CONTACT_EMAIL, SITE_NAME, SITE_URL, TELEGRAM_URL } from '@/lib/site'
 import './globals.css'
 
 const bodyFont = Manrope({
@@ -24,23 +24,25 @@ const monoFont = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Илгизар Мухамадиев | Инженер AI-автоматизации и интеграций, Системный аналитик, AI PM',
+  title:
+    'Мухамадиев Илгизар Булатович (Илгизар Мухамадиев) | Инженер AI-автоматизации, Системный аналитик, AI PM',
   description:
-    'Портфолио инженера AI-автоматизации и системного аналитика: RAG-контуры, мультиагентные системы, API и CRM-интеграции, PostgreSQL/Supabase, инженерная сборка с ИИ и автотесты.',
+    'Официальное портфолио: Мухамадиев Илгизар Булатович — инженер AI-автоматизации и системный аналитик. RAG-контуры, мультиагентные системы, API и CRM-интеграции, PostgreSQL/Supabase, автотесты.',
   applicationName: SITE_NAME,
   robots: {
     index: true,
     follow: true,
   },
   alternates: {
-    canonical: `${SITE_URL}/portfolio`,
+    canonical: `${SITE_URL}/portfolio/`,
   },
+  // verification: { yandex: 'КОД_ИЗ_ЯНДЕКС_ВЕБМАСТЕРА' },
   openGraph: {
     type: 'profile',
     locale: 'ru_RU',
-    url: `${SITE_URL}/portfolio`,
+    url: `${SITE_URL}/portfolio/`,
     siteName: SITE_NAME,
-    title: 'Илгизар Мухамадиев | Инженер AI-автоматизации и интеграций',
+    title: 'Мухамадиев Илгизар Булатович | Инженер AI-автоматизации и интеграций',
     description:
       'Коммерческие кейсы и инженерный подход на роли инженера AI-автоматизации, системного/бизнес-аналитика и AI PM.',
     images: [
@@ -48,13 +50,13 @@ export const metadata: Metadata = {
         url: '/ilgizar-hero.jpg',
         width: 980,
         height: 1280,
-        alt: 'Илгизар Мухамадиев: портфолио для работодателей',
+        alt: 'Мухамадиев Илгизар Булатович — инженер AI-автоматизации и системный аналитик',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Илгизар Мухамадиев | Инженер AI-автоматизации и интеграций',
+    title: 'Мухамадиев Илгизар Булатович | Инженер AI-автоматизации и интеграций',
     description:
       'Коммерческие кейсы и инженерный подход на роли инженера AI-автоматизации, системного/бизнес-аналитика и AI PM.',
     images: ['/ilgizar-hero.jpg'],
@@ -64,6 +66,24 @@ export const metadata: Metadata = {
     shortcut: '/favicon.png?v=3',
     apple: [{ url: '/apple-touch-icon.png?v=3', sizes: '180x180', type: 'image/png' }],
   },
+}
+
+const PERSON_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Мухамадиев Илгизар Булатович',
+  alternateName: ['Илгизар Мухамадиев', 'Ilgizar Mukhamadiev'],
+  url: `${SITE_URL}/portfolio/`,
+  image: `${SITE_URL}/ilgizar-portfolio-photo.webp`,
+  jobTitle: 'Инженер AI-автоматизации и интеграций, Системный аналитик, AI PM',
+  email: `mailto:${CONTACT_EMAIL}`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Набережные Челны',
+    addressRegion: 'Республика Татарстан',
+    addressCountry: 'RU',
+  },
+  sameAs: ['https://tenchat.ru/ilgizarchik', TELEGRAM_URL],
 }
 
 export const viewport: Viewport = {
@@ -83,6 +103,10 @@ export default function RootLayout({
         className={`${bodyFont.variable} ${displayFont.variable} ${monoFont.variable}`}
         suppressHydrationWarning
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_JSON_LD) }}
+        />
         {children}
       </body>
     </html>

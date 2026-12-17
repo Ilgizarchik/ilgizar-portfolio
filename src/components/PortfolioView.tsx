@@ -504,7 +504,7 @@ export function PortfolioView() {
                     <div className="relative h-[240px] w-[200px] overflow-hidden rounded-2xl border border-white/10 sm:h-[300px] sm:w-[248px]">
                       <img
                         src="/ilgizar-portfolio-photo.webp"
-                        alt={copy.brandName}
+                        alt={copy.hero.photoAlt}
                         className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/15" />

@@ -4,7 +4,7 @@ import { SITE_URL } from '@/lib/site'
 
 export const metadata: Metadata = {
   alternates: {
-    canonical: `${SITE_URL}/portfolio`,
+    canonical: `${SITE_URL}/portfolio/`,
   },
 }
 

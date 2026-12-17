@@ -54,6 +54,7 @@ export interface PortfolioCopy {
     roleSwitchPrompt: string
     roleTablistAria: string
     photoBadge: string
+    photoAlt: string
     hhButton: string
     pdfButton: string
     casesButton: string
@@ -115,7 +116,8 @@ export interface PortfolioCopy {
 
 export const UI_COPY: Record<Locale, PortfolioCopy> = {
   ru: {
-    documentTitle: 'Илгизар Мухамадиев | AI-автоматизация, Системный анализ, AI PM',
+    documentTitle:
+      'Мухамадиев Илгизар Булатович (Илгизар Мухамадиев) | Инженер AI-автоматизации, Системный аналитик, AI PM',
     brandName: 'Илгизар Мухамадиев',
     header: {
       openToOffers: 'Открыт к предложениям',
@@ -147,6 +149,8 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       roleSwitchPrompt: 'Выберите роль, чтобы перестроить акценты и кейсы:',
       roleTablistAria: 'Целевые роли кандидата',
       photoBadge: 'AI-интеграции · B2B',
+      photoAlt:
+        'Мухамадиев Илгизар Булатович (Илгизар Мухамадиев) — инженер AI-автоматизации и системный аналитик',
       hhButton: 'Посмотреть резюме на HH.ru',
       pdfButton: 'Скачать резюме (.pdf)',
       casesButton: 'Смотреть кейсы',
@@ -330,7 +334,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       telegramCta: 'Написать в Telegram:',
     },
     footer: {
-      brandLine: 'Илгизар Мухамадиев · ilgizar.ru',
+      brandLine: 'Мухамадиев Илгизар Булатович · ilgizar.ru',
       policyButton: 'Конфиденциальность (152-ФЗ)',
       cookieButton: 'Cookie',
       cookieSettingsButton: 'Настройки cookie',
@@ -369,6 +373,8 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       roleSwitchPrompt: 'Select a target role to tailor priorities and case ordering:',
       roleTablistAria: 'Target candidate roles',
       photoBadge: 'AI Integrations · B2B',
+      photoAlt:
+        'Ilgizar Mukhamadiev (Mukhamadiev Ilgizar Bulatovich) — AI Automation Engineer & Systems Analyst',
       hhButton: 'View Resume on HH.ru',
       pdfButton: 'Download Resume (.pdf)',
       casesButton: 'Explore Cases',
