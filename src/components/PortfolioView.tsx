@@ -32,7 +32,6 @@ import { CaseBentoCard } from '@/components/cases/CaseBentoCard'
 import { CaseDetailsDrawer } from '@/components/cases/CaseDetailsDrawer'
 import { ConstellationCanvas } from '@/components/ui/ConstellationCanvas'
 import {
-  AnimatedMetric,
   Reveal,
   ScrollProgressBar,
   ScrollTimelineTrack,
@@ -467,7 +466,7 @@ export function PortfolioView() {
                 height={32}
                 className="h-8 w-8 shrink-0"
               />
-              <span className="truncate font-display">{copy.brandName}</span>
+              <span className="sr-only sm:not-sr-only font-display">{copy.brandName}</span>
             </a>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
@@ -499,7 +498,7 @@ export function PortfolioView() {
                           layoutId="header-locale-pill"
                           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                           aria-hidden="true"
-                          className="absolute inset-0 rounded-md bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.28)]"
+                          className="absolute inset-0 rounded-md bg-amber-400"
                         />
                       )}
                       <span
@@ -526,7 +525,7 @@ export function PortfolioView() {
                 href={TELEGRAM_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-400 px-2.5 py-1.5 text-xs font-extrabold text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.22)] transition hover:bg-amber-300 sm:px-3"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-400 px-2.5 py-1.5 text-xs font-extrabold text-slate-950 transition hover:bg-amber-300 sm:px-3"
               >
                 <MessageCircleMore className="h-3.5 w-3.5 shrink-0" />
                 <span>{copy.header.telegramLabel}</span>
@@ -588,26 +587,26 @@ export function PortfolioView() {
           {/* Content Area */}
           <main className="min-w-0 flex-1 px-4 pb-24 sm:px-6 lg:px-0 lg:pr-8">
             {/* 01. HERO SECTION */}
-            <section id="hero-intro" className="scroll-mt-20 border-b border-white/[0.08] pt-8 pb-12 sm:pt-12 sm:pb-14">
-              <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
-                <div className="min-w-0">
-                  <div>
-                    <div className="inline-flex max-w-full items-start gap-2 rounded-2xl border border-white/10 bg-slate-900/75 px-3.5 py-2 text-xs text-slate-300 backdrop-blur-md sm:items-center sm:rounded-full sm:py-1.5">
+            <section id="hero-intro" className="scroll-mt-20 pt-6 sm:pt-9">
+              <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 lg:gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
+                <div className="contents lg:block lg:min-w-0">
+                  <div className="contents lg:block">
+                    <div className="col-span-2 inline-flex max-w-full justify-self-start items-start gap-2 rounded-2xl border border-white/10 bg-slate-900/75 px-3.5 py-2 text-xs text-slate-300 backdrop-blur-md sm:items-center sm:rounded-full sm:py-1.5">
                       <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400 sm:mt-0" />
                       <span className="leading-snug">{copy.hero.locationBadge}</span>
                     </div>
 
-                    <h1 className="mt-5 font-display text-4xl font-bold tracking-[-0.015em] text-slate-50 sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
+                    <h1 className="mt-5 font-display text-[clamp(28px,8vw,40px)] leading-tight font-bold tracking-[-0.015em] text-slate-50 sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
                       {copy.hero.name}
                     </h1>
 
-                    <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-amber-300 sm:text-sm">
+                    <p className="col-span-2 mt-3 text-base font-medium text-slate-200 sm:text-xl">
                       {copy.hero.subtitle}
                     </p>
                   </div>
 
                   {/* Интерактивный Role Switcher с плавным layoutId-переключением */}
-                  <div className="mt-7">
+                  <div className="col-span-2 mt-6">
                     <p className="mb-2.5 text-xs font-medium tracking-[0.02em] text-slate-300">
                       {copy.hero.roleSwitchPrompt}
                     </p>
@@ -641,12 +640,12 @@ export function PortfolioView() {
                               <motion.span
                                 layoutId="active-role-pill"
                                 transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                                className="absolute inset-0 rounded-xl shadow-lg"
+                                className="absolute inset-0 rounded-xl"
                                 style={{
                                   background:
                                     activeRole === 'ai-automation'
-                                      ? 'linear-gradient(135deg, #fbbf24 0%, #f97316 100%)'
-                                      : 'linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%)',
+                                      ? '#ffb51b'
+                                      : '#55cffa',
                                 }}
                               />
                             )}
@@ -664,20 +663,20 @@ export function PortfolioView() {
                 </div>
 
                 {/* Фотография в Linear-рамке */}
-                <div className="flex justify-center lg:justify-end">
-                  <div className="group relative rounded-3xl border border-white/10 bg-slate-900/60 p-2.5 linear-specular">
+                <div className="col-start-2 row-start-2 mt-5 lg:row-start-1 lg:mt-0">
+                  <div className="group relative">
                     <div
-                      className="pointer-events-none absolute -inset-2 -z-10 rounded-3xl opacity-25 blur-[42px] transition-colors duration-700"
+                      className="pointer-events-none absolute inset-0 -z-10 rounded-3xl opacity-10 blur-[42px] transition-colors duration-700"
                       style={{ backgroundColor: currentContent.accentHex }}
                     />
-                    <div className="relative h-[240px] w-[200px] overflow-hidden rounded-2xl border border-white/10 sm:h-[300px] sm:w-[248px]">
+                    <div className="relative size-18 overflow-hidden rounded-full border border-white/10 sm:size-24 lg:h-[300px] lg:w-[248px] lg:rounded-2xl">
                       <img
                         src="/ilgizar-portfolio-photo.webp"
                         alt={copy.hero.photoAlt}
                         className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/15" />
-                      <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/75 px-3 py-1.5 backdrop-blur-md">
+                      <div className="pointer-events-none absolute bottom-3 left-3 right-3 hidden lg:flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/75 px-3 py-1.5 backdrop-blur-md">
                         <span className="text-[11px] font-semibold text-slate-100">
                           {currentContent.photoBadge}
                         </span>
@@ -694,7 +693,7 @@ export function PortfolioView() {
                 role="tabpanel"
                 aria-labelledby={`hero-role-tab-${activeRole}`}
                 spotlightColor={`${currentContent.accentHex}24`}
-                className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80 p-6 sm:p-8"
+                className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/55 p-5 sm:p-7"
               >
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -705,13 +704,7 @@ export function PortfolioView() {
                     transition={{ duration: 0.22 }}
                     className="relative z-10"
                   >
-                    <span
-                      className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.06em] ${currentContent.accentPill}`}
-                    >
-                      {currentContent.badge}
-                    </span>
-
-                    <h2 className="mt-4 font-display text-2xl font-semibold text-slate-50 sm:text-[26px]">
+                    <h2 className="font-display text-xl font-semibold text-slate-50 sm:text-[26px]">
                       {currentContent.title}
                     </h2>
                     <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-200 sm:text-base">
@@ -728,7 +721,7 @@ export function PortfolioView() {
                     rel="noreferrer"
                     aria-label={currentContent.hhButtonAria}
                     title={currentContent.hhButtonAria}
-                    className="inline-flex min-h-11 sm:min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-amber-400 px-4 xl:px-5 text-xs font-extrabold text-slate-950 shadow-[0_0_24px_rgba(251,191,36,0.22)] transition duration-300 hover:bg-amber-300 sm:text-sm"
+                    className="inline-flex min-h-11 sm:min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-amber-400 px-4 xl:px-5 text-xs font-extrabold text-slate-950 transition duration-300 hover:bg-amber-300 sm:text-sm"
                   >
                     <Briefcase className="h-4 w-4 shrink-0" />
                     {copy.hero.hhButton}
@@ -777,27 +770,16 @@ export function PortfolioView() {
                 </div>
               </SpotlightCard>
 
-              {/* Лента ключевых цифр (Telemetry Strip) */}
-              <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <ul className="mt-7 grid gap-3 border-y border-white/15 py-5 sm:mt-8 sm:py-6 md:flex md:items-center md:justify-between">
                 {copy.hero.telemetry.map((item) => (
-                  <div
-                    key={item.label}
-                    className="rounded-2xl border border-white/[0.08] bg-slate-900/75 p-4 linear-specular"
-                  >
-                    <div
-                      className={`font-mono text-2xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r ${item.accent}`}
-                    >
-                      <AnimatedMetric value={item.value} />
-                    </div>
-                    <div className="mt-1 text-xs font-semibold text-slate-200 leading-snug">
-                      {item.label}
-                    </div>
-                    <div className="mt-0.5 text-xs text-slate-400 leading-snug">
-                      {item.hint}
-                    </div>
-                  </div>
+                  <li key={item.label} className="flex items-center gap-3 text-sm text-slate-200 xl:text-[15px]">
+                    <strong className="w-28 shrink-0 whitespace-nowrap font-display text-xl sm:text-2xl tracking-tight text-amber-400 md:w-auto xl:text-[28px]">
+                      {item.value}
+                    </strong>
+                    {item.label}
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
 
             {/* 02. STRENGTHS SECTION */}

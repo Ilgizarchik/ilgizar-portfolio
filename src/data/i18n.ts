@@ -77,8 +77,6 @@ export interface PortfolioCopy {
     telemetry: readonly {
       value: string
       label: string
-      hint: string
-      accent: string
     }[]
   }
   roles: Record<RoleType, RoleCopy>
@@ -161,8 +159,8 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
     hero: {
       locationBadge: 'Удаленно (РФ, МСК) · Набережные Челны · Штат / ГПХ',
       name: 'Илгизар Мухамадиев',
-      subtitle: 'AI-ИНТЕГРАЦИИ И АВТОМАТИЗАЦИЯ · ВАЙБКОДИНГ И AI-FIRST РАЗРАБОТКА',
-      roleSwitchPrompt: 'Выберите направление, чтобы перестроить акценты, кейсы и ссылку на резюме:',
+      subtitle: 'AI-интеграции, автоматизация и разработка сервисов',
+      roleSwitchPrompt: 'Выберите направление, чтобы увидеть подходящие кейсы и резюме',
       roleTablistAria: 'Целевые роли кандидата',
       photoAlt:
         'Мухамадиев Илгизар Булатович (Илгизар Мухамадиев) — AI-интегратор и AI-разработчик (Product Builder)',
@@ -173,38 +171,17 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       copyBriefFailed: 'Ошибка копирования',
       casesButton: 'Смотреть кейсы',
       telemetry: [
-        {
-          value: 'До 90%',
-          label: 'экономия ручного времени',
-          hint: 'коммерческая AI-платформа',
-          accent: 'from-amber-400 to-orange-400',
-        },
-        {
-          value: '6+ лет',
-          label: 'управление командами',
-          hint: 'до 10+ чел. в IT и операциях',
-          accent: 'from-cyan-400 to-sky-400',
-        },
-        {
-          value: '10+',
-          label: 'API и CMS в контуре',
-          hint: 'MTProto, VK, Дзен, OpenCart',
-          accent: 'from-emerald-400 to-teal-300',
-        },
-        {
-          value: '60+',
-          label: 'автотестов и 50+ миграций',
-          hint: 'контролируемые релизы',
-          accent: 'from-violet-400 to-fuchsia-400',
-        },
+        { value: 'до 90%', label: 'экономии времени редакции' },
+        { value: '10+', label: 'каналов публикации' },
+        { value: '6+ лет', label: 'управления командами' },
       ],
     },
     roles: {
       'ai-automation': {
         tabLabel: 'AI-интегратор и автоматизация',
-        title: 'AI-интегратор / Специалист по внедрению ИИ и автоматизации',
+        title: 'Внедрение ИИ в бизнес-процессы',
         description:
-          'Проектирую и внедряю AI-платформы, мультиагентные сценарии, Hybrid RAG-контуры, CRM-автоматизации и API-интеграции. Разбираю бизнес-процесс, фиксирую ТЗ и схему БД, собираю контур с контролем галлюцинаций и Human-in-the-Loop, покрываю критичные сценарии автотестами и довожу решение до стабильной работы.',
+          'Связываю CRM, мессенджеры и внутренние сервисы через API. Настраиваю поиск по базе знаний и проверку ответов ИИ. Сложные запросы передаю сотруднику вместе с историей диалога.',
         badge: 'AI-интеграция и Автоматизация',
         photoBadge: 'AI-интеграции · B2B',
         accentHex: '#f59e0b',
@@ -224,9 +201,9 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       },
       'ai-builder': {
         tabLabel: 'Вайбкодер / AI-разработчик',
-        title: 'Вайбкодер / AI-разработчик (AI-first, Product Builder)',
+        title: 'Разработка веб-сервисов с ИИ',
         description:
-          'Собираю и довожу до релиза коммерческие веб-приложения, SaaS-сервисы, ИИ-агентов и внутренние инструменты автоматизации от идеи и ТЗ до деплоя в Docker на VPS. Работаю по подходу Spec-Driven AI-разработки (Antigravity, Codex): сначала проектирую схему БД, контракты API и граничные случаи, затем итеративно собираю модули, проверяю код, покрываю критичную логику автотестами и закрываю вопросы безопасности.',
+          'Собираю MVP, личные кабинеты и внутренние инструменты. Проектирую базу данных и API, проверяю код, покрываю ключевые сценарии тестами и разворачиваю сервис на VPS.',
         badge: 'Spec-Driven · AI-First Product Builder',
         photoBadge: 'AI-first · Product Builder',
         accentHex: '#22d3ee',
@@ -402,8 +379,8 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
     hero: {
       locationBadge: 'Remote (UTC+3 / Moscow) · Naberezhnye Chelny · Full-time / Contract',
       name: 'Ilgizar Mukhamadiev',
-      subtitle: 'AI INTEGRATIONS & AUTOMATION · VIBECODING & AI-FIRST PRODUCT BUILDING',
-      roleSwitchPrompt: 'Select a focus track to tailor priorities, cases, and the HH.ru resume link:',
+      subtitle: 'AI integration, automation and web development',
+      roleSwitchPrompt: 'Choose a focus to see relevant projects and a matching résumé',
       roleTablistAria: 'Target candidate roles',
       photoAlt:
         'Ilgizar Mukhamadiev (Mukhamadiev Ilgizar Bulatovich) — AI Integrator & AI-First Product Builder',
@@ -414,38 +391,17 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       copyBriefFailed: 'Copy Failed',
       casesButton: 'Explore Cases',
       telemetry: [
-        {
-          value: 'Up to 90%',
-          label: 'manual team time saved',
-          hint: 'commercial AI platform',
-          accent: 'from-amber-400 to-orange-400',
-        },
-        {
-          value: '6+ yrs',
-          label: 'team leadership',
-          hint: 'up to 10+ people in IT & ops',
-          accent: 'from-cyan-400 to-sky-400',
-        },
-        {
-          value: '10+',
-          label: 'APIs & CMS integrated',
-          hint: 'MTProto, VK, Dzen, OpenCart',
-          accent: 'from-emerald-400 to-teal-300',
-        },
-        {
-          value: '60+',
-          label: 'autotests & 50+ migrations',
-          hint: 'controlled release discipline',
-          accent: 'from-violet-400 to-fuchsia-400',
-        },
+        { value: 'Up to 90%', label: 'less manual editorial work' },
+        { value: '10+', label: 'publishing channels' },
+        { value: '6+ years', label: 'leading teams' },
       ],
     },
     roles: {
       'ai-automation': {
         tabLabel: 'AI Integrator & Automation',
-        title: 'AI Integrator / AI & Business Automation Specialist',
+        title: 'AI for business workflows',
         description:
-          'I design and ship AI platforms, multi-agent pipelines, Hybrid RAG systems, CRM workflows, and API integrations. I map business processes, define technical specs and DB schemas, build hallucination guardrails with Human-in-the-Loop checkpoints, cover critical flows with automated tests, and deliver reliable operations.',
+          'I connect CRMs, messaging apps and internal tools via APIs. I set up knowledge retrieval and AI response checks, then route complex requests to a human with the full conversation history.',
         badge: 'AI Integration & Automation',
         photoBadge: 'AI Integrations · B2B',
         accentHex: '#f59e0b',
@@ -465,9 +421,9 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       },
       'ai-builder': {
         tabLabel: 'Vibecoder / AI Product Builder',
-        title: 'Vibecoder / AI Developer (AI-first, Product Builder)',
+        title: 'AI-assisted web development',
         description:
-          'I build and ship commercial web apps, SaaS platforms, AI agents, and internal automation tools from idea and technical spec to Docker deployment on VPS. Using Spec-Driven AI development (Antigravity, Codex), I design database schemas, API contracts, and edge cases first, then iteratively assemble modules, review code, write automated tests for critical flows, and lock down security.',
+          'I build MVPs, customer portals and internal tools. I design databases and APIs, review code, test critical workflows and deploy services to a VPS.',
         badge: 'Spec-Driven · AI-First Product Builder',
         photoBadge: 'AI-first · Product Builder',
         accentHex: '#22d3ee',
