@@ -187,7 +187,7 @@ export function CookieConsentMetrika({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 14 }}
           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed right-4 bottom-4 left-4 z-[45] sm:left-auto sm:w-full sm:max-w-[430px]"
+          className="peer cookie-banner fixed right-4 bottom-4 left-4 z-[45] sm:left-auto sm:w-full sm:max-w-[430px]"
         >
           <div className="rounded-2xl border border-white/12 bg-[#060b18]/94 p-4 shadow-[0_18px_50px_rgba(0,0,0,0.75)] backdrop-blur-xl sm:p-5 linear-specular">
             <div className="flex items-center justify-between gap-2">

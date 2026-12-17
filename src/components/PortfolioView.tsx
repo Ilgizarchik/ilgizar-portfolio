@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'framer-motion'
 import {
   ArrowRight,
+  ArrowUp,
   ArrowUpRight,
   Bot,
   Briefcase,
@@ -126,6 +127,46 @@ const CASE_VISUALS: Record<
   },
 }
 
+let pendingScroll: AbortController | undefined
+
+function scrollToSection(event: React.MouseEvent<HTMLAnchorElement>) {
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+
+  const { hash } = event.currentTarget
+  const section = document.getElementById(hash.slice(1))
+  if (!section) return
+
+  event.preventDefault()
+  if (window.location.hash !== hash) window.history.pushState(null, '', hash)
+  section.focus({ preventScroll: true })
+  pendingScroll?.abort()
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    section.scrollIntoView({ behavior: 'instant' })
+    return
+  }
+
+  const controller = new AbortController()
+  pendingScroll = controller
+  const stop = () => controller.abort()
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'popstate', 'hashchange']) {
+    window.addEventListener(type, stop, { passive: true, signal: controller.signal })
+  }
+
+  const start = window.scrollY
+  const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0
+  const distance = Math.max(0, start + section.getBoundingClientRect().top - margin) - start
+  const started = performance.now()
+  const step = (now: number) => {
+    if (controller.signal.aborted || !section.isConnected) return stop()
+    const progress = Math.min(1, Math.max(0, (now - started) / 650))
+    const eased = progress * progress * (3 - 2 * progress)
+    window.scrollTo({ top: start + distance * eased, behavior: 'instant' })
+    if (progress < 1) requestAnimationFrame(step)
+    else stop()
+  }
+  requestAnimationFrame(step)
+}
+
 export function PortfolioView() {
   const [locale, setLocale] = useState<Locale>('ru')
   const [activeRole, setActiveRole] = useState<RoleType>(DEFAULT_ROLE)
@@ -134,6 +175,7 @@ export function PortfolioView() {
   const [activeId, setActiveId] = useState<string>('hero-intro')
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null)
   const [activeModal, setActiveModal] = useState<'policy' | 'cookie' | null>(null)
+  const [showBackToTop, setShowBackToTop] = useState(false)
   const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false)
   const copyTimerRef = useRef<number | null>(null)
   const copyRequestIdRef = useRef(0)
@@ -377,6 +419,7 @@ export function PortfolioView() {
   // Точный scroll-spy с учетом шапки, #hash и низа страницы
   useEffect(() => {
     const updateActiveSection = () => {
+      setShowBackToTop(window.scrollY > window.innerHeight * 0.75)
       if (window.scrollY < 80) {
         setActiveId(SECTION_IDS[0])
         return
@@ -589,6 +632,7 @@ export function PortfolioView() {
             {/* 01. HERO SECTION */}
             <section
               id="hero-intro"
+              tabIndex={-1}
               className="scroll-mt-20 pt-6 sm:pt-9 lg:grid lg:min-h-[calc(100svh-4rem-1px)] lg:auto-rows-max lg:grid-cols-1 lg:content-around"
             >
               <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 lg:gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
@@ -765,6 +809,7 @@ export function PortfolioView() {
                   </a>
                   <a
                     href="#cases"
+                    onClick={scrollToSection}
                     className="inline-flex min-h-11 sm:min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/[0.08] bg-transparent px-2 text-xs font-semibold text-slate-300 transition hover:border-white/20 hover:text-white sm:text-sm"
                   >
                     {copy.hero.casesButton}
@@ -797,7 +842,7 @@ export function PortfolioView() {
             <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
             {/* 03. CASES BENTO GRID SECTION */}
-            <section id="cases" className="scroll-mt-20 py-14 md:py-18">
+            <section id="cases" tabIndex={-1} className="scroll-mt-20 py-14 md:py-18">
               <Reveal>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                   <div>
@@ -1200,6 +1245,18 @@ export function PortfolioView() {
           onOpenCookiePolicy={() => setActiveModal('cookie')}
           locale={locale}
         />
+
+        {showBackToTop && selectedCaseId === null && !activeModal && (
+          <a
+            href="#hero-intro"
+            onClick={scrollToSection}
+            aria-label={locale === 'ru' ? 'Наверх' : 'Back to top'}
+            title={locale === 'ru' ? 'Наверх' : 'Back to top'}
+            className="fixed right-4 bottom-4 z-30 grid size-11 place-items-center rounded-full border border-amber-400/40 bg-slate-950/95 text-amber-400 shadow-lg transition-colors hover:bg-amber-400 hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-amber-400 sm:right-6 sm:bottom-6 peer-[.cookie-banner]:hidden"
+          >
+            <ArrowUp className="size-5" aria-hidden="true" />
+          </a>
+        )}
 
         {/* Policy / Cookie Modal */}
         <LegalModal activeModal={activeModal} onClose={handleCloseLegalModal} locale={locale} />
