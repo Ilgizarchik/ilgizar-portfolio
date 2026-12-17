@@ -167,10 +167,10 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       photoAlt:
         'Мухамадиев Илгизар Булатович (Илгизар Мухамадиев) — AI-интегратор и AI-разработчик (Product Builder)',
       hhButton: 'Резюме на HH.ru',
-      pdfButton: 'Скачать резюме (.pdf)',
-      copyBriefButton: 'Скопировать бриф для HR',
-      copyBriefCopied: 'Бриф скопирован',
-      copyBriefFailed: 'Не удалось скопировать',
+      pdfButton: 'Скачать PDF',
+      copyBriefButton: 'Бриф для HR',
+      copyBriefCopied: 'Скопировано',
+      copyBriefFailed: 'Ошибка копирования',
       casesButton: 'Смотреть кейсы',
       telemetry: [
         {
@@ -408,9 +408,9 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       photoAlt:
         'Ilgizar Mukhamadiev (Mukhamadiev Ilgizar Bulatovich) — AI Integrator & AI-First Product Builder',
       hhButton: 'HH.ru Resume',
-      pdfButton: 'Download Resume (.pdf)',
+      pdfButton: 'Download PDF',
       copyBriefButton: 'Copy HR Brief',
-      copyBriefCopied: 'HR Brief Copied',
+      copyBriefCopied: 'Copied',
       copyBriefFailed: 'Copy Failed',
       casesButton: 'Explore Cases',
       telemetry: [

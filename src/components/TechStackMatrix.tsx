@@ -173,7 +173,7 @@ const STACK_COPY: Record<
   {
     headerBadge: string
     tablistAria: string
-    filterTabs: { id: TierFilter; label: string }[]
+    filterTabs: { id: TierFilter; label: string; shortLabel: string }[]
     tierCoreBadge: string
     tierAssistedBadge: string
     usedInCases: string
@@ -188,9 +188,9 @@ const STACK_COPY: Record<
     headerBadge: `МАТРИЦА СТЕКА · ${TOTAL_COUNT} ТЕХНОЛОГИИ`,
     tablistAria: 'Фильтр стека по уровню владения',
     filterTabs: [
-      { id: 'all', label: `Весь стек (${TOTAL_COUNT})` },
-      { id: 'core', label: `Основной · сам (${CORE_COUNT})` },
-      { id: 'ai-assisted', label: `Сборка с ИИ (${ASSISTED_COUNT})` },
+      { id: 'all', label: `Весь стек (${TOTAL_COUNT})`, shortLabel: `Все (${TOTAL_COUNT})` },
+      { id: 'core', label: `Основной · сам (${CORE_COUNT})`, shortLabel: `Сам (${CORE_COUNT})` },
+      { id: 'ai-assisted', label: `Сборка с ИИ (${ASSISTED_COUNT})`, shortLabel: `С ИИ (${ASSISTED_COUNT})` },
     ],
     tierCoreBadge: 'Основной · делаю сам',
     tierAssistedBadge: 'Сборка с ИИ',
@@ -205,9 +205,9 @@ const STACK_COPY: Record<
     headerBadge: `TECH MATRIX · ${TOTAL_COUNT} CAPABILITIES`,
     tablistAria: 'Filter tech stack by mastery tier',
     filterTabs: [
-      { id: 'all', label: `Full Stack (${TOTAL_COUNT})` },
-      { id: 'core', label: `Core · Hands-on (${CORE_COUNT})` },
-      { id: 'ai-assisted', label: `AI-assisted (${ASSISTED_COUNT})` },
+      { id: 'all', label: `Full Stack (${TOTAL_COUNT})`, shortLabel: `All (${TOTAL_COUNT})` },
+      { id: 'core', label: `Core · Hands-on (${CORE_COUNT})`, shortLabel: `Core (${CORE_COUNT})` },
+      { id: 'ai-assisted', label: `AI-assisted (${ASSISTED_COUNT})`, shortLabel: `AI (${ASSISTED_COUNT})` },
     ],
     tierCoreBadge: 'Core · Hands-on',
     tierAssistedBadge: 'AI-assisted build',
@@ -252,8 +252,8 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
       <div className="relative z-10">
         {/* Верхняя панель управления матрицей стека */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-slate-950/60 px-5 py-3.5 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
+          <div className="flex items-start gap-2.5">
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
             <span className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-200">
               {copy.headerBadge}
             </span>
@@ -262,7 +262,7 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
           <div
             role="tablist"
             aria-label={copy.tablistAria}
-            className="flex w-full flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-slate-950/90 p-1 sm:inline-flex sm:w-auto sm:shrink-0 sm:flex-nowrap"
+            className="grid w-full grid-cols-3 items-center gap-1 rounded-xl border border-white/10 bg-slate-950/90 p-1 sm:inline-flex sm:w-auto sm:shrink-0"
           >
             {copy.filterTabs.map((tab) => {
               const active = tierFilter === tab.id
@@ -273,7 +273,7 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
                   role="tab"
                   aria-selected={active}
                   onClick={() => setTierFilter(tab.id)}
-                  className={`relative rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`relative rounded-lg px-2 py-2 text-center text-[11px] leading-tight font-semibold whitespace-nowrap transition-colors cursor-pointer sm:px-2.5 sm:py-1.5 sm:text-xs ${
                     active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -290,7 +290,8 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
                       }`}
                     />
                   )}
-                  <span className="relative z-10">{tab.label}</span>
+                  <span className="relative z-10 sm:hidden">{tab.shortLabel}</span>
+                  <span className="relative z-10 hidden sm:inline">{tab.label}</span>
                 </button>
               )
             })}

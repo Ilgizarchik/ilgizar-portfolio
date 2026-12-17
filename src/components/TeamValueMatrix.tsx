@@ -26,7 +26,7 @@ const TEAM_VALUE_COPY: Record<
     colAfter: string
     deliverablesLabel: string
     deliverables: readonly string[]
-    viewModes: { id: ViewMode; label: string }[]
+    viewModes: { id: ViewMode; label: string; shortLabel: string }[]
     rows: TeamValueRow[]
   }
 > = {
@@ -39,9 +39,9 @@ const TEAM_VALUE_COPY: Record<
     deliverablesLabel: 'Артефакты на передаче в команду:',
     deliverables: ['ТЗ + контракты API', 'SQL-миграции + автотесты', 'Логи + документация'],
     viewModes: [
-      { id: 'compare', label: 'Сравнение' },
-      { id: 'before', label: 'Узкое место' },
-      { id: 'after', label: 'В связке с командой' },
+      { id: 'compare', label: 'Сравнение', shortLabel: 'Сравнение' },
+      { id: 'before', label: 'Узкое место', shortLabel: 'Узкое место' },
+      { id: 'after', label: 'В связке с командой', shortLabel: 'С командой' },
     ],
     rows: [
       {
@@ -95,9 +95,9 @@ const TEAM_VALUE_COPY: Record<
     deliverablesLabel: 'Handoff deliverables to engineering:',
     deliverables: ['Specs + API Contracts', 'SQL Migrations + Autotests', 'Logs + Documentation'],
     viewModes: [
-      { id: 'compare', label: 'Compare' },
-      { id: 'before', label: 'Bottleneck' },
-      { id: 'after', label: 'With Your Team' },
+      { id: 'compare', label: 'Compare', shortLabel: 'Compare' },
+      { id: 'before', label: 'Bottleneck', shortLabel: 'Bottleneck' },
+      { id: 'after', label: 'With Your Team', shortLabel: 'With Team' },
     ],
     rows: [
       {
@@ -163,8 +163,8 @@ export function TeamValueMatrix({ locale = 'ru' }: { locale?: Locale }) {
       <div className="relative z-10">
         {/* Верхняя панель управления матрицей */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-slate-950/60 px-5 py-3.5 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
+          <div className="flex items-start gap-2.5">
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
             <span className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-200">
               {copy.headerBadge}
             </span>
@@ -173,7 +173,7 @@ export function TeamValueMatrix({ locale = 'ru' }: { locale?: Locale }) {
           <div
             role="tablist"
             aria-label={copy.tablistAria}
-            className="flex w-full flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-slate-950/90 p-1 sm:inline-flex sm:w-auto sm:shrink-0 sm:flex-nowrap"
+            className="grid w-full grid-cols-3 items-center gap-1 rounded-xl border border-white/10 bg-slate-950/90 p-1 sm:inline-flex sm:w-auto sm:shrink-0"
           >
             {copy.viewModes.map((mode) => {
               const active = viewMode === mode.id
@@ -184,7 +184,7 @@ export function TeamValueMatrix({ locale = 'ru' }: { locale?: Locale }) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setViewMode(mode.id)}
-                  className={`relative rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`relative rounded-lg px-2 py-2 text-center text-[11px] leading-tight font-semibold whitespace-nowrap transition-colors cursor-pointer sm:px-3 sm:py-1.5 sm:text-xs ${
                     active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -201,7 +201,8 @@ export function TeamValueMatrix({ locale = 'ru' }: { locale?: Locale }) {
                       }`}
                     />
                   )}
-                  <span className="relative z-10">{mode.label}</span>
+                  <span className="relative z-10 sm:hidden">{mode.shortLabel}</span>
+                  <span className="relative z-10 hidden sm:inline">{mode.label}</span>
                 </button>
               )
             })}

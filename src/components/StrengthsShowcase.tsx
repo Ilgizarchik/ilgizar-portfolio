@@ -310,7 +310,7 @@ export function StrengthsShowcase({
           <div
             role="tablist"
             aria-label={copy.tablistAria}
-            className="flex w-full flex-wrap items-center gap-1 self-start rounded-xl border border-white/10 bg-slate-900/75 p-1 backdrop-blur-md sm:inline-flex sm:w-auto sm:shrink-0 sm:flex-nowrap sm:self-end"
+            className="grid w-full grid-cols-2 items-center gap-1 self-start rounded-xl border border-white/10 bg-slate-900/75 p-1 backdrop-blur-md sm:inline-flex sm:w-auto sm:shrink-0 sm:self-end"
           >
             {ROLE_ORDER.map((roleId, idx) => {
               const active = activeRole === roleId
@@ -329,7 +329,7 @@ export function StrengthsShowcase({
                   tabIndex={active ? 0 : -1}
                   onClick={() => onRoleChange(roleId)}
                   onKeyDown={(event) => handleTabKeyDown(event, idx)}
-                  className={`relative rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`relative rounded-lg px-2.5 py-2 text-center text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer sm:py-1.5 ${
                     active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >

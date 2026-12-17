@@ -721,24 +721,26 @@ export function PortfolioView() {
                 </AnimatePresence>
 
                 {/* Основные действия */}
-                <div className="relative z-10 mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <div className="relative z-10 mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2 min-[1160px]:flex min-[1160px]:flex-nowrap min-[1160px]:items-center">
                   <a
                     href={currentContent.hhResumeUrl}
                     target="_blank"
                     rel="noreferrer"
                     aria-label={currentContent.hhButtonAria}
                     title={currentContent.hhButtonAria}
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 text-xs font-extrabold text-slate-950 shadow-[0_0_24px_rgba(251,191,36,0.22)] transition duration-300 hover:bg-amber-300 sm:text-sm"
+                    className="inline-flex min-h-11 sm:min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-amber-400 px-4 xl:px-5 text-xs font-extrabold text-slate-950 shadow-[0_0_24px_rgba(251,191,36,0.22)] transition duration-300 hover:bg-amber-300 sm:text-sm"
                   >
-                    <Briefcase className="h-4 w-4" />
+                    <Briefcase className="h-4 w-4 shrink-0" />
                     {copy.hero.hhButton}
-                    <ArrowUpRight className="h-4 w-4 opacity-75" />
+                    <ArrowUpRight className="h-4 w-4 shrink-0 opacity-75" />
                   </a>
                   <button
                     type="button"
                     onClick={handleCopyHrBrief}
+                    aria-label={locale === 'ru' ? 'Скопировать бриф для HR' : 'Copy HR Brief'}
+                    title={locale === 'ru' ? 'Скопировать бриф для HR' : 'Copy HR Brief'}
                     aria-live="polite"
-                    className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-5 text-xs font-bold transition duration-300 cursor-pointer sm:text-sm ${
+                    className={`inline-flex min-h-11 sm:min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-4 xl:px-5 text-xs font-bold transition duration-300 cursor-pointer sm:text-sm ${
                       copyBriefStatus === 'copied'
                         ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 shadow-[0_0_20px_rgba(52,211,153,0.18)]'
                         : copyBriefStatus === 'error'
@@ -747,9 +749,9 @@ export function PortfolioView() {
                     }`}
                   >
                     {copyBriefStatus === 'copied' ? (
-                      <Check className="h-4 w-4 text-emerald-300" />
+                      <Check className="h-4 w-4 shrink-0 text-emerald-300" />
                     ) : (
-                      <Copy className="h-4 w-4 text-amber-300" />
+                      <Copy className="h-4 w-4 shrink-0 text-amber-300" />
                     )}
                     {copyBriefStatus === 'copied'
                       ? copy.hero.copyBriefCopied
@@ -760,17 +762,17 @@ export function PortfolioView() {
                   <a
                     href={resumeDownloadUrl}
                     download
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-5 text-xs font-bold text-slate-100 transition duration-300 hover:border-cyan-400/40 hover:bg-white/[0.09] sm:text-sm"
+                    className="inline-flex min-h-11 sm:min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/12 bg-white/[0.04] px-4 xl:px-5 text-xs font-bold text-slate-100 transition duration-300 hover:border-cyan-400/40 hover:bg-white/[0.09] sm:text-sm"
                   >
-                    <Download className="h-4 w-4 text-cyan-400" />
+                    <Download className="h-4 w-4 shrink-0 text-cyan-400" />
                     {copy.hero.pdfButton}
                   </a>
                   <a
                     href="#cases"
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-transparent px-5 text-xs font-semibold text-slate-300 transition hover:border-white/20 hover:text-white sm:text-sm"
+                    className="inline-flex min-h-11 sm:min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/[0.08] bg-transparent px-4 xl:px-5 text-xs font-semibold text-slate-300 transition hover:border-white/20 hover:text-white sm:text-sm"
                   >
                     {copy.hero.casesButton}
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4 shrink-0" />
                   </a>
                 </div>
               </SpotlightCard>
