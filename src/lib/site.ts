@@ -10,6 +10,7 @@ export const TELEGRAM_HANDLE = '@ilgizarchik'
 
 export const SOCIAL_PROFILES = [
   { label: 'TenChat', href: 'https://tenchat.ru/ilgizarchik' },
+  { label: 'Дзен', href: 'https://dzen.ru/ilgizarchik' },
   { label: 'VC.ru', href: 'https://vc.ru/id190210' },
   { label: 'GitHub', href: 'https://github.com/Ilgizarchik' },
   { label: 'Telegram', href: TELEGRAM_URL },
