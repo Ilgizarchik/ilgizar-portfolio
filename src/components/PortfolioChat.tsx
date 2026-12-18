@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, ArrowUpRight, Sparkles, X, RotateCcw } from 'lucide-react'
+import { ArrowUp, ArrowUpRight, X, RotateCcw } from 'lucide-react'
+import { AssistantMark } from './AssistantMark'
 import { CASES_DATA_BY_LOCALE } from '@/data/cases'
 import { TELEGRAM_URL, type Locale } from '@/lib/site'
 
@@ -85,15 +86,15 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
   return <>
     {!hidden && !open && <button type="button" onClick={onOpen}
       className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 flex items-center gap-2 rounded-full bg-amber-400 px-4 h-11 font-bold text-sm text-slate-950 shadow-xl hover:bg-amber-300 cursor-pointer peer-[.cookie-banner]:hidden">
-      <Sparkles size={18}/>{t('Спросить о проектах','Ask about projects')}
+      <AssistantMark size={24} inverse />{t('Спросить о проектах','Ask about projects')}
     </button>}
     <dialog ref={dialog} onCancel={onClose} onClick={e=>{if(e.target===dialog.current)onClose()}}
       aria-label={t('Ассистент Илгизара','Portfolio assistant')}
       className="ym-hide-content fixed inset-auto bottom-3 right-3 sm:right-6 sm:bottom-6 w-[min(420px,calc(100vw-24px))] max-w-none max-h-none m-0 overflow-hidden rounded-3xl border border-white/15 bg-[#0c1424] text-slate-100 shadow-2xl backdrop:bg-slate-950/55">
       <div className="flex flex-col h-[min(660px,calc(100dvh-24px))] text-sm">
-        <header className="flex gap-3 p-4 items-center border-b border-white/10">
-          <Sparkles className="text-amber-400" size={24}/>
-          <div className="flex-1"><strong className="text-base">{t('Ассистент Илгизара','Portfolio assistant')}</strong>
+        <header className="flex gap-2 sm:gap-3 px-3 sm:px-4 py-4 items-center border-b border-white/10">
+          <AssistantMark />
+          <div className="flex-1"><strong className="text-[15px] sm:text-base">{t('Ассистент Илгизара','Portfolio assistant')}</strong>
             <p className="text-xs text-slate-400">{ready?t('ИИ с поиском по проектам','AI with project search'):t('Поиск по портфолио','Portfolio search')}</p>
           </div>
           <button className="p-2 cursor-pointer" disabled={busy} aria-label={t('Начать заново','Reset')} onClick={()=>{setTurns([]);setJob(false);setDraft('')}}><RotateCcw size={17}/></button>

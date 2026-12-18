@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { CookieConsentMetrika } from '@/components/CookieConsentMetrika'
 import { PortfolioChat } from './PortfolioChat'
+import { AssistantMark } from './AssistantMark'
 import { LegalModal } from '@/components/LegalModal'
 import { StrengthsShowcase } from '@/components/StrengthsShowcase'
 import { TeamValueMatrix } from '@/components/TeamValueMatrix'
@@ -853,7 +854,7 @@ export function PortfolioView() {
                 </div>
                 <button type="button" onClick={() => setChatOpen(true)}
                   className="relative z-10 mt-4 flex items-center gap-2 text-sm font-semibold text-amber-300 hover:text-amber-200 cursor-pointer">
-                  <Bot size={19} />
+                  <AssistantMark size={23} />
                   {locale === 'ru' ? 'Спросить ассистента о проектах' : 'Ask the portfolio assistant'}
                   <ArrowUpRight size={16} />
                 </button>
