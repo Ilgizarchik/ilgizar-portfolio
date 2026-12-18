@@ -7,7 +7,7 @@ import { CASES_DATA_BY_LOCALE } from '@/data/cases'
 import { TELEGRAM_URL, type Locale } from '@/lib/site'
 
 const api = 'https://141.98.163.111:9443'
-type Turn = { q: string; text: string; ids: string[]; ai?: boolean; hybrid?: boolean; ms?: number }
+type Turn = { q: string; text: string; ids: string[]; sources?: string[]; ai?: boolean; hybrid?: boolean; ms?: number }
 
 export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
   lang: Locale; open: boolean; onOpen: () => void; onClose: () => void
@@ -114,7 +114,8 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
               className="flex gap-2 text-left items-center text-amber-300 hover:underline cursor-pointer"><ArrowUpRight className="shrink-0" size={16}/>{cases.find(c=>c.id===id)?.title}</button>)}
             {turn.text && turn.ms!==undefined && <details className="text-xs text-slate-400">
               <summary className="cursor-pointer">{turn.ai?t('Ответ ИИ','AI response'):t('Поиск без генерации','Search only')}</summary>
-              {turn.hybrid?t('Гибридный поиск','Hybrid search'):t('По ключевым словам','Keyword search')} · {turn.ms} ms · {turn.ids.length} {t('источн.','sources')}
+              {turn.hybrid?t('Гибридный поиск','Hybrid search'):t('По ключевым словам','Keyword search')} · {turn.ms} ms · {turn.ids.length + (turn.sources?.length ?? 0)} {t('источн.','sources')}
+              {turn.sources?.map(title => <p key={title} className="mt-1">{title}</p>)}
             </details>}
           </div>)}
           {job && <p>{t('Вставьте требования без имён и контактов. Подберу проекты по совпадениям в навыках.','Paste requirements without names or contact details to find matching projects.')}</p>}
