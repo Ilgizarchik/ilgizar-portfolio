@@ -175,9 +175,9 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       copyBriefFailed: 'Ошибка копирования',
       casesButton: 'Смотреть проекты',
       telemetry: [
-        { value: 'до 90%', label: 'экономии времени на ручной работе в редакции' },
-        { value: '10+', label: 'площадок для публикации' },
-        { value: '6+ лет', label: 'управления командами' },
+        { value: '< 1 мин', label: 'на публикацию новости на 10+ площадках' },
+        { value: 'до 85%', label: 'вопросов пациентов бот решал сам' },
+        { value: '≈ 2 с', label: 'на передачу заявки из чата в CRM' },
       ],
     },
     roles: {
@@ -399,9 +399,9 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       copyBriefFailed: 'Copy Failed',
       casesButton: 'View projects',
       telemetry: [
-        { value: 'Up to 90%', label: 'less manual editorial work' },
-        { value: '10+', label: 'publishing channels' },
-        { value: '6+ years', label: 'leading teams' },
+        { value: '< 1 min', label: 'to publish a story across 10+ channels' },
+        { value: 'Up to 85%', label: 'of patient questions answered by the bot' },
+        { value: '≈ 2 sec', label: 'to send a lead from chat to the CRM' },
       ],
     },
     roles: {
