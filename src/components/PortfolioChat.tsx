@@ -1,0 +1,140 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUp, ArrowUpRight, Sparkles, X, RotateCcw } from 'lucide-react'
+import { CASES_DATA_BY_LOCALE } from '@/data/cases'
+import { TELEGRAM_URL, type Locale } from '@/lib/site'
+
+const api = 'https://141.98.163.111:9443'
+type Turn = { q: string; text: string; ids: string[]; ai?: boolean; hybrid?: boolean; ms?: number }
+
+export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
+  lang: Locale; open: boolean; onOpen: () => void; onClose: () => void
+  onCase: (id: string) => void; hidden: boolean
+}) {
+  const ru = lang === 'ru'
+  const t = (a: string,b: string) => ru ? a : b
+  const dialog = useRef<HTMLDialogElement>(null)
+  const scroll = useRef<HTMLDivElement>(null)
+  const field = useRef<HTMLTextAreaElement>(null)
+  const [turns,setTurns] = useState<Turn[]>([])
+  const [busy,setBusy] = useState(false)
+  const [job,setJob] = useState(false)
+  const [draft,setDraft] = useState('')
+  const [ready,setReady] = useState(false)
+  const cases = CASES_DATA_BY_LOCALE[lang]
+
+  useEffect(() => {
+    if (!open) return
+    const el = dialog.current!
+    el.showModal()
+    const old = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    fetch(api+'/health',{cache:'no-store',signal:AbortSignal.timeout(6000)})
+      .then(r=>r.json()).then(data=>setReady(data.generationConfigured)).catch(()=>setReady(false))
+    return () => { el.close(); document.body.style.overflow = old }
+  },[open])
+  useEffect(()=>{
+    const el = scroll.current
+    if (el) el.scrollTop = el.scrollHeight
+  },[turns,open,job])
+
+  async function ask(value: string) {
+    const q = value.trim()
+    if (!q || busy) return
+    const turn: Turn = { q, text:'', ids:[] }
+    const before = turns.slice(-9)
+    const update = () => setTurns([...before,{...turn}])
+    setBusy(true)
+    setDraft('')
+    setJob(false)
+    update()
+    try {
+      const r = await fetch(api+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({q,lang,job,previous:before.at(-1)?.ids[0]}),signal:AbortSignal.timeout(55000)})
+      if (r.status===429) {
+        turn.text=t('Лимит запросов исчерпан. Попробуйте позже или напишите в Telegram.','Limit reached. Try later or contact Ilgizar on Telegram.')
+        return
+      }
+      if (!r.ok || !r.body) throw Error()
+      const reader = r.body.pipeThrough(new TextDecoderStream()).getReader()
+      let pending = ''
+      while (true) {
+        const {done,value} = await reader.read()
+        if (done) break
+        pending += value
+        const parts = pending.split('\n\n')
+        pending = parts.pop()!
+        for (const part of parts) {
+          if (!part.startsWith('data: ')) continue
+          const {text,...meta} = JSON.parse(part.slice(6))
+          Object.assign(turn,meta)
+          turn.text += text || ''
+          update()
+        }
+      }
+      if (!turn.text) throw Error()
+    } catch {
+      turn.text += t('\nСвязь прервалась. Можно открыть проекты ниже или написать в Telegram.','\nConnection lost. Browse the projects below or contact Ilgizar on Telegram.')
+      if (!turn.ids.length) turn.ids = cases.map(c=>c.id)
+    } finally { update(); setBusy(false) }
+  }
+
+  const prompts = ru ? ['Где Илгизар применял RAG?', 'Как связал чат с CRM?', 'Как устроен этот ассистент?'] :
+    ['Where did Ilgizar use RAG?', 'How did he integrate CRM?', 'How does this assistant work?']
+  return <>
+    {!hidden && !open && <button type="button" onClick={onOpen}
+      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 flex items-center gap-2 rounded-full bg-amber-400 px-4 h-11 font-bold text-sm text-slate-950 shadow-xl hover:bg-amber-300 cursor-pointer peer-[.cookie-banner]:hidden">
+      <Sparkles size={18}/>{t('Спросить о проектах','Ask about projects')}
+    </button>}
+    <dialog ref={dialog} onCancel={onClose} onClick={e=>{if(e.target===dialog.current)onClose()}}
+      aria-label={t('Ассистент Илгизара','Portfolio assistant')}
+      className="ym-hide-content fixed inset-auto bottom-3 right-3 sm:right-6 sm:bottom-6 w-[min(420px,calc(100vw-24px))] max-w-none max-h-none m-0 overflow-hidden rounded-3xl border border-white/15 bg-[#0c1424] text-slate-100 shadow-2xl backdrop:bg-slate-950/55">
+      <div className="flex flex-col h-[min(660px,calc(100dvh-24px))] text-sm">
+        <header className="flex gap-3 p-4 items-center border-b border-white/10">
+          <Sparkles className="text-amber-400" size={24}/>
+          <div className="flex-1"><strong className="text-base">{t('Ассистент Илгизара','Portfolio assistant')}</strong>
+            <p className="text-xs text-slate-400">{ready?t('ИИ с поиском по проектам','AI with project search'):t('Поиск по портфолио','Portfolio search')}</p>
+          </div>
+          <button className="p-2 cursor-pointer" disabled={busy} aria-label={t('Начать заново','Reset')} onClick={()=>{setTurns([]);setJob(false);setDraft('')}}><RotateCcw size={17}/></button>
+          <button className="p-2 cursor-pointer" aria-label={t('Закрыть чат','Close chat')} onClick={onClose}><X size={21}/></button>
+        </header>
+        <div ref={scroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 space-y-4 leading-relaxed">
+          {!turns.length && !job && <>
+            <h2 className="text-2xl leading-tight font-semibold tracking-tight">{t('Что хотите узнать об Илгизаре?','What would you like to know about Ilgizar?')}</h2>
+            <p className="text-slate-300">{t('Помогу найти подходящий проект и покажу, какие технологии в нём использованы.','Find a relevant project and explore the technologies behind it.')}</p>
+            <div className="grid gap-2">{prompts.map(q=><button key={q} onClick={()=>ask(q)}
+              className="flex text-left items-center justify-between p-3 rounded-xl border border-white/15 hover:border-amber-400/70 cursor-pointer">{q}<ArrowUpRight size={17} className="text-amber-300"/></button>)}</div>
+          </>}
+          {turns.map((turn,i)=><div key={i} className="space-y-3 break-words">
+            <p className="ml-auto w-fit max-w-[90%] max-h-32 overflow-auto rounded-2xl rounded-br-sm bg-white/10 px-4 py-2">{turn.q}</p>
+            <p className="whitespace-pre-line">{turn.text || t('Ищу в проектах…','Searching…')}</p>
+            {turn.text && turn.ids.map(id=><button key={id} onClick={()=>{onClose();onCase(id)}}
+              className="flex gap-2 text-left items-center text-amber-300 hover:underline cursor-pointer"><ArrowUpRight className="shrink-0" size={16}/>{cases.find(c=>c.id===id)?.title}</button>)}
+            {turn.text && turn.ms!==undefined && <details className="text-xs text-slate-400">
+              <summary className="cursor-pointer">{turn.ai?t('Ответ ИИ','AI response'):t('Поиск без генерации','Search only')}</summary>
+              {turn.hybrid?t('Гибридный поиск','Hybrid search'):t('По ключевым словам','Keyword search')} · {turn.ms} ms · {turn.ids.length} {t('источн.','sources')}
+            </details>}
+          </div>)}
+          {job && <p>{t('Вставьте требования без имён и контактов. Подберу проекты по совпадениям в навыках.','Paste requirements without names or contact details to find matching projects.')}</p>}
+        </div>
+        <form className="p-4 border-t border-white/10 space-y-3" onSubmit={e=>{e.preventDefault();ask(draft)}}>
+          <div className="flex justify-between gap-2 text-xs font-medium">
+            <button type="button" disabled={busy} className="cursor-pointer text-amber-300" onClick={()=>{setJob(!job);setDraft('');field.current?.focus()}}>
+              {job?t('Вернуться к вопросу','Ask a question'):t('Подобрать кейсы по вакансии','Match a job description')}
+            </button>
+            <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="text-cyan-300">Telegram ↗</a>
+          </div>
+          <div className="flex items-end rounded-xl bg-slate-950/70 border border-white/15 p-2 focus-within:border-amber-400">
+            <textarea ref={field} rows={job?4:2} maxLength={job?5000:800} value={draft} onChange={e=>setDraft(e.target.value)}
+              placeholder={job?t('Требования вакансии','Job requirements'):t('Ваш вопрос…','Your question…')}
+              onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&!job){e.preventDefault();ask(draft)}}}
+              className="ym-disable-keys resize-none flex-1 min-w-0 p-1 bg-transparent outline-none text-base"/>
+            <button aria-label={t('Отправить','Send')} disabled={busy||!draft.trim()} className="rounded-lg p-2 bg-amber-400 text-slate-950 cursor-pointer disabled:opacity-40"><ArrowUp size={19}/></button>
+          </div>
+          <p className="text-[11px] leading-snug text-slate-400">{t('Запрос обрабатывает сервер и, при подключении, OpenAI. Не вводите личные или закрытые данные.','Requests go to the server and, when connected, OpenAI. Omit private information.')}</p>
+        </form>
+      </div>
+    </dialog>
+  </>
+}

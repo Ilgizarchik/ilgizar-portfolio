@@ -25,6 +25,7 @@ import {
   Workflow,
 } from 'lucide-react'
 import { CookieConsentMetrika } from '@/components/CookieConsentMetrika'
+import { PortfolioChat } from './PortfolioChat'
 import { LegalModal } from '@/components/LegalModal'
 import { StrengthsShowcase } from '@/components/StrengthsShowcase'
 import { TeamValueMatrix } from '@/components/TeamValueMatrix'
@@ -176,6 +177,7 @@ function scrollToSection(event: React.MouseEvent<HTMLAnchorElement>) {
 }
 
 export function PortfolioView() {
+  const [chatOpen, setChatOpen] = useState(false)
   const [locale, setLocale] = useState<Locale>('ru')
   const [activeRole, setActiveRole] = useState<RoleType>(DEFAULT_ROLE)
   const [copyBriefStatus, setCopyBriefStatus] = useState<'idle' | 'copied' | 'error'>('idle')
@@ -849,6 +851,12 @@ export function PortfolioView() {
                     <ArrowRight className="h-4 w-4 shrink-0" />
                   </a>
                 </div>
+                <button type="button" onClick={() => setChatOpen(true)}
+                  className="relative z-10 mt-4 flex items-center gap-2 text-sm font-semibold text-amber-300 hover:text-amber-200 cursor-pointer">
+                  <Bot size={19} />
+                  {locale === 'ru' ? 'Спросить ассистента о проектах' : 'Ask the portfolio assistant'}
+                  <ArrowUpRight size={16} />
+                </button>
               </SpotlightCard>
 
               <ul className="mt-7 grid gap-3 border-y border-white/15 py-5 sm:mt-8 sm:py-6 md:flex md:items-center md:justify-between lg:mt-[18px] lg:py-4">
@@ -1280,13 +1288,16 @@ export function PortfolioView() {
           locale={locale}
         />
 
-        {showBackToTop && selectedCaseId === null && !activeModal && (
+        <PortfolioChat key={locale} lang={locale} open={chatOpen}
+          onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)}
+          onCase={setSelectedCaseId} hidden={!!selectedCaseId || !!activeModal || cookieSettingsOpen} />
+        {showBackToTop && selectedCaseId === null && !activeModal && !chatOpen && (
           <a
             href="/"
             onClick={scrollToSection}
             aria-label={locale === 'ru' ? 'Наверх' : 'Back to top'}
             title={locale === 'ru' ? 'Наверх' : 'Back to top'}
-            className="fixed right-4 bottom-4 z-30 grid size-11 place-items-center rounded-full border border-amber-400/40 bg-slate-950/95 text-amber-400 shadow-lg transition-colors hover:bg-amber-400 hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-amber-400 sm:right-6 sm:bottom-6 peer-[.cookie-banner]:hidden"
+            className="fixed right-4 bottom-18 z-30 grid size-11 place-items-center rounded-full border border-amber-400/40 bg-slate-950/95 text-amber-400 shadow-lg transition-colors hover:bg-amber-400 hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-amber-400 sm:right-6 sm:bottom-20 peer-[.cookie-banner]:hidden"
           >
             <ArrowUp className="size-5" aria-hidden="true" />
           </a>
