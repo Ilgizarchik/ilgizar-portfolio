@@ -177,7 +177,6 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
               className="ym-disable-keys resize-none flex-1 min-w-0 p-1 bg-transparent outline-none text-base"/>
             <button aria-label={t('Отправить','Send')} disabled={busy||!draft.trim()} className="rounded-lg p-2 bg-amber-400 text-slate-950 cursor-pointer disabled:opacity-40"><ArrowUp size={19}/></button>
           </div>
-          <p className="text-[11px] leading-snug text-slate-400">{t('Сервер и OpenAI получают вопрос и часть переписки. Не вводите личные или закрытые данные.','The server and OpenAI receive your question and some chat history. Omit private information.')}</p>
         </form>
       </div>
     </dialog>
