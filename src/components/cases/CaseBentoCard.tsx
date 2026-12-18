@@ -2,11 +2,12 @@
 
 import React from 'react'
 import { motion } from 'framer-motion'
-import { ArrowUpRight, Sparkles } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Sparkles } from 'lucide-react'
 import type { CaseStudy } from '@/data/cases'
 import type { Locale } from '@/lib/site'
 import { SpotlightCard } from '@/components/ui/MotionPrimitives'
 import { CaseVisualPreview } from './CaseVisualPreview'
+import styles from './CaseBentoCard.module.css'
 import { TechBadge } from './TechBadge'
 
 interface CaseBentoCardProps {
@@ -25,26 +26,23 @@ const CARD_COPY: Record<
     openAriaPrefix: string
     flagshipBadge: string
     beforeLabel: string
-    afterAiLabel: string
-    afterArchLabel: string
+    afterLabel: string
     ctaLabel: string
   }
 > = {
   ru: {
-    openAriaPrefix: 'Открыть кейс:',
-    flagshipBadge: 'Флагман · Коммерческая поставка',
-    beforeLabel: 'До: ',
-    afterAiLabel: 'После ИИ: ',
-    afterArchLabel: 'После: ',
-    ctaLabel: 'Разбор и анимация',
+    openAriaPrefix: 'Открыть проект:',
+    flagshipBadge: 'Проект для заказчика',
+    beforeLabel: 'Было',
+    afterLabel: 'Стало',
+    ctaLabel: 'Как это работает',
   },
   en: {
     openAriaPrefix: 'Open case study:',
-    flagshipBadge: 'Flagship · Commercial Delivery',
-    beforeLabel: 'Before: ',
-    afterAiLabel: 'With AI: ',
-    afterArchLabel: 'After: ',
-    ctaLabel: 'Details & Animation',
+    flagshipBadge: 'Client project',
+    beforeLabel: 'Before',
+    afterLabel: 'After',
+    ctaLabel: 'How it works',
   },
 }
 
@@ -58,15 +56,14 @@ export function CaseBentoCard({
   locale = 'ru',
 }: CaseBentoCardProps) {
   const copy = CARD_COPY[locale]
-  const isAiCase = (project.comparisonType ?? 'ai') === 'ai'
-  const visibleTechs = project.technologies.slice(0, featured ? 6 : 4)
+  const visibleTechs = project.technologies.slice(0, featured ? 6 : 3)
   const hiddenTechCount = Math.max(0, project.technologies.length - visibleTechs.length)
 
   return (
     <motion.article
       layout="position"
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className={featured ? 'md:col-span-2' : 'md:col-span-1'}
+      className={`${styles.article} ${featured ? 'md:col-span-2' : 'md:col-span-1'}`}
     >
       <SpotlightCard
         role="button"
@@ -80,7 +77,7 @@ export function CaseBentoCard({
           }
         }}
         spotlightColor={spotlightColor}
-        className={`group flex h-full flex-col overflow-hidden rounded-2xl border bg-slate-900/80 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 ${
+        className={`group ${styles.card} overflow-hidden rounded-2xl border bg-slate-900/80 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 ${
           featured
             ? 'border-amber-400/25 hover:border-amber-400/45'
             : 'border-white/[0.08] hover:border-white/20'
@@ -128,14 +125,14 @@ export function CaseBentoCard({
                 {project.heroMetric.label}
               </div>
             </div>
-            <span className="shrink-0 rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 backdrop-blur-md">
+            <span className="shrink-0 max-w-[42%] text-center rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 backdrop-blur-md">
               {project.heroMetric.deltaBadge}
             </span>
           </div>
         </div>
 
         {/* Тело карточки */}
-        <div className="relative z-10 flex flex-1 flex-col p-5 sm:p-6">
+        <div className={`relative z-10 p-5 sm:p-6 ${styles.body}`}>
           <div className="flex items-start justify-between gap-3">
             <h3 className="font-display text-lg sm:text-xl font-semibold text-slate-50 leading-snug transition-colors group-hover:text-amber-300">
               {project.title}
@@ -149,48 +146,21 @@ export function CaseBentoCard({
             {project.roleSummary}
           </p>
 
-          {/* Мини-блок «До -> После» прямо на карточке с анимацией при скролле */}
-          <div className="mt-4 rounded-xl border border-white/[0.07] bg-slate-950/85 p-3.5">
-            <div className="flex items-start justify-between gap-2 text-xs leading-snug">
-              <div className="flex items-start gap-1.5 text-slate-300">
-                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-400/75" />
-                <span>
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-slate-400">{copy.beforeLabel}</span>
-                  {project.heroMetric.beforeShort}
-                </span>
-              </div>
+          <dl className={styles.compare}>
+            <div className={styles.before}>
+              <dt>{copy.beforeLabel}</dt>
+              <dd>{project.heroMetric.beforeShort}</dd>
             </div>
-
-            {/* Единая шкала: полупрозрачный след «До» + анимированная полоса «После» */}
-            <div className="relative mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-800/90 border border-white/[0.04]">
-              <div
-                aria-hidden="true"
-                className="absolute inset-y-0 left-0 rounded-full bg-rose-400/20 border-r border-dashed border-rose-400/55"
-                style={{ width: `${project.heroMetric.beforeBar}%` }}
-              />
-              <motion.div
-                initial={{ width: `${project.heroMetric.beforeBar}%` }}
-                whileInView={{ width: `${project.heroMetric.afterBar}%` }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                className={`relative h-full overflow-hidden rounded-full bg-gradient-to-r ${project.accentColor}`}
-              />
+            <div className={styles.after}>
+              <ArrowRight aria-hidden="true" size={15} className={styles.arrow} />
+              <dt>{copy.afterLabel}</dt>
+              <dd>{project.heroMetric.afterShort}</dd>
             </div>
-
-            <div className="mt-2 flex items-start gap-1.5 text-[13px] font-medium text-emerald-100 leading-snug">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
-              <span>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-emerald-300">
-                  {isAiCase ? copy.afterAiLabel : copy.afterArchLabel}
-                </span>
-                {project.heroMetric.afterShort}
-              </span>
-            </div>
-          </div>
+          </dl>
 
           {/* Технологии и кнопка разбора */}
-          <div className="mt-auto pt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-white/[0.06]">
-            <div className="flex flex-wrap gap-1.5">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-start gap-1.5 self-start">
               {visibleTechs.map((tech) => (
                 <TechBadge key={tech} technology={tech} compact />
               ))}
@@ -201,7 +171,7 @@ export function CaseBentoCard({
               )}
             </div>
 
-            <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-semibold tracking-[0.02em] text-slate-300 transition-colors group-hover:text-amber-300">
+            <span className="ml-auto self-end inline-flex shrink-0 items-center gap-1 text-xs font-semibold tracking-[0.02em] text-slate-300 transition-colors group-hover:text-amber-300">
               {copy.ctaLabel}
               <ArrowUpRight className="h-3.5 w-3.5" />
             </span>

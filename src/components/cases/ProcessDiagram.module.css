@@ -1,0 +1,29 @@
+.playing .step {
+  animation: step-in 400ms ease-out both;
+}
+
+.playing .line {
+  stroke-dasharray: 1;
+  animation: draw 550ms ease-in-out both;
+}
+
+.playing .target {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: confirm 280ms ease-out both;
+}
+
+@keyframes step-in {
+  from { opacity: .3; transform: translateX(-3px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes confirm {
+  from { opacity: .2; transform: scale(.8); }
+  to { opacity: 1; transform: scale(1); }
+}

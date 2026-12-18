@@ -23,19 +23,19 @@ const NOT_FOUND_COPY: Record<
   }
 > = {
   ru: {
-    documentTitle: '404 — Страница не найдена | Илгизар Мухамадиев',
+    documentTitle: '404 | Страница не найдена | Илгизар Мухамадиев',
     brand: 'Илгизар Мухамадиев',
-    eyebrow: 'HTTP 404 · МАРШРУТ НЕ НАЙДЕН',
+    eyebrow: 'Ошибка 404',
     title: 'Страница не найдена',
     description:
-      'Похоже, ссылка устарела или в адресе есть опечатка. Все актуальные кейсы, стек и контакты доступны на главной странице портфолио.',
+      'Похоже, ссылка устарела или в адресе есть опечатка. Проекты и контакты есть на главной странице.',
     homeBtn: 'На главную',
     backBtn: 'Вернуться назад',
-    casesLink: 'Кейсы и эффект ИИ',
+    casesLink: 'Проекты',
     stackLink: 'Стек технологий',
   },
   en: {
-    documentTitle: '404 — Page Not Found | Ilgizar Mukhamadiev',
+    documentTitle: '404 | Page Not Found | Ilgizar Mukhamadiev',
     brand: 'Ilgizar Mukhamadiev',
     eyebrow: 'HTTP 404 · ROUTE NOT FOUND',
     title: 'Page not found',

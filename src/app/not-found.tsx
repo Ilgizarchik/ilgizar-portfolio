@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { NotFoundView } from '@/components/NotFoundView'
 
 export const metadata: Metadata = {
-  title: '404 — Страница не найдена | Илгизар Мухамадиев',
+  title: '404 | Страница не найдена | Илгизар Мухамадиев',
   robots: {
     index: false,
     follow: false,

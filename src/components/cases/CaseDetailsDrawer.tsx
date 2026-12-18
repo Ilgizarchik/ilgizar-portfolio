@@ -34,27 +34,27 @@ const DRAWER_COPY: Record<
 > = {
   ru: {
     closeLabel: 'Закрыть',
-    problem: 'Задача и контекст',
-    solution: 'Что собрано в системе',
-    results: 'Ключевые показатели',
-    tech: 'Технологический стек',
-    architecture: 'Архитектура и инженерные решения',
-    ctaTitle: 'Хотите разобрать этот кейс на собеседовании?',
+    problem: 'Задача',
+    solution: 'Что я сделал',
+    results: 'Результаты',
+    tech: 'Технологии',
+    architecture: 'Как устроен сервис',
+    ctaTitle: 'Обсудим проект?',
     ctaText:
-      'Покажу схемы архитектуры, структуру БД и ключевые узлы кода на созвоне. При необходимости подниму рабочий прототип на демо-стенде к встрече.',
+      'Могу показать схему базы данных и разобрать код на встрече. Если хотите увидеть демо, напишите заранее.',
     telegram: 'Написать в Telegram',
     email: 'Написать на почту',
   },
   en: {
     closeLabel: 'Close',
     problem: 'Problem & Context',
-    solution: 'System Implementation',
+    solution: 'What I built',
     results: 'Key Metrics',
     tech: 'Tech Stack',
-    architecture: 'Architecture & Engineering Decisions',
-    ctaTitle: 'Want to review this case live on an interview call?',
+    architecture: 'How it works',
+    ctaTitle: 'Interested in this project?',
     ctaText:
-      'I can walk through architecture diagrams, DB schemas, and key runtime modules on our call, or spin up a live demo environment beforehand.',
+      'I can walk you through the database and code. Let me know in advance if you would like a demo.',
     telegram: 'Message on Telegram',
     email: 'Send Email',
   },
@@ -265,7 +265,7 @@ export function CaseDetailsDrawer({
               {/* Интерактивный блок «До и После внедрения ИИ» + «Схема контура» */}
               <BeforeAfterShowcase caseData={caseData} locale={locale} />
 
-              {/* Задача и контекст */}
+              {/* Задача */}
               <motion.section
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -292,27 +292,23 @@ export function CaseDetailsDrawer({
                 </div>
                 <ul className="space-y-3">
                   {caseData.solution.map((item, idx) => {
-                    const [headline, ...rest] = item.split(': ')
                     return (
                       <motion.li
-                        key={headline}
+                        key={item}
                         initial={{ opacity: 0, x: -8 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 0.3, delay: 0.18 + idx * 0.06 }}
                         className="flex items-start gap-3.5 rounded-2xl border border-white/[0.08] bg-slate-900/55 p-4 sm:p-5"
                       >
                         <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-emerald-400" />
-                        <div className="text-[15px] leading-relaxed">
-                          <strong className="mb-1 block font-semibold text-slate-50">{headline}</strong>
-                          <span className="text-slate-200">{rest.join(': ')}</span>
-                        </div>
+                        <span className="text-[15px] leading-relaxed text-slate-200">{item}</span>
                       </motion.li>
                     )
                   })}
                 </ul>
               </motion.section>
 
-              {/* Технологический стек и архитектура */}
+              {/* Технологии и архитектура */}
               <section className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-950/90 p-5 sm:p-6 linear-specular">
                 <div className="pointer-events-none absolute top-2 right-2 opacity-[0.04]">
                   <Server className="h-32 w-32" />

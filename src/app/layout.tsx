@@ -25,9 +25,9 @@ const monoFont = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title:
-    'Мухамадиев Илгизар Булатович (Илгизар Мухамадиев) | AI-интегратор и AI-разработчик (Product Builder)',
+    'Илгизар Мухамадиев | AI-интегратор и разработчик',
   description:
-    'Официальное портфолио: Мухамадиев Илгизар Булатович — AI-интегратор и AI-разработчик (AI-first, Product Builder). RAG-контуры, мультиагентные системы, веб-приложения и SaaS, API и CRM-интеграции, PostgreSQL/Supabase, Docker, автотесты.',
+    'Портфолио Илгизара Мухамадиева. Как я автоматизировал публикацию новостей, запись в клинику и приём заявок в CRM.',
   applicationName: SITE_NAME,
   robots: {
     index: true,
@@ -42,23 +42,23 @@ export const metadata: Metadata = {
     locale: 'ru_RU',
     url: `${SITE_URL}/portfolio/`,
     siteName: SITE_NAME,
-    title: 'Мухамадиев Илгизар Булатович | AI-интегратор и AI-разработчик (Product Builder)',
+    title: 'Илгизар Мухамадиев | AI-интегратор и разработчик',
     description:
-      'Коммерческие кейсы и инженерный подход: AI-интеграция и автоматизация бизнес-процессов, Spec-Driven AI-разработка веб-приложений, SaaS и ИИ-агентов.',
+      'Портфолио Илгизара Мухамадиева. Как я автоматизировал публикацию новостей, запись в клинику и приём заявок в CRM.',
     images: [
       {
         url: '/ilgizar-hero.jpg',
         width: 980,
         height: 1280,
-        alt: 'Мухамадиев Илгизар Булатович — AI-интегратор и AI-разработчик (Product Builder)',
+        alt: 'Илгизар Мухамадиев | AI-интегратор и разработчик',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Мухамадиев Илгизар Булатович | AI-интегратор и AI-разработчик (Product Builder)',
+    title: 'Илгизар Мухамадиев | AI-интегратор и разработчик',
     description:
-      'Коммерческие кейсы и инженерный подход: AI-интеграция и автоматизация бизнес-процессов, Spec-Driven AI-разработка веб-приложений, SaaS и ИИ-агентов.',
+      'Портфолио Илгизара Мухамадиева. Как я автоматизировал публикацию новостей, запись в клинику и приём заявок в CRM.',
     images: ['/ilgizar-hero.jpg'],
   },
   icons: {
@@ -76,7 +76,7 @@ const PERSON_JSON_LD = {
   url: `${SITE_URL}/portfolio/`,
   image: `${SITE_URL}/ilgizar-portfolio-photo.webp`,
   jobTitle:
-    'AI-интегратор / Специалист по внедрению ИИ и автоматизации, Вайбкодер / AI-разработчик (Product Builder)',
+    'AI-интегратор и разработчик',
   email: `mailto:${CONTACT_EMAIL}`,
   address: {
     '@type': 'PostalAddress',

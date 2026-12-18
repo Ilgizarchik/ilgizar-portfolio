@@ -12,6 +12,7 @@ interface TechItem {
   name: string
   tier: TierType
   cases: string[]
+  note?: string
 }
 
 interface TechCategory {
@@ -24,18 +25,18 @@ interface TechCategory {
 const CASE_LABELS_BY_LOCALE: Record<Locale, Record<string, string>> = {
   ru: {
     ainews: 'AI News Control Center',
-    medbot: 'AI-Регистратура',
-    'sales-agent': 'Мультиагентный конвейер',
+    medbot: 'Бот для клиники',
+    'sales-agent': 'Помощник для фриланса',
     'saas-hub': 'Central Automation Hub',
-    'urfirma-ai': 'Legal AI Consultant',
+    'urfirma-ai': 'Чат юридической компании',
     drevo: 'Genealogy Viz Platform',
   },
   en: {
     ainews: 'AI News Control Center',
     medbot: 'AI Receptionist',
-    'sales-agent': 'Multi-Agent Pipeline',
+    'sales-agent': 'Proposal assistant',
     'saas-hub': 'Central Automation Hub',
-    'urfirma-ai': 'Legal AI Consultant',
+    'urfirma-ai': 'Law firm chat',
     drevo: 'Genealogy Viz Platform',
   },
 }
@@ -45,24 +46,26 @@ const TECH_CATEGORIES_BY_LOCALE: Record<Locale, TechCategory[]> = {
   ru: [
     {
       code: '01',
-      title: 'Архитектура, ТЗ и Контроль ИИ',
+      title: 'Проектирование и тестирование',
       dotClass: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]',
       items: [
         { name: 'ТЗ и контракты API', tier: 'core', cases: ['ainews', 'saas-hub'] },
-        { name: 'Spec-Driven (Antigravity, Codex)', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'drevo'] },
-        { name: 'RAG-контуры', tier: 'core', cases: ['ainews', 'sales-agent', 'urfirma-ai'] },
-        { name: 'Human-in-the-Loop', tier: 'core', cases: ['ainews', 'sales-agent'] },
-        { name: 'Автотесты и UAT', tier: 'core', cases: ['ainews', 'medbot'] },
+        { name: 'Antigravity', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'drevo'] },
+        { name: 'Codex', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'drevo'] },
+        { name: 'Поиск по документам (RAG)', tier: 'core', cases: ['ainews', 'sales-agent', 'urfirma-ai'] },
+        { name: 'Проверка человеком', tier: 'core', cases: ['ainews', 'sales-agent'] },
+        { name: 'Автотесты и приёмка', tier: 'core', cases: ['ainews', 'medbot'] },
         { name: 'Схемы процессов (BPMN)', tier: 'core', cases: ['medbot', 'urfirma-ai'] },
       ],
     },
     {
       code: '02',
-      title: 'AI и Оркестрация',
+      title: 'Модели и ИИ-агенты',
       dotClass: 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]',
       items: [
         { name: 'LLM API / OpenRouter', tier: 'core', cases: ['ainews', 'medbot', 'urfirma-ai'] },
-        { name: 'Prompt Engineering', tier: 'core', cases: ['ainews', 'sales-agent', 'urfirma-ai'] },
+        { name: 'Настройка промптов', tier: 'core', cases: ['ainews', 'sales-agent', 'urfirma-ai'] },
+        { name: 'OpenAI Dots', tier: 'ai-assisted', cases: [], note: 'Фоновые задачи при разработке' },
         { name: 'LangGraph', tier: 'ai-assisted', cases: ['sales-agent'] },
         { name: 'Pydantic AI', tier: 'ai-assisted', cases: ['sales-agent'] },
         { name: 'pgvector', tier: 'ai-assisted', cases: ['ainews', 'sales-agent'] },
@@ -71,7 +74,7 @@ const TECH_CATEGORIES_BY_LOCALE: Record<Locale, TechCategory[]> = {
     },
     {
       code: '03',
-      title: 'Интеграции и Автоматизация',
+      title: 'Интеграции и автоматизация',
       dotClass: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]',
       items: [
         { name: 'n8n', tier: 'core', cases: ['medbot'] },
@@ -84,7 +87,7 @@ const TECH_CATEGORIES_BY_LOCALE: Record<Locale, TechCategory[]> = {
     },
     {
       code: '04',
-      title: 'Веб, БД и Инфраструктура',
+      title: 'Веб-разработка, базы данных и серверы',
       dotClass: 'bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.8)]',
       items: [
         {
@@ -107,7 +110,8 @@ const TECH_CATEGORIES_BY_LOCALE: Record<Locale, TechCategory[]> = {
       dotClass: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]',
       items: [
         { name: 'Tech Specs & API Contracts', tier: 'core', cases: ['ainews', 'saas-hub'] },
-        { name: 'Spec-Driven (Antigravity, Codex)', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'drevo'] },
+        { name: 'Antigravity', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'drevo'] },
+        { name: 'Codex', tier: 'ai-assisted', cases: ['ainews', 'saas-hub', 'drevo'] },
         { name: 'RAG Loops', tier: 'core', cases: ['ainews', 'sales-agent', 'urfirma-ai'] },
         { name: 'Human-in-the-Loop', tier: 'core', cases: ['ainews', 'sales-agent'] },
         { name: 'Autotests & UAT', tier: 'core', cases: ['ainews', 'medbot'] },
@@ -121,6 +125,7 @@ const TECH_CATEGORIES_BY_LOCALE: Record<Locale, TechCategory[]> = {
       items: [
         { name: 'LLM API / OpenRouter', tier: 'core', cases: ['ainews', 'medbot', 'urfirma-ai'] },
         { name: 'Prompt Engineering', tier: 'core', cases: ['ainews', 'sales-agent', 'urfirma-ai'] },
+        { name: 'OpenAI Dots', tier: 'ai-assisted', cases: [], note: 'Always-on autonomous agents in current AI workflow' },
         { name: 'LangGraph', tier: 'ai-assisted', cases: ['sales-agent'] },
         { name: 'Pydantic AI', tier: 'ai-assisted', cases: ['sales-agent'] },
         { name: 'pgvector', tier: 'ai-assisted', cases: ['ainews', 'sales-agent'] },
@@ -160,6 +165,15 @@ const TECH_CATEGORIES_BY_LOCALE: Record<Locale, TechCategory[]> = {
   ],
 }
 
+function pluralizeRuTech(count: number): string {
+  const mod100 = count % 100
+  const mod10 = count % 10
+  if (mod100 >= 11 && mod100 <= 14) return 'ТЕХНОЛОГИЙ'
+  if (mod10 === 1) return 'ТЕХНОЛОГИЯ'
+  if (mod10 >= 2 && mod10 <= 4) return 'ТЕХНОЛОГИИ'
+  return 'ТЕХНОЛОГИЙ'
+}
+
 const TOTAL_COUNT = TECH_CATEGORIES_BY_LOCALE.ru.flatMap((c) => c.items).length
 const CORE_COUNT = TECH_CATEGORIES_BY_LOCALE.ru
   .flatMap((c) => c.items)
@@ -185,24 +199,24 @@ const STACK_COPY: Record<
   }
 > = {
   ru: {
-    headerBadge: `МАТРИЦА СТЕКА · ${TOTAL_COUNT} ТЕХНОЛОГИИ`,
+    headerBadge: `${TOTAL_COUNT} ${pluralizeRuTech(TOTAL_COUNT)}`,
     tablistAria: 'Фильтр стека по уровню владения',
     filterTabs: [
       { id: 'all', label: `Весь стек (${TOTAL_COUNT})`, shortLabel: `Все (${TOTAL_COUNT})` },
-      { id: 'core', label: `Основной · сам (${CORE_COUNT})`, shortLabel: `Сам (${CORE_COUNT})` },
-      { id: 'ai-assisted', label: `Сборка с ИИ (${ASSISTED_COUNT})`, shortLabel: `С ИИ (${ASSISTED_COUNT})` },
+      { id: 'core', label: `Самостоятельно (${CORE_COUNT})`, shortLabel: `Сам (${CORE_COUNT})` },
+      { id: 'ai-assisted', label: `С помощью ИИ (${ASSISTED_COUNT})`, shortLabel: `С ИИ (${ASSISTED_COUNT})` },
     ],
-    tierCoreBadge: 'Основной · делаю сам',
-    tierAssistedBadge: 'Сборка с ИИ',
-    usedInCases: 'используется в кейсах:',
-    legendCoreLabel: 'Основной стек:',
-    legendCoreText: 'проектирую и защищаю сам',
-    legendAssistedLabel: 'Сборка с ИИ:',
-    legendAssistedText: 'собираю с ИИ, тестирую и контролирую архитектуру',
-    legendHint: 'Нажмите на технологию -> кейс',
+    tierCoreBadge: 'Самостоятельно',
+    tierAssistedBadge: 'С помощью ИИ',
+    usedInCases: 'Проекты',
+    legendCoreLabel: 'Самостоятельно',
+    legendCoreText: 'выбираю подход и проектирую решение.',
+    legendAssistedLabel: 'С помощью ИИ',
+    legendAssistedText: 'пишу код. Сам проверяю изменения и тестирую сервис.',
+    legendHint: 'Выберите проект, чтобы открыть его',
   },
   en: {
-    headerBadge: `TECH MATRIX · ${TOTAL_COUNT} CAPABILITIES`,
+    headerBadge: `${TOTAL_COUNT} TOOLS`,
     tablistAria: 'Filter tech stack by mastery tier',
     filterTabs: [
       { id: 'all', label: `Full Stack (${TOTAL_COUNT})`, shortLabel: `All (${TOTAL_COUNT})` },
@@ -213,10 +227,10 @@ const STACK_COPY: Record<
     tierAssistedBadge: 'AI-assisted build',
     usedInCases: 'used in case studies:',
     legendCoreLabel: 'Core stack:',
-    legendCoreText: 'architected & defended personally',
+    legendCoreText: 'I design the solution myself.',
     legendAssistedLabel: 'AI-assisted:',
-    legendAssistedText: 'built with AI tools, tested & governed end-to-end',
-    legendHint: 'Click a capability -> case',
+    legendAssistedText: 'I use AI to write code and review and test the changes myself.',
+    legendHint: 'Select a project for details',
   },
 }
 
@@ -391,24 +405,30 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
                 >
                   {activeTech.tier === 'core' ? copy.tierCoreBadge : copy.tierAssistedBadge}
                 </span>
-                <span className="text-slate-300">{copy.usedInCases}</span>
+                {activeTech.cases.length > 0 && (
+                  <span className="text-slate-300">{copy.usedInCases}</span>
+                )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                {activeTech.cases.map((caseId) => (
-                  <button
-                    key={caseId}
-                    type="button"
-                    onClick={() => onOpenCase(caseId)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-slate-200 transition hover:border-amber-400/45 hover:bg-amber-400/10 hover:text-amber-200 cursor-pointer"
-                  >
-                    <span>{caseLabels[caseId] ?? caseId}</span>
-                    <span aria-hidden="true" className="text-amber-400">
-                      {'->'}
-                    </span>
-                  </button>
-                ))}
-              </div>
+              {activeTech.cases.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {activeTech.cases.map((caseId) => (
+                    <button
+                      key={caseId}
+                      type="button"
+                      onClick={() => onOpenCase(caseId)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-slate-200 transition hover:border-amber-400/45 hover:bg-amber-400/10 hover:text-amber-200 cursor-pointer"
+                    >
+                      <span>{caseLabels[caseId] ?? caseId}</span>
+                      <span aria-hidden="true" className="text-amber-400">
+                        {'->'}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              ) : activeTech.note ? (
+                <span className="text-slate-300">{activeTech.note}</span>
+              ) : null}
             </>
           ) : (
             <>

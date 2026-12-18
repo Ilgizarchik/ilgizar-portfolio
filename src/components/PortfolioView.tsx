@@ -133,11 +133,19 @@ function scrollToSection(event: React.MouseEvent<HTMLAnchorElement>) {
   if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
 
   const { hash } = event.currentTarget
-  const section = document.getElementById(hash.slice(1))
+  const isHeroTarget = hash === '' || hash === '#hero-intro'
+  const targetId = isHeroTarget ? 'hero-intro' : hash.slice(1)
+  const section = document.getElementById(targetId)
   if (!section) return
 
   event.preventDefault()
-  if (window.location.hash !== hash) window.history.pushState(null, '', hash)
+  if (isHeroTarget) {
+    if (window.location.hash) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
+    }
+  } else if (window.location.hash !== hash) {
+    window.history.pushState(null, '', hash)
+  }
   section.focus({ preventScroll: true })
   pendingScroll?.abort()
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -232,6 +240,11 @@ export function PortfolioView() {
             url.searchParams.delete('lang')
             changed = true
           }
+        }
+
+        if (url.hash === '#hero-intro') {
+          url.hash = ''
+          changed = true
         }
 
         if (changed) {
@@ -499,7 +512,8 @@ export function PortfolioView() {
         <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#030712]/80 backdrop-blur-xl">
           <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
             <a
-              href="#hero-intro"
+              href="/"
+              onClick={scrollToSection}
               className="inline-flex min-w-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-white transition hover:opacity-90"
             >
               <img
@@ -590,8 +604,11 @@ export function PortfolioView() {
                 return (
                   <a
                     key={s.id}
-                    href={`#${s.id}`}
-                    onClick={() => setActiveId(s.id)}
+                    href={s.id === 'hero-intro' ? '/' : `#${s.id}`}
+                    onClick={(event) => {
+                      scrollToSection(event)
+                      if (event.defaultPrevented) setActiveId(s.id)
+                    }}
                     aria-current={isActive ? 'location' : undefined}
                     className={`relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                       isActive ? 'text-white' : 'text-slate-400 hover:bg-white/[0.03] hover:text-slate-200'
@@ -633,9 +650,9 @@ export function PortfolioView() {
             <section
               id="hero-intro"
               tabIndex={-1}
-              className="scroll-mt-20 pt-6 sm:pt-9 lg:grid lg:min-h-[calc(100svh-4rem-1px)] lg:auto-rows-max lg:grid-cols-1 lg:content-around"
+              className="scroll-mt-20 pt-6 sm:pt-9 lg:pt-7"
             >
-              <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 lg:gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
+              <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 lg:items-end lg:gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="contents lg:block lg:min-w-0">
                   <div className="contents lg:block">
                     <div className="col-span-2 inline-flex max-w-full justify-self-start items-start gap-2 rounded-2xl border border-white/10 bg-slate-900/75 px-3.5 py-2 text-xs text-slate-300 backdrop-blur-md sm:items-center sm:rounded-full sm:py-1.5">
@@ -740,7 +757,7 @@ export function PortfolioView() {
                 role="tabpanel"
                 aria-labelledby={`hero-role-tab-${activeRole}`}
                 spotlightColor={`${currentContent.accentHex}24`}
-                className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/55 p-5 sm:p-7"
+                className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/55 p-5 sm:p-7 lg:mt-[18px] lg:px-6 lg:py-5"
               >
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -757,6 +774,22 @@ export function PortfolioView() {
                     <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-200 sm:text-base">
                       {currentContent.description}
                     </p>
+                    {currentContent.aiToolkit && (
+                      <div className="mt-4 flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-cyan-300/90">
+                          {currentContent.aiToolkit.label}:
+                        </span>
+                        {currentContent.aiToolkit.items.map((tool) => (
+                          <span
+                            key={tool}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1 font-mono text-xs font-medium text-cyan-100"
+                          >
+                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+                            {tool}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </motion.div>
                 </AnimatePresence>
 
@@ -818,7 +851,7 @@ export function PortfolioView() {
                 </div>
               </SpotlightCard>
 
-              <ul className="mt-7 grid gap-3 border-y border-white/15 py-5 sm:mt-8 sm:py-6 md:flex md:items-center md:justify-between">
+              <ul className="mt-7 grid gap-3 border-y border-white/15 py-5 sm:mt-8 sm:py-6 md:flex md:items-center md:justify-between lg:mt-[18px] lg:py-4">
                 {copy.hero.telemetry.map((item) => (
                   <li key={item.label} className="flex items-center gap-3 text-sm text-slate-200 xl:text-[15px]">
                     <strong className="w-28 shrink-0 whitespace-nowrap font-display text-xl sm:text-2xl tracking-tight text-amber-400 md:w-auto xl:text-[28px]">
@@ -831,7 +864,7 @@ export function PortfolioView() {
             </section>
 
             {/* 02. STRENGTHS SECTION */}
-            <section id="strengths" className="scroll-mt-20 py-14 md:py-18">
+            <section id="strengths" className="scroll-mt-20 py-14 md:py-18 lg:pt-11">
               <StrengthsShowcase
                 onOpenCase={setSelectedCaseId}
                 activeRole={activeRole}
@@ -1249,7 +1282,7 @@ export function PortfolioView() {
 
         {showBackToTop && selectedCaseId === null && !activeModal && (
           <a
-            href="#hero-intro"
+            href="/"
             onClick={scrollToSection}
             aria-label={locale === 'ru' ? 'Наверх' : 'Back to top'}
             title={locale === 'ru' ? 'Наверх' : 'Back to top'}

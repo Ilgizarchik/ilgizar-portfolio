@@ -1,0 +1,89 @@
+.article {
+  min-width: 0;
+}
+
+.card {
+  height: 100%;
+}
+
+/* Paired cards share tracks for preview, title, copy, comparison and footer. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 48rem) {
+    .article, .card, .body {
+      display: grid;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+      min-width: 0;
+    }
+
+    .article { grid-row: span 5; }
+    .card { grid-row: 1 / -1; }
+    .body { grid-row: 2 / -1; }
+  }
+}
+
+.compare {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  margin-top: 18px;
+  background: #070e1f;
+  border: 1px solid #ffffff17;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.before, .after {
+  padding: 13px 16px;
+  color: #b4c1d6;
+}
+
+.before { padding-right: 21px; }
+.after {
+  position: relative;
+  padding-left: 23px;
+  color: #e0faf2;
+  background: linear-gradient(110deg, #10b98120, #10b9810c);
+  border-left: 1px solid #34d39935;
+  border-radius: 0 11px 11px 0;
+}
+
+.compare dt {
+  font-weight: 750;
+  font-size: 12px;
+  margin-bottom: 4px;
+  color: #97a8c1;
+}
+
+.after dt { color: #5de4be; }
+
+.arrow {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: content-box;
+  padding: 5px;
+  color: #6de8c5;
+  background: #0c202a;
+  border: 1px solid #28504e;
+  border-radius: 50%;
+}
+
+@container (width < 330px) {
+  .before, .after {
+    padding: 12px 14px 12px 40px;
+  }
+  .after {
+    border-left: 0;
+    border-top: 1px solid #34d39935;
+    border-radius: 0 0 11px 11px;
+  }
+  .arrow {
+    left: 20px;
+    top: 0;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}

@@ -208,12 +208,12 @@ export function ConstellationCanvas({
         const absDx = Math.abs(dxm)
         const absDy = Math.abs(dym)
 
-        let alpha = 0.12
+        let alpha = 0.22
         if (absDx < spotlightRadius && absDy < spotlightRadius) {
           const distM = Math.hypot(dxm, dym)
           if (distM < spotlightRadius) {
             const boost = 1 - distM / spotlightRadius
-            alpha = 0.12 + boost * 0.58
+            alpha += boost * 0.58
           }
         }
 
@@ -244,7 +244,7 @@ export function ConstellationCanvas({
         const anchorDist = connectDist * 1.15
         const anchorDistSq = anchorDist * anchorDist
 
-        ctx.lineWidth = 0.65
+        ctx.lineWidth = 0.85
 
         for (let idx = 0; idx < clusterIndices.length; idx++) {
           const i = clusterIndices[idx]
@@ -338,7 +338,7 @@ export function ConstellationCanvas({
       ref={canvasRef}
       aria-hidden="true"
       data-constellation-canvas="true"
-      className="block h-full w-full opacity-40"
+      className="block h-full w-full opacity-60 md:opacity-70"
     />
   )
 }

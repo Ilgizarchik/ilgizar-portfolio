@@ -6,7 +6,7 @@ export const DEFAULT_ROLE: RoleType = 'ai-automation'
 export const ROLE_ORDER: readonly RoleType[] = ['ai-automation', 'ai-builder'] as const
 
 export const SITE_URL = 'https://ilgizar.ru'
-export const SITE_NAME = 'Илгизар Мухамадиев — Портфолио'
+export const SITE_NAME = 'Илгизар Мухамадиев | Портфолио'
 export const CONTACT_EMAIL = 'ilgizarchik@gmail.com'
 export const TELEGRAM_URL = 'https://t.me/ilgizarchik'
 export const TELEGRAM_HANDLE = '@ilgizarchik'

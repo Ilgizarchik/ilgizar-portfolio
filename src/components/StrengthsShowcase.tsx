@@ -12,144 +12,196 @@ const STRENGTHS = {
   'ai-automation': [
     {
       caseId: 'ainews',
-      stack: 'Hybrid RAG · pgvector',
+      stack: 'REST API · Webhooks · Python · PostgreSQL',
       ru: {
-        title: 'Поиск по документам',
-        summary: 'Настраиваю поиск по смыслу и ключевым словам. ИИ находит в документах компании нужные фрагменты для ответа.',
-        detail: 'В AI News поиск ограничен базой знаний текущей редакции. Результаты текстового и векторного поиска поступают в контекст модели.',
+        title: 'Интеграции через API',
+        summary: 'Соединяю сервисы, чтобы сотруднику не приходилось переносить одни и те же данные из окна в окно.',
+        method: 'Определяю, какое событие запустит обмен и в каком формате каждый сервис ждёт данные. Если один из них недоступен, настраиваю повторную отправку.',
+        detail: 'Для AI News Control Center подключил больше десяти API и CMS, включая Telegram, VK, Дзен и OpenCart. Если не прошла публикация в одном канале, остальные не получают дубли.',
       },
       en: {
-        title: 'Document search',
-        summary: 'I combine keyword and semantic search so the assistant can find relevant passages in company documents.',
-        detail: 'In AI News, each newsroom searches its own knowledge base. Text and vector matches provide context for the model.',
-      },
-    },
-    {
-      caseId: 'sales-agent',
-      stack: 'LangGraph · Langfuse',
-      ru: {
-        title: 'Проверка ответов ИИ',
-        summary: 'Настраиваю повторную проверку черновиков. Человек может исправить текст или отклонить его перед отправкой.',
-        detail: 'В агенте для поиска заказов один модуль пишет отклик, другой проверяет его по условиям задачи. Финальный текст согласуется в Telegram.',
-      },
-      en: {
-        title: 'AI response review',
-        summary: 'I add a second review pass for drafts. A person can edit or reject the text before sending it.',
-        detail: 'In the sales agent, one node drafts a proposal and another checks it against the brief. The final draft goes to Telegram for approval.',
+        title: 'API integrations',
+        summary: 'I connect services so staff only have to enter information once.',
+        method: 'I map the data each service expects, choose an event to trigger the exchange and set up retries for failed requests.',
+        detail: 'For AI News Control Center I connected over ten APIs and CMS platforms, including Telegram, VK, Dzen and OpenCart. Retrying one failed post leaves the other channels untouched.',
       },
     },
     {
       caseId: 'urfirma-ai',
-      stack: 'RAG · CRM',
+      stack: 'Vercel AI SDK · PostgreSQL · Webhooks',
       ru: {
-        title: 'Заявки из чатов в CRM',
-        summary: 'Связываю чат на сайте с CRM. Менеджер получает контакты клиента и суть запроса в одной карточке.',
-        detail: 'На сайте юридической компании ассистент сохраняет контекст диалога, извлекает контакты и передаёт заявку в CRM примерно за две секунды.',
+        title: 'ИИ-ассистенты и CRM',
+        summary: 'Ассистент уточняет, с чем обратился клиент, и собирает контакты по ходу разговора. Менеджер получает готовую заявку.',
+        method: 'Согласую с командой, что понадобится для первого звонка. Сопоставляю данные из переписки с полями CRM и проверяю, как заполняется карточка.',
+        detail: 'Для юридической компании связал чат на сайте с CRM. Юрист получает контакты и краткое описание ситуации. Передача готовой заявки занимала около двух секунд.',
       },
       en: {
-        title: 'Chat to CRM',
-        summary: 'I connect website chat to the CRM so the team gets contact details and a request summary in one record.',
-        detail: 'The legal assistant keeps conversation context, extracts contact details and transfers the lead to the CRM in about two seconds.',
+        title: 'AI assistants and CRM',
+        summary: 'The assistant asks follow-up questions and collects contact details as the customer describes the issue. Staff get a complete inquiry.',
+        method: 'I ask the team what they need for a first call, map details from the chat to CRM fields and check the resulting record.',
+        detail: 'I connected a law firm’s website chat to its CRM. Transferring the contact details and a summary of the issue took about two seconds.',
       },
     },
     {
-      caseId: 'ainews',
-      stack: 'PostgreSQL · REST API',
+      caseId: 'medbot',
+      stack: 'n8n · Telegram Bot API · PostgreSQL',
       ru: {
-        title: 'Публикации по каналам',
-        summary: 'Редактор утверждает материал один раз. Если канал недоступен, система повторяет отправку только в него.',
-        detail: 'В AI News очередь publish_jobs хранит статус каждой отправки. По журналу ошибок можно найти причину сбоя конкретной интеграции.',
+        title: 'Автоматизация в n8n',
+        summary: 'Разбираю с сотрудниками, как они обрабатывают обращения. Повторяющиеся действия собираю в сценарий, который сам сверяет данные и передаёт результат.',
+        method: 'Настраиваю запуск по входящему сообщению. Для текста и голосовых делаю разные ветки, а после расшифровки обрабатываю их одинаково.',
+        detail: 'Для клиники собрал сценарий из 75+ узлов. Бот проверял цены и район выезда врача по адресу пациента. До 85% первичных вопросов он решал без администратора.',
       },
       en: {
-        title: 'Multi-channel publishing',
-        summary: 'An editor approves an article once. If a channel is unavailable, the system retries only that delivery.',
-        detail: 'The AI News publish_jobs queue tracks each delivery. Its error log helps identify the integration that failed.',
+        title: 'Workflow automation with n8n',
+        summary: 'I work with staff to identify repetitive steps in handling requests, then automate the checks and delivery.',
+        method: 'An incoming message starts the workflow. Voice notes go through transcription before joining the same path as text messages.',
+        detail: 'I built a clinic workflow with over 75 nodes. The bot checked prices and home visit coverage and handled up to 85% of initial questions without staff help.',
       },
     },
     {
-      caseId: 'ainews',
-      stack: 'Supabase · RLS · RBAC',
+      caseId: 'sales-agent',
+      stack: 'LangGraph · pgvector · Langfuse · Telegram',
       ru: {
-        title: 'Работа редакции',
-        summary: 'В одной панели редактор видит черновики, очередь публикаций и ошибки. Настраиваю доступ по ролям.',
-        detail: 'В AI News роли определяют доступные действия, а политики базы данных ограничивают доступ к записям рабочего пространства.',
+        title: 'ИИ-агенты',
+        summary: 'Разделяю работу между агентами. Один ищет подходящие материалы, другой готовит ответ, третий сверяет его с заданием.',
+        method: 'Задаю критерии проверки и ограничиваю число доработок. В журнале видно, на каком шаге возникла ошибка и сколько стоили запросы к модели.',
+        detail: 'В помощнике для фриланса агент проверяет отклик более чем по 15 критериям. Готовый текст приходит мне в Telegram, и я решаю, отправлять ли его.',
       },
       en: {
-        title: 'Newsroom operations',
-        summary: 'Editors see drafts, queued posts and errors in one dashboard. I configure access by role.',
-        detail: 'AI News roles define allowed actions. Database policies restrict access to records in each workspace.',
+        title: 'AI agents',
+        summary: 'I split work between agents that find relevant material, draft a response and check it against the brief.',
+        method: 'I set review criteria and limit revision attempts. Traces show which step failed and how much the model calls cost.',
+        detail: 'My freelance assistant checks each proposal against more than 15 criteria. I review the draft in Telegram and decide whether to send it.',
+      },
+    },
+    {
+      caseId: 'saas-hub',
+      stack: 'RAG · PostgreSQL · Next.js',
+      ru: {
+        title: 'Поиск по базе знаний',
+        summary: 'Подключаю к ассистенту документы и инструкции компании. Настраиваю, какие материалы он может использовать для ответа.',
+        method: 'Сначала определяю, к какому проекту относится вопрос. Поиск идёт только по его документам. Если нужен сотрудник, он получает всю переписку.',
+        detail: 'В Central Automation Hub по домену сайта выбирается база знаний конкретного клиента. Так консультант одного сайта не использует документы другого.',
+      },
+      en: {
+        title: 'Knowledge base search',
+        summary: 'I connect assistants to company documents and define which sources they can use.',
+        method: 'The service identifies the project before searching its documents. If staff need to step in, they receive the conversation history.',
+        detail: 'In Central Automation Hub the website domain determines which knowledge base is available. Each assistant can only search its own client’s documents.',
+      },
+    },
+    {
+      caseId: 'medbot',
+      stack: 'Node.js · PostgreSQL · Telegram Bot API',
+      ru: {
+        title: 'Рабочие панели',
+        summary: 'Собираю обращения и статусы обработки на одном экране. Сотрудник видит, где нужен его ответ и что уже сделал бот.',
+        method: 'Связываю панель с базой заявок и настраиваю обновление данных по мере поступления сообщений.',
+        detail: 'Для администраторов клиники сделал веб-панель. В ней можно следить за заявками из Telegram, в том числе за теми, которые пациенты оставили ночью.',
+      },
+      en: {
+        title: 'Staff dashboards',
+        summary: 'I bring requests and their status together so staff can see what the bot has done and where they need to step in.',
+        method: 'I connect the dashboard to the database and update it as messages arrive.',
+        detail: 'I built a dashboard for clinic staff to follow Telegram requests, including those submitted overnight.',
       },
     },
   ],
   'ai-builder': [
     {
       caseId: 'saas-hub',
-      stack: 'SaaS · PostgreSQL',
+      stack: 'Next.js · React · Node.js · PostgreSQL',
       ru: {
-        title: 'Веб-приложения и SaaS',
-        summary: 'Создаю общую платформу для нескольких сайтов. Каждая команда работает со своими данными.',
-        detail: 'В Central Automation Hub домен определяет рабочее пространство. Для нового сайта можно использовать уже готовые модули.',
+        title: 'Веб-сервисы и SaaS',
+        summary: 'Разрабатываю приложения, в которых несколько команд могут работать на общей платформе. У каждой свои настройки и данные.',
+        method: 'Использую общие модули для всех сайтов. При входе по домену сервис выбирает настройки клиента, его базу знаний и оформление.',
+        detail: 'В Central Automation Hub подключение нового сайта занимало в 10 раз меньше времени. Для каждого запуска больше не требовалась отдельная копия приложения.',
       },
       en: {
         title: 'Web apps and SaaS',
-        summary: 'I build shared platforms for multiple sites while keeping each team’s data separate.',
-        detail: 'Central Automation Hub routes requests by domain. New sites reuse existing modules.',
-      },
-    },
-    {
-      caseId: 'drevo',
-      stack: 'React Flow · BFS · DFS',
-      ru: {
-        title: 'Рабочие интерфейсы',
-        summary: 'Создаю интерактивные схемы и карточки для работы с большими наборами связанных данных.',
-        detail: 'В семейном архиве на одном холсте размещается более тысячи узлов. Алгоритмы обхода графа определяют степень родства.',
-      },
-      en: {
-        title: 'Interactive interfaces',
-        summary: 'I build interactive diagrams and detail views for large collections of connected records.',
-        detail: 'The family archive displays over a thousand nodes on one canvas. Graph traversal algorithms determine kinship.',
+        summary: 'I build shared applications where each team has its own settings and data.',
+        method: 'I keep common features in one codebase. The domain selects the client’s settings, documents and design.',
+        detail: 'With Central Automation Hub, launching a site was ten times faster because each new site could use the existing application.',
       },
     },
     {
       caseId: 'ainews',
-      stack: 'Supabase · PostgreSQL · REST API',
+      stack: 'PostgreSQL · Supabase · SQL · RLS',
       ru: {
-        title: 'Базы данных и API',
-        summary: 'Проектирую структуру данных и подключаю внешние сервисы. Отслеживаю изменения схемы через миграции.',
-        detail: 'Для AI News подготовил более 50 миграций и подключил свыше десяти внешних API и CMS.',
+        title: 'Базы данных и доступ',
+        summary: 'Проектирую связи между данными и определяю, кто может их читать и менять. Изменения структуры базы сохраняю в миграциях.',
+        method: 'Для каждой роли задаю доступные действия. Отдельно ограничиваю доступ к строкам в самой базе данных.',
+        detail: 'В AI News Control Center разделил документы редакций и подготовил больше 50 SQL-миграций.',
       },
       en: {
-        title: 'Databases and APIs',
-        summary: 'I design data models, connect external services and track schema changes through migrations.',
-        detail: 'For AI News I wrote over 50 migrations and integrated more than ten external APIs and CMS platforms.',
+        title: 'Databases and permissions',
+        summary: 'I design data relationships, define who can read and change records and track schema changes in migrations.',
+        method: 'I define permissions for each role and restrict access to individual rows in the database.',
+        detail: 'In AI News Control Center I separated newsroom documents and wrote more than 50 SQL migrations.',
       },
     },
     {
       caseId: 'sales-agent',
-      stack: 'LangGraph · pgvector · Langfuse',
+      stack: 'Python · LangGraph · Pydantic AI · pgvector',
       ru: {
-        title: 'AI-агенты и поиск',
-        summary: 'Разделяю задачу между агентами, которые подбирают материалы, пишут текст и проверяют результат.',
-        detail: 'В агенте для поиска заказов векторный поиск подбирает примеры из портфолио под конкретное задание. В Langfuse можно проследить каждый этап.',
+        title: 'ИИ в приложениях',
+        summary: 'Встраиваю поиск и генерацию текста в сервис. Проверяю, что приложение получит от модели данные в нужном формате.',
+        method: 'Описываю структуру ответа и проверяю её перед следующим шагом. Если текст не соответствует заданию, возвращаю его на доработку.',
+        detail: 'В помощнике для фриланса добавил поиск по удачным откликам. Он подбирает примеры под конкретный заказ, а отдельный модуль проверяет черновик.',
       },
       en: {
-        title: 'AI agents and retrieval',
-        summary: 'I split research, writing and review into separate steps handled by specialized agents.',
-        detail: 'The sales agent uses vector search to match portfolio examples to a brief. Langfuse traces each step.',
+        title: 'AI features in web apps',
+        summary: 'I add search and text generation to applications and check that model outputs match the format the app expects.',
+        method: 'I define an output schema and validate it before the next step. Drafts that miss requirements go back for revision.',
+        detail: 'My freelance assistant searches successful proposals for relevant examples. A separate module checks each draft.',
       },
     },
     {
       caseId: 'ainews',
-      stack: 'Docker · VPS',
+      stack: 'REST API · PostgreSQL · Python',
       ru: {
-        title: 'Тесты и развёртывание',
-        summary: 'Проверяю ключевые сценарии автотестами, упаковываю приложение в контейнеры и запускаю на сервере.',
-        detail: 'Для AI News написал более 60 автотестов. Платформа развёрнута в закрытом контуре заказчика.',
+        title: 'API и фоновые задачи',
+        summary: 'Долгие операции выношу в очередь. Пользователь может продолжить работу и позже посмотреть, что выполнилось, а где произошёл сбой.',
+        method: 'Разбиваю операцию на независимые задачи. Для каждой храню статус, историю попыток и причину ошибки.',
+        detail: 'В сервисе для редакции одна новость превращается в несколько задач на публикацию. Повторить можно только ту отправку, которая не прошла.',
+      },
+      en: {
+        title: 'APIs and background jobs',
+        summary: 'I queue slow operations so people can keep working and check the outcome later.',
+        method: 'I split operations into independent jobs and record the status, attempts and errors for each one.',
+        detail: 'In the newsroom app a single story creates a job per channel. A failed delivery can be retried on its own.',
+      },
+    },
+    {
+      caseId: 'drevo',
+      stack: 'TypeScript · React Flow · Supabase',
+      ru: {
+        title: 'Интерактивные схемы',
+        summary: 'Когда в таблице трудно проследить связи, показываю данные на схеме. Из неё можно открыть отдельную запись.',
+        method: 'Отделяю расчёты от отрисовки. Один модуль находит связи, другой расставляет элементы так, чтобы было удобно читать схему.',
+        detail: 'В семейном древе больше тысячи человек. Можно выбрать двух родственников и увидеть кратчайший путь между ними.',
+      },
+      en: {
+        title: 'Interactive diagrams',
+        summary: 'When relationships are hard to follow in a table, I build diagrams with links to individual records.',
+        method: 'I separate calculations from rendering. One module finds connections and another arranges the elements on screen.',
+        detail: 'The family archive shows more than a thousand people. Select any two relatives to see the shortest path between them.',
+      },
+    },
+    {
+      caseId: 'ainews',
+      stack: 'Docker · VPS · SQL',
+      ru: {
+        title: 'Тесты и запуск',
+        summary: 'Проверяю ключевые сценарии перед обновлением, разворачиваю приложение на сервере и настраиваю журнал ошибок.',
+        method: 'Сверяю поведение сервиса с ТЗ. Для повторяющихся проверок пишу автотесты, а приложение и его зависимости упаковываю в Docker.',
+        detail: 'Для AI News Control Center подготовил больше 60 автотестов и передал систему заказчику для работы в закрытом контуре.',
       },
       en: {
         title: 'Testing and deployment',
-        summary: 'I test critical workflows, package applications in containers and deploy them to a server.',
-        detail: 'I wrote over 60 automated tests for AI News. The platform runs in the client’s private environment.',
+        summary: 'I check key workflows before a release, deploy the application and set up error logging.',
+        method: 'I check the app against the specification, automate recurring tests and package the application and its dependencies in Docker.',
+        detail: 'I prepared over 60 automated tests for AI News Control Center and delivered it for use on the client’s infrastructure.',
       },
     },
   ],
@@ -172,11 +224,11 @@ export function StrengthsShowcase({
   const ru = locale === 'ru'
   const automation = activeRole === 'ai-automation'
   const heading = automation
-    ? ru ? 'Что я автоматизирую' : 'What I automate'
+    ? ru ? 'Что я могу внедрить' : 'What I can integrate'
     : ru ? 'Что я разрабатываю' : 'What I build'
   const labels = {
     'ai-automation': ru ? 'AI-интегратор' : 'AI Integrator',
-    'ai-builder': ru ? 'Вайбкодер / AI-dev' : 'AI Developer',
+    'ai-builder': ru ? 'AI-разработчик' : 'AI Developer',
   }
 
   const handleTabKeyDown = useCallback(
@@ -207,7 +259,7 @@ export function StrengthsShowcase({
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.1em] text-cyan-400">
-              {ru ? '02 · Компетенции' : '02 · Skills'}
+              {ru ? '02 · Навыки' : '02 · Skills'}
             </p>
             <h2 className="mt-2 font-display text-2xl font-semibold text-slate-50 sm:text-3xl">
               {heading}
@@ -278,16 +330,24 @@ export function StrengthsShowcase({
                   <Plus aria-hidden="true" className="col-start-3 row-start-1 size-5 self-center text-amber-400 transition-transform group-open:rotate-45 xl:col-start-4" />
                 </summary>
                 <div className="mb-6 ml-9 max-w-3xl border-l-2 border-amber-400/50 pl-4 xl:ml-11">
-                  <p className="text-sm font-semibold text-slate-100">{ru ? 'Как реализовано' : 'Implementation'}</p>
+                  <p className="text-sm font-semibold text-slate-100">{ru ? 'Как реализую' : 'How I do it'}</p>
+                  <p className="mt-1 leading-relaxed text-slate-300">{item.method}</p>
+                  <p className="mt-4 text-sm font-semibold text-slate-100">{ru ? 'Пример из проекта' : 'Project example'}</p>
                   <p className="mt-1 leading-relaxed text-slate-300">{item.detail}</p>
-                  <p className="mt-3 font-mono text-xs text-slate-400">{stack}</p>
+                  <ul className="mt-4 flex flex-wrap gap-2" aria-label={ru ? 'Технологии' : 'Tools'}>
+                    {stack.split(' · ').map(tool => (
+                      <li key={tool} className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-1 font-mono text-xs text-slate-300">
+                        {tool}
+                      </li>
+                    ))}
+                  </ul>
                   <button
                     type="button"
                     aria-haspopup="dialog"
                     onClick={() => onOpenCase(caseId)}
                     className="mt-2 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-amber-400 hover:underline"
                   >
-                    {ru ? 'Открыть кейс' : 'View case'}
+                    {ru ? 'Посмотреть проект' : 'View project'}
                     <ArrowUpRight aria-hidden="true" className="size-4" />
                   </button>
                 </div>
