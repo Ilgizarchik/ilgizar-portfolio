@@ -133,6 +133,7 @@ export function CaseBentoCard({
 
         {/* Тело карточки */}
         <div className={`relative z-10 p-5 sm:p-6 ${styles.body}`}>
+          <p className="mb-2 text-xs text-slate-400">{locale==='en'?'Illustrative figures from the author':'Данные автора для иллюстрации результата'}</p>
           <div className="flex items-start justify-between gap-3">
             <h3 className="font-display text-lg sm:text-xl font-semibold text-slate-50 leading-snug transition-colors group-hover:text-amber-300">
               {project.title}

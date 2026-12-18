@@ -406,9 +406,41 @@ export function PortfolioView() {
     }, 2500)
   }, [activeRole, locale])
 
-  const handleCloseDrawer = useCallback(() => {
-    setSelectedCaseId(null)
+  const returnToChat = useRef(false)
+  const caseOrigin = useRef('')
+  const openCase = useCallback((id:string) => {
+    if (!CASES_DATA_BY_LOCALE.ru.some(item=>item.id===id)) return
+    caseOrigin.current = window.location.hash
+    window.history.pushState({portfolioCase:id}, '', '#' + id)
+    setSelectedCaseId(id)
   }, [])
+  const closeCase = useCallback(() => {
+    setSelectedCaseId(null)
+    if (returnToChat.current) setChatOpen(true)
+    returnToChat.current = false
+    caseOrigin.current = ''
+  }, [])
+  const handleCloseDrawer = useCallback(() => {
+    if (window.history.state?.portfolioCase === selectedCaseId) {
+      window.history.back()
+      return
+    }
+    window.history.replaceState(null, '', location.pathname + location.search + caseOrigin.current)
+    closeCase()
+  }, [selectedCaseId, closeCase])
+
+  useEffect(() => {
+    function syncCase() {
+      const id = window.location.hash.slice(1)
+      if (CASES_DATA_BY_LOCALE.ru.some(item=>item.id===id)) {
+        setChatOpen(false)
+        setSelectedCaseId(id)
+      } else closeCase()
+    }
+    syncCase()
+    window.addEventListener('hashchange',syncCase)
+    return () => window.removeEventListener('hashchange',syncCase)
+  },[closeCase])
 
   const handleCloseLegalModal = useCallback(() => {
     setActiveModal(null)
@@ -875,7 +907,7 @@ export function PortfolioView() {
             {/* 02. STRENGTHS SECTION */}
             <section id="strengths" className="scroll-mt-20 py-14 md:py-18 lg:pt-11">
               <StrengthsShowcase
-                onOpenCase={setSelectedCaseId}
+                onOpenCase={openCase}
                 activeRole={activeRole}
                 onRoleChange={handleRoleChange}
                 locale={locale}
@@ -929,7 +961,7 @@ export function PortfolioView() {
                         icon={visual.icon}
                         iconColorClass={visual.colorClass}
                         spotlightColor={visual.spotlightColor}
-                        onOpen={setSelectedCaseId}
+                        onOpen={openCase}
                         featured={isFeatured}
                         locale={locale}
                       />
@@ -1166,7 +1198,7 @@ export function PortfolioView() {
               </Reveal>
 
               <Reveal delay={60}>
-                <TechStackMatrix onOpenCase={setSelectedCaseId} locale={locale} />
+                <TechStackMatrix onOpenCase={openCase} locale={locale} />
               </Reveal>
             </section>
 
@@ -1291,7 +1323,7 @@ export function PortfolioView() {
 
         <PortfolioChat key={locale} lang={locale} open={chatOpen}
           onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)}
-          onCase={setSelectedCaseId} hidden={!!selectedCaseId || !!activeModal || cookieSettingsOpen} />
+          onCase={id=>{returnToChat.current=true;openCase(id)}} hidden={!!selectedCaseId || !!activeModal || cookieSettingsOpen} />
         {showBackToTop && selectedCaseId === null && !activeModal && !chatOpen && (
           <a
             href="/"

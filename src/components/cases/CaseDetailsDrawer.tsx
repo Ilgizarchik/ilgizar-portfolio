@@ -9,6 +9,8 @@ import { AnimatedMetric } from '@/components/ui/MotionPrimitives'
 import { BeforeAfterShowcase } from './BeforeAfterShowcase'
 import { CaseVisualPreview } from './CaseVisualPreview'
 import { TechBadge } from './TechBadge'
+import { CaseActions } from './CaseActions'
+import { caseEvidence } from '@/data/cases'
 
 interface CaseDetailsDrawerProps {
   caseData: CaseStudy | null
@@ -231,8 +233,10 @@ export function CaseDetailsDrawer({
                   {caseData.title}
                 </h2>
                 <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-slate-200">
-                  {caseData.description}
+                  {caseData.roleSummary}
                 </p>
+                <p className="mt-3 mb-3 text-xs text-slate-300">{caseEvidence(caseData,locale).status}</p>
+                <CaseActions key={caseData.id} id={caseData.id} locale={locale} title={caseData.title} />
               </div>
             </div>
 
@@ -260,6 +264,7 @@ export function CaseDetailsDrawer({
                     </motion.div>
                   ))}
                 </div>
+                <p className="mt-3 text-xs leading-relaxed text-slate-400">{caseEvidence(caseData,locale).source}</p>
               </section>
 
               {/* Интерактивный блок «До и После внедрения ИИ» + «Схема контура» */}

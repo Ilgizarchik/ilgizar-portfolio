@@ -1031,3 +1031,15 @@ export const CASES_DATA_BY_LOCALE: Record<Locale, CaseStudy[]> = {
   ru: CASES_DATA,
   en: CASES_DATA_EN,
 }
+
+export function caseEvidence(c: CaseStudy, locale: Locale) {
+  const ru = locale === 'ru'
+  const status = c.id === 'ainews'
+    ? (ru ? 'Передан заказчику в закрытый контур. Демо по договорённости.' : 'Delivered to a private client environment. Demo by arrangement.')
+    : (ru ? 'Демо по договорённости. Текущая эксплуатация не подтверждена.' : 'Demo by arrangement. Current production use is unverified.')
+  return {
+    status, contribution: c.roleSummary, results: c.results,
+    source: ru ? 'Показатели из описания автора. Период, база сравнения, условия и методика замеров не опубликованы. Используйте цифры как иллюстрацию, а не прогноз.'
+      : 'Author-reported figures. Period, baseline, environment and measurement method are unpublished. Figures are illustrative, not forecasts.'
+  }
+}

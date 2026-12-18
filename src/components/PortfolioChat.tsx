@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, ArrowUpRight, X, RotateCcw } from 'lucide-react'
 import { AssistantMark } from './AssistantMark'
+import { CaseActions, caseLink } from './cases/CaseActions'
 import { CASES_DATA_BY_LOCALE } from '@/data/cases'
 import { TELEGRAM_URL, type Locale } from '@/lib/site'
 
 const api = 'https://141.98.163.111:9443'
-type Turn = { q: string; text: string; ids: string[]; sources?: string[]; ai?: boolean; hybrid?: boolean; ms?: number; memory?: boolean }
+type Turn = { q: string; text: string; ids: string[]; sources?: string[]; ai?: boolean; hybrid?: boolean; ms?: number; memory?: boolean; action?: 'hire'|'discuss'|'demo' }
 
 function chatHistory(turns: Turn[]) {
   // Keep the opening question even when older answers leave the context window.
@@ -32,6 +33,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
   const t = (a: string,b: string) => ru ? a : b
   const dialog = useRef<HTMLDialogElement>(null)
   const scroll = useRef<HTMLDivElement>(null)
+  const savedScroll = useRef<number | null>(null)
   const field = useRef<HTMLTextAreaElement>(null)
   const [turns,setTurns] = useState<Turn[]>([])
   const [busy,setBusy] = useState(false)
@@ -52,7 +54,10 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
   },[open])
   useEffect(()=>{
     const el = scroll.current
-    if (el) el.scrollTop = el.scrollHeight
+    if (open && el) {
+      el.scrollTop = savedScroll.current ?? el.scrollHeight
+      savedScroll.current = null
+    }
   },[turns,open,job])
 
   async function ask(value: string) {
@@ -93,7 +98,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
       if (!turn.text) throw Error()
     } catch {
       turn.text += t('\nСвязь прервалась. Можно открыть проекты ниже или написать в Telegram.','\nConnection lost. Browse the projects below or contact Ilgizar on Telegram.')
-      if (!turn.ids.length) turn.ids = cases.map(c=>c.id)
+      turn.action = 'discuss'
     } finally { update(); setBusy(false) }
   }
 
@@ -125,10 +130,31 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
           </>}
           {turns.map((turn,i)=><div key={i} className="space-y-3 break-words">
             <p className="ml-auto w-fit max-w-[90%] max-h-32 overflow-auto rounded-2xl rounded-br-sm bg-white/10 px-4 py-2">{turn.q}</p>
-            <p className="whitespace-pre-line">{turn.text || t('Ищу в проектах…','Searching…')}</p>
+            <p className="whitespace-pre-line">{turn.text.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\*\*|__|`/g,'') || t('Ищу в проектах…','Searching…')}</p>
             {turn.memory && <p className="text-xs text-slate-400">{t('История этого чата','This chat’s history')}</p>}
-            {turn.text && turn.ids.map(id=><button key={id} onClick={()=>{onClose();onCase(id)}}
-              className="flex gap-2 text-left items-center text-amber-300 hover:underline cursor-pointer"><ArrowUpRight className="shrink-0" size={16}/>{cases.find(c=>c.id===id)?.title}</button>)}
+            {turn.text && turn.ids.slice(0,2).map(id=>{
+              const project = cases.find(c=>c.id===id)
+              if (!project) return null
+              return <div key={id} className="rounded-xl border border-white/10 bg-white/[.03] p-3 space-y-2">
+                <a href={caseLink(id,lang)} onClick={e=>{
+                  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return
+                  e.preventDefault()
+                  savedScroll.current = scroll.current?.scrollTop ?? null
+                  onClose()
+                  onCase(id)
+                }} className="block hover:underline">
+                  <strong className="block">{project.title}</strong>
+                  <span className="flex items-center gap-1 text-amber-300">{t('Открыть кейс','Open case')}<ArrowUpRight size={15}/></span>
+                </a>
+                <CaseActions id={id} title={project.title} locale={lang}/>
+              </div>
+            })}
+            {turn.action && turn.text && <div className="flex flex-wrap gap-2 text-xs font-semibold">
+              {turn.action==='hire' && <a className="rounded-lg px-3 py-2 bg-amber-400 text-slate-950" href="/files/resume-ilgizar-mukhamadiev.pdf" download>{t('Скачать PDF','Download PDF')}</a>}
+              <a className="rounded-lg px-3 py-2 bg-cyan-300/10 text-cyan-200" href={TELEGRAM_URL} target="_blank" rel="noreferrer">
+                {turn.action==='hire'?t('Написать Илгизару','Message Ilgizar'):turn.action==='demo'?t('Запросить демо','Request a demo'):t('Обсудить задачу','Discuss the project')} ↗
+              </a>
+            </div>}
             {turn.text && turn.ms!==undefined && <details className="text-xs text-slate-400">
               <summary className="cursor-pointer">{turn.ai?t('Ответ ИИ','AI response'):t('Поиск без генерации','Search only')}</summary>
               {turn.hybrid?t('Гибридный поиск','Hybrid search'):t('По ключевым словам','Keyword search')} · {turn.ms} ms · {turn.ids.length + (turn.sources?.length ?? 0)} {t('источн.','sources')}
