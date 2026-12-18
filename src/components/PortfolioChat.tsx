@@ -7,7 +7,22 @@ import { CASES_DATA_BY_LOCALE } from '@/data/cases'
 import { TELEGRAM_URL, type Locale } from '@/lib/site'
 
 const api = 'https://141.98.163.111:9443'
-type Turn = { q: string; text: string; ids: string[]; sources?: string[]; ai?: boolean; hybrid?: boolean; ms?: number }
+type Turn = { q: string; text: string; ids: string[]; sources?: string[]; ai?: boolean; hybrid?: boolean; ms?: number; memory?: boolean }
+
+function chatHistory(turns: Turn[]) {
+  // Keep the opening question even when older answers leave the context window.
+  const first = turns[0]?.q ?? ''
+  let remaining = 16000 - first.length
+  const recent = []
+  for (const turn of turns.slice(1).slice(-6).reverse()) {
+    if (turn.q.length > remaining) break
+    const text = turn.text.slice(0, Math.min(3000, remaining - turn.q.length))
+    recent.unshift({q: turn.q, text})
+    remaining -= turn.q.length + text.length
+  }
+  if (first) recent.unshift({q: first, text: turns.length <= 6 ? turns[0].text.slice(0, Math.min(3000,remaining)) : ''})
+  return recent
+}
 
 export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
   lang: Locale; open: boolean; onOpen: () => void; onClose: () => void
@@ -44,7 +59,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
     const q = value.trim()
     if (!q || busy) return
     const turn: Turn = { q, text:'', ids:[] }
-    const before = turns.slice(-9)
+    const before = turns
     const update = () => setTurns([...before,{...turn}])
     setBusy(true)
     setDraft('')
@@ -52,7 +67,8 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
     update()
     try {
       const r = await fetch(api+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({q,lang,job,previous:before.at(-1)?.ids[0]}),signal:AbortSignal.timeout(55000)})
+        body: JSON.stringify({q,lang,job,history:chatHistory(before),
+          previous:[...before].reverse().find(item => item.ms !== undefined)?.ids[0]}),signal:AbortSignal.timeout(55000)})
       if (r.status===429) {
         turn.text=t('Лимит запросов исчерпан. Попробуйте позже или напишите в Telegram.','Limit reached. Try later or contact Ilgizar on Telegram.')
         return
@@ -110,6 +126,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
           {turns.map((turn,i)=><div key={i} className="space-y-3 break-words">
             <p className="ml-auto w-fit max-w-[90%] max-h-32 overflow-auto rounded-2xl rounded-br-sm bg-white/10 px-4 py-2">{turn.q}</p>
             <p className="whitespace-pre-line">{turn.text || t('Ищу в проектах…','Searching…')}</p>
+            {turn.memory && <p className="text-xs text-slate-400">{t('История этого чата','This chat’s history')}</p>}
             {turn.text && turn.ids.map(id=><button key={id} onClick={()=>{onClose();onCase(id)}}
               className="flex gap-2 text-left items-center text-amber-300 hover:underline cursor-pointer"><ArrowUpRight className="shrink-0" size={16}/>{cases.find(c=>c.id===id)?.title}</button>)}
             {turn.text && turn.ms!==undefined && <details className="text-xs text-slate-400">
@@ -134,7 +151,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
               className="ym-disable-keys resize-none flex-1 min-w-0 p-1 bg-transparent outline-none text-base"/>
             <button aria-label={t('Отправить','Send')} disabled={busy||!draft.trim()} className="rounded-lg p-2 bg-amber-400 text-slate-950 cursor-pointer disabled:opacity-40"><ArrowUp size={19}/></button>
           </div>
-          <p className="text-[11px] leading-snug text-slate-400">{t('Запрос обрабатывает сервер и, при подключении, OpenAI. Не вводите личные или закрытые данные.','Requests go to the server and, when connected, OpenAI. Omit private information.')}</p>
+          <p className="text-[11px] leading-snug text-slate-400">{t('Сервер и OpenAI получают вопрос и часть переписки. Не вводите личные или закрытые данные.','The server and OpenAI receive your question and some chat history. Omit private information.')}</p>
         </form>
       </div>
     </dialog>
