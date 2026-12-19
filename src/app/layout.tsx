@@ -23,6 +23,7 @@ const monoFont = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
+  referrer: 'strict-origin-when-cross-origin',
   metadataBase: new URL(SITE_URL),
   title:
     'Илгизар Мухамадиев | AI-интегратор и разработчик',
@@ -100,6 +101,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru" className="dark scroll-smooth" suppressHydrationWarning>
+      <head>
+        <meta httpEquiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests" />
+      </head>
       <body
         className={`${bodyFont.variable} ${displayFont.variable} ${monoFont.variable}`}
         suppressHydrationWarning
