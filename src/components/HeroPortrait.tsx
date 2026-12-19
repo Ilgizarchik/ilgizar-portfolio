@@ -1,8 +1,7 @@
 'use client'
 
 import { useRef, useState, type PointerEvent } from 'react'
-import { useReducedMotion } from 'framer-motion'
-import { Pause, Play, Rotate3D } from 'lucide-react'
+import { Rotate3D } from 'lucide-react'
 import { AssistantPortrait } from './AssistantPortrait'
 
 type Props = { alt: string; badge: string; ru: boolean }
@@ -10,10 +9,6 @@ type Props = { alt: string; badge: string; ru: boolean }
 export function HeroPortrait({ alt, badge, ru }: Props) {
   const [back, setBack] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const prefersReduced = useReducedMotion()
-  const [paused, setPaused] = useState<boolean | null>(null)
-  const reduced = paused ?? !!prefersReduced
-  const motionLabel = reduced ? (ru ? 'Включить анимацию' : 'Play animation') : (ru ? 'Остановить анимацию' : 'Pause animation')
   const origin = useRef<{ x: number; y: number } | null>(null)
   const swiped = useRef(false)
   const avatar = ru ? 'Цифровой портрет' : 'Digital portrait'
@@ -71,7 +66,7 @@ export function HeroPortrait({ alt, badge, ru }: Props) {
       </span>
       <span className="absolute inset-0 grid place-items-center overflow-hidden rounded-[inherit] border border-amber-300/25 bg-[#0c1424] backface-hidden lg:pb-7"
         style={{ transform: 'rotateY(180deg)' }}>
-        {mounted && <AssistantPortrait hero reduced={reduced} />}
+        {mounted && <AssistantPortrait hero />}
       </span>
     </span>
     <span className="pointer-events-none absolute bottom-3 left-3 right-3 hidden items-center justify-between rounded-xl border border-white/10 bg-slate-950/75 px-3 py-1.5 text-[11px] font-semibold text-slate-100 backdrop-blur-md lg:flex">
@@ -79,10 +74,5 @@ export function HeroPortrait({ alt, badge, ru }: Props) {
       <Rotate3D size={15} className="text-amber-300" aria-hidden />
     </span>
     </button>
-    {back && <button type="button" aria-label={motionLabel} title={motionLabel}
-      onClick={()=>setPaused(!reduced)}
-      className="absolute right-0 top-0 grid size-7 cursor-pointer place-items-center rounded-full border border-white/15 bg-slate-950/85 text-amber-300 hover:bg-slate-800 lg:right-3 lg:top-3 lg:size-8">
-      {reduced ? <Play size={14} /> : <Pause size={14} />}
-    </button>}
   </div>
 }

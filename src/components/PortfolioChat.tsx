@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
-import { Play, Pause, ArrowUp, ArrowUpRight, X, RotateCcw } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { ArrowUp, ArrowUpRight, X, RotateCcw } from 'lucide-react'
 import { AssistantPortrait } from './AssistantPortrait'
 import { ChatAnswer } from './ChatAnswer'
 import { AssistantMark } from './AssistantMark'
@@ -39,10 +39,6 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
   const savedScroll = useRef<number | null>(null)
   const field = useRef<HTMLTextAreaElement>(null)
   const [turns,setTurns] = useState<Turn[]>([])
-  const prefersReduced = useReducedMotion()
-  const [motionOff,setMotionOff] = useState<boolean | null>(null)
-  const reduced = open && (motionOff ?? !!prefersReduced)
-  const motionLabel = reduced ? t('Включить анимацию','Play animation') : t('Остановить анимацию','Pause animation')
   const lastInput = useRef(-Infinity)
   const [answer,setAnswer] = useState(0)
   const [busy,setBusy] = useState(false)
@@ -126,19 +122,17 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
       className="ym-hide-content fixed inset-auto bottom-3 right-3 sm:right-6 sm:bottom-6 w-[min(420px,calc(100%_-_24px))] max-w-none max-h-none m-0 overflow-hidden rounded-3xl border border-white/15 bg-[#0c1424] text-slate-100 shadow-2xl backdrop:bg-slate-950/55">
       <div className="flex flex-col h-[min(660px,calc(100dvh-24px))] text-sm">
         <header className="flex shrink-0 gap-1 sm:gap-2 px-2 sm:px-4 py-2 items-center border-b border-white/10">
-          {open && !welcome ? <AssistantPortrait reduced={reduced} compact lastInput={lastInput} busy={busy} answering={busy && !!turns.at(-1)?.text} answer={answer} /> : <AssistantMark />}
+          {open && !welcome ? <AssistantPortrait compact lastInput={lastInput} busy={busy} answering={busy && !!turns.at(-1)?.text} answer={answer} /> : <AssistantMark />}
           <div className="flex-1"><strong className="text-[15px] sm:text-base">{t('Ассистент Илгизара','Portfolio assistant')}</strong>
             <p className="text-xs text-slate-400">{ready?t('ИИ с поиском по проектам','AI with project search'):t('Поиск по портфолио','Portfolio search')}</p>
           </div>
-          <button type="button" className="p-2 cursor-pointer text-amber-300" aria-label={motionLabel} title={motionLabel}
-            onClick={()=>setMotionOff(!reduced)}>{reduced ? <Play size={16}/> : <Pause size={16}/>}</button>
           <button className="p-2 cursor-pointer" disabled={busy} aria-label={t('Начать заново','Reset')} onClick={()=>{setTurns([]);setJob(false);setDraft('')}}><RotateCcw size={17}/></button>
           <button className="p-2 cursor-pointer" aria-label={t('Закрыть чат','Close chat')} onClick={onClose}><X size={21}/></button>
         </header>
         <div ref={scroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-3 space-y-3 leading-relaxed">
           {welcome && <div className="space-y-2.5">
-            {open && <AssistantPortrait reduced={reduced} lastInput={lastInput} />}
-            <motion.h2 key={String(open)} initial={reduced ? false : {opacity: .45}} animate={{opacity: 1}} transition={{duration: .6, delay: .35}} className="text-center text-xl leading-tight font-semibold tracking-tight">{t('Что хотите узнать об Илгизаре?','What would you like to know about Ilgizar?')}</motion.h2>
+            {open && <AssistantPortrait lastInput={lastInput} />}
+            <motion.h2 key={String(open)} initial={{opacity: .45}} animate={{opacity: 1}} transition={{duration: .6, delay: .35}} className="text-center text-xl leading-tight font-semibold tracking-tight">{t('Что хотите узнать об Илгизаре?','What would you like to know about Ilgizar?')}</motion.h2>
             <p className="text-center leading-snug text-slate-300">{t('Помогу найти подходящий проект и покажу, какие технологии в нём использованы.','Find a relevant project and explore the technologies behind it.')}</p>
             <div className="grid gap-2">{prompts.map(q=><button key={q} onClick={()=>ask(q)}
               className="flex text-left items-center justify-between px-3 py-2 rounded-xl border border-white/15 hover:border-amber-400/70 cursor-pointer">{q}<ArrowUpRight size={17} className="text-amber-300"/></button>)}</div>

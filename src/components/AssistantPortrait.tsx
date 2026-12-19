@@ -19,7 +19,6 @@ function loadCloud() {
 }
 
 type Props = {
-  reduced: boolean
   hero?: boolean
   lastInput?: RefObject<number>
   compact?: boolean
@@ -77,7 +76,7 @@ function drawEyes(ctx: CanvasRenderingContext2D, scale: number, top: number, bli
   }
 }
 
-export function AssistantPortrait({ reduced, hero = false, compact = false, lastInput, busy, answering, answer = 0 }: Props) {
+export function AssistantPortrait({ hero = false, compact = false, lastInput, busy, answering, answer = 0 }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [failed, setFailed] = useState(false)
   const activity = useRef({ busy, answering, changed: 0, speech: -Infinity })
@@ -127,27 +126,27 @@ export function AssistantPortrait({ reduced, hero = false, compact = false, last
       function draw(now: number) {
         if (stopped) return
         const elapsed = now - start
-        const assembling = !compact && !reduced && elapsed < 1500
-        if (!reduced) frame = requestAnimationFrame(draw)
+        const assembling = !compact && elapsed < 1500
+        frame = requestAnimationFrame(draw)
         if (now - last < (assembling ? 30 : 40)) return
         last = now
         pixels.fill(0)
         const state = activity.current
-        const thinking = !reduced && state.busy && !state.answering
-        const typing = reduced || state.busy ? 0 : smooth((950 - (now - (lastInput?.current ?? -Infinity))) / 480)
+        const thinking = state.busy && !state.answering
+        const typing = state.busy ? 0 : smooth((950 - (now - (lastInput?.current ?? -Infinity))) / 480)
         const speakingTime = now - state.speech
         const speechEnd = Math.max(state.changed, state.speech + 800)
-        const speaking = reduced || thinking || !Number.isFinite(speakingTime) ? 0 :
+        const speaking = thinking || !Number.isFinite(speakingTime) ? 0 :
           smooth(speakingTime / 110) * (state.answering ? 1 : smooth((speechEnd + 240 - now) / 240))
         const jaw = speaking ? speaking * (.5 + .31 * Math.sin(speakingTime / 47) + .19 * Math.sin(speakingTime / 29)) : 0
         const sweep = thinking ? ((now - state.changed) % 1200) / 900 - .15 :
-          reduced ? Infinity : speakingTime / 1100
+          speakingTime / 1100
         if (now > nextBlink + 210) nextBlink = now + 4000 + Math.random() * 3000
-        const blink = reduced ? 0 : smooth((now - nextBlink) / 85) * smooth((nextBlink + 210 - now) / 125)
+        const blink = smooth((now - nextBlink) / 85) * smooth((nextBlink + 210 - now) / 125)
         const beat = thinking ? Math.sin(elapsed / 220) : typing * Math.sin(elapsed / 135)
         const scale = (compact ? 1.78 : 1.47) * (1 + .014 * beat)
         const time = elapsed / 1000
-        const wind = reduced ? 0 : (compact ? .42 : 1) * (1 + typing * .32)
+        const wind = (compact ? .42 : 1) * (1 + typing * .32)
         const front = (time * 69) % 330 - 65
         const top = (compact ? 158 : 145) - 98 * scale
         for (let i = 0; i < points.length; i += 3) {
@@ -167,7 +166,7 @@ export function AssistantPortrait({ reduced, hero = false, compact = false, last
           const detail = 1 - Math.max(eyelids[index], Math.abs(lips[index]) / 5)
           const scatter = assembling ? Math.min(1, Math.max(0, 1 - (elapsed - y * 1.65) / 1080)) ** 3 : 0
           const radius = scatter * (60 + i % 177)
-          const shimmer = reduced ? 0 : Math.sin(phase + time * (2.1 + edge * 2))
+          const shimmer = Math.sin(phase + time * (2.1 + edge * 2))
           const lid = blink * eyelids[i / 3]
           const faceY = y + (99 - y) * lid + jaw * lips[i / 3]
           const xPos = Math.floor(160 + x * scale + directionX[index] * (radius + .76) + (driftX + shimmer * (.65 + gust * 3)) * detail)
@@ -197,9 +196,9 @@ export function AssistantPortrait({ reduced, hero = false, compact = false, last
       draw(start)
     }).catch(() => { if (!stopped) setFailed(true) })
     return () => { stopped = true; cancelAnimationFrame(frame) }
-  }, [compact, reduced, lastInput])
+  }, [compact, lastInput])
 
-  return <motion.span aria-hidden layoutId={hero || reduced ? undefined : 'assistant-portrait'}
+  return <motion.span aria-hidden layoutId={hero ? undefined : 'assistant-portrait'}
     transition={{ duration: .48, ease: [.22, 1, .36, 1] }}
     className={hero ? 'w-full aspect-square' : compact ? 'relative z-10 size-14 shrink-0' : 'block mx-auto size-[clamp(96px,20dvh,154px)] max-[400px]:size-[clamp(90px,16dvh,120px)]'}>
     {failed ? <span className="grid h-full place-items-center"><AssistantMark /></span> :
