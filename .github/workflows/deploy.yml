@@ -1,52 +1,77 @@
 name: Deploy Portfolio to GitHub Pages
-
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
-  build:
+  security:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Build static export
-        run: npm run build
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+          package-manager-cache: false
+      - name: Audit locked dependencies
+        run: |
+          echo '### npm audit' >> "$GITHUB_STEP_SUMMARY"
+          npm audit --audit-level=critical | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: Scan Git history
+        if: success()
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$RUNNER_TEMP/gl.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gl.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gl.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          trap 'echo "Gitleaks failed. Check redacted logs." >> "$GITHUB_STEP_SUMMARY"' ERR
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --log-opts="--all" .
+          echo "Gitleaks passed for Git history." >> "$GITHUB_STEP_SUMMARY"
+      - name: Build locked dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Check static export
+        run: |
+          "$RUNNER_TEMP/gitleaks" dir --redact=100 out
+          echo "Gitleaks passed for static export." >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload checked site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ./out
 
   deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: pages
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: security
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Report HTTPS and response headers
+        shell: bash
+        run: |
+          curl -fsSL --proto '=https' --max-time 30 --retry 2 -o /dev/null -D "$RUNNER_TEMP/headers" https://ilgizar.ru/portfolio/
+          echo '### HTTPS response headers' >> "$GITHUB_STEP_SUMMARY"
+          for h in strict-transport-security content-security-policy x-content-type-options referrer-policy x-frame-options permissions-policy; do
+            if grep -qi "^$h:" "$RUNNER_TEMP/headers"; then status=present; else status=missing; fi
+            echo "- $h — $status" >> "$GITHUB_STEP_SUMMARY"
+          done
