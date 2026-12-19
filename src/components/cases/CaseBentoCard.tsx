@@ -143,7 +143,7 @@ export function CaseBentoCard({
             </span>
           </div>
 
-          <p className="mt-2.5 text-[15px] leading-relaxed text-slate-200">
+          <p className="mt-2.5 whitespace-pre-line text-[15px] leading-relaxed text-slate-200">
             {project.roleSummary}
           </p>
 

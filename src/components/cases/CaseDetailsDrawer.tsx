@@ -232,7 +232,7 @@ export function CaseDetailsDrawer({
                 >
                   {caseData.title}
                 </h2>
-                <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-slate-200">
+                <p className="mt-2.5 whitespace-pre-line max-w-2xl text-[15px] leading-relaxed text-slate-200">
                   {caseData.roleSummary}
                 </p>
                 <p className="mt-3 mb-3 text-xs text-slate-300">{caseEvidence(caseData,locale).status}</p>

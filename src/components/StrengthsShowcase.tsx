@@ -17,13 +17,13 @@ const STRENGTHS = {
         title: 'Интеграции через API',
         summary: 'Соединяю сервисы, чтобы сотруднику не приходилось переносить одни и те же данные из окна в окно.',
         method: 'Определяю, какое событие запустит обмен и в каком формате каждый сервис ждёт данные. Если один из них недоступен, настраиваю повторную отправку.',
-        detail: 'Для AI News Control Center подключил больше десяти API и CMS, включая Telegram, VK, Дзен и OpenCart. Если не прошла публикация в одном канале, остальные не получают дубли.',
+        detail: 'В AI News Control Center связал парсеры сайтов и RSS с генерацией контента для Telegram, VK, Дзена и других площадок. Для OpenCart настроил подготовку статьи и SEO-метаданных.',
       },
       en: {
         title: 'API integrations',
         summary: 'I connect services so staff only have to enter information once.',
         method: 'I map the data each service expects, choose an event to trigger the exchange and set up retries for failed requests.',
-        detail: 'For AI News Control Center I connected over ten APIs and CMS platforms, including Telegram, VK, Dzen and OpenCart. Retrying one failed post leaves the other channels untouched.',
+        detail: 'In AI News Control Center I connected website and RSS parsers to content generation for Telegram, VK, Dzen and other channels. For OpenCart I configured article and SEO metadata generation.',
       },
     },
     {
@@ -131,13 +131,13 @@ const STRENGTHS = {
         title: 'Базы данных и доступ',
         summary: 'Проектирую связи между данными и определяю, кто может их читать и менять. Изменения структуры базы сохраняю в миграциях.',
         method: 'Для каждой роли задаю доступные действия. Отдельно ограничиваю доступ к строкам в самой базе данных.',
-        detail: 'В AI News Control Center разделил документы редакций и подготовил больше 50 SQL-миграций.',
+        detail: 'В AI News Control Center объединил поиск по словам и по смыслу. При подготовке статьи ИИ получает справочные материалы только из базы своей редакции. Для базы данных подготовил 50+ миграций.',
       },
       en: {
         title: 'Databases and permissions',
         summary: 'I design data relationships, define who can read and change records and track schema changes in migrations.',
         method: 'I define permissions for each role and restrict access to individual rows in the database.',
-        detail: 'In AI News Control Center I separated newsroom documents and wrote more than 50 SQL migrations.',
+        detail: 'I combined keyword and semantic search in AI News Control Center. Drafts draw on documents from the current newsroom only. I prepared over 50 database migrations.',
       },
     },
     {
@@ -163,13 +163,13 @@ const STRENGTHS = {
         title: 'API и фоновые задачи',
         summary: 'Долгие операции выношу в очередь. Пользователь может продолжить работу и позже посмотреть, что выполнилось, а где произошёл сбой.',
         method: 'Разбиваю операцию на независимые задачи. Для каждой храню статус, историю попыток и причину ошибки.',
-        detail: 'В сервисе для редакции одна новость превращается в несколько задач на публикацию. Повторить можно только ту отправку, которая не прошла.',
+        detail: 'В AI News Control Center парсеры по расписанию находят новые материалы. После проверки редактором каждая версия статьи или поста попадает в отдельную задачу на отправку. Сбой одного канала можно обработать отдельно.',
       },
       en: {
         title: 'APIs and background jobs',
         summary: 'I queue slow operations so people can keep working and check the outcome later.',
         method: 'I split operations into independent jobs and record the status, attempts and errors for each one.',
-        detail: 'In the newsroom app a single story creates a job per channel. A failed delivery can be retried on its own.',
+        detail: 'In AI News Control Center scheduled parsers collect new stories. After editorial review, each article or social post gets its own delivery job so failed sends can be retried independently.',
       },
     },
     {

@@ -175,7 +175,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       copyBriefFailed: 'Ошибка копирования',
       casesButton: 'Смотреть проекты',
       telemetry: [
-        { value: '< 1 мин', label: 'на публикацию новости на 10+ площадках' },
+        { value: '< 1 мин', label: 'на отправку согласованного материала на 10+ площадок' },
         { value: 'до 85%', label: 'вопросов пациентов бот решал сам' },
         { value: '≈ 2 с', label: 'на передачу заявки из чата в CRM' },
       ],
@@ -196,7 +196,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
         briefSummary:
           'Связываю CRM, мессенджеры и внутренние сервисы. Настраиваю поиск по документам компании и проверку ответов ИИ.',
         briefBullets: [
-          'Для редакции разработал сервис, который публикует материал на 10+ площадках меньше чем за минуту.',
+          'Для редакции автоматизировал сбор новостей с сайтов и из RSS. ИИ отбирает материалы, делает рерайт или готовит статью по нескольким источникам и адаптирует её для 10+ площадок.',
           'Бот для клиники обрабатывал до 85% первичных обращений без участия администратора.',
           'На сайте юридической компании связал чат с CRM. Передача готовой заявки занимала около двух секунд.',
         ],
@@ -222,7 +222,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
         briefSummary:
           'Разрабатываю веб-сервисы с помощью ИИ. Сам отвечаю за архитектуру, проверку кода и запуск.',
         briefBullets: [
-          'Для редакции разработал и передал заказчику сервис публикаций. Разграничил доступ к документам и написал больше 60 автотестов.',
+          'Разработал AI News Control Center. Связал парсеры сайтов и RSS, поиск по документам редакции и генерацию статей с очередью публикаций и аналитикой. Ключевые сценарии проверяют 60+ автотестов.',
           'Собрал общую платформу для нескольких сайтов с отдельной базой знаний у каждого.',
           'В семейном архиве реализовал поиск родственных связей на схеме из тысячи человек.',
           'До этого руководил запуском трёх продуктов с общей аудиторией свыше 100 тысяч пользователей.',
@@ -259,7 +259,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
           role: 'AI-интегратор и разработчик',
           org: 'Коммерческие AI-проекты и автоматизация (ГПХ / NDA)',
           summary:
-            'Для редакции собрал сервис, в котором можно подготовить текст, согласовать его и запланировать публикацию. Написал ТЗ, подключил площадки и передал готовую систему заказчику для работы в закрытом контуре.',
+            'Разработал и передал заказчику AI News Control Center для работы в закрытом контуре. Составил ТЗ, настроил парсинг сайтов и RSS, отбор новостей и поиск по базе знаний. В одной панели редактор делает рерайт, готовит обзор по нескольким источникам, проверяет иллюстрации и версии для соцсетей, планирует выпуск и сравнивает просмотры и переходы.',
           highlights: ['10+ площадок', '50+ миграций БД', '60+ автотестов'],
         },
         {
@@ -399,7 +399,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       copyBriefFailed: 'Copy Failed',
       casesButton: 'View projects',
       telemetry: [
-        { value: '< 1 min', label: 'to publish a story across 10+ channels' },
+        { value: '< 1 min', label: 'to distribute an approved story to 10+ channels' },
         { value: 'Up to 85%', label: 'of patient questions answered by the bot' },
         { value: '≈ 2 sec', label: 'to send a lead from chat to the CRM' },
       ],
@@ -420,7 +420,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
         briefSummary:
           'I connect messaging apps to CRMs and build assistants that search company documents.',
         briefBullets: [
-          'Built a publishing tool for an editorial team. It sends approved stories to over ten destinations in under a minute.',
+          'I automated website and RSS monitoring for a newsroom. AI selects stories, rewrites news or drafts features from multiple sources and adapts them for 10+ channels.',
           'A clinic bot handled up to 85% of initial inquiries without staff help.',
           'Connected a law firm’s chat to its CRM. Transferring a completed inquiry took about two seconds.',
         ],
@@ -446,7 +446,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
         briefSummary:
           'I use AI to help write code. I design the data model, review changes and deploy the service.',
         briefBullets: [
-          'Built and delivered a publishing platform with access controls and over 60 automated tests.',
+          'I built AI News Control Center, connecting web and RSS parsers, document retrieval and article generation to a publishing queue and analytics. Over 60 automated tests cover key workflows.',
           'Built a shared platform for websites with separate knowledge bases.',
           'Implemented relationship search in a family tree with over 1,000 people.',
           'Previously led the launch of three products with over 100,000 users in total.',
@@ -483,7 +483,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
           role: 'AI integrator and developer',
           org: 'Commercial AI projects and automation (contract work)',
           summary:
-            'I built a publishing tool for an editorial team. I wrote the specification, connected the publishing channels and delivered the system for use on the client’s infrastructure.',
+            'I wrote the specification and delivered AI News Control Center for use on the client’s private infrastructure. I connected website and RSS monitoring, story selection and knowledge retrieval. Editors can rewrite stories, draft features from multiple sources, review images and social posts, schedule releases and compare views and clicks.',
           highlights: ['10+ destinations', '50+ migrations', '60+ automated tests'],
         },
         {
