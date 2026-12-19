@@ -27,3 +27,15 @@
   from { opacity: .2; transform: scale(.8); }
   to { opacity: 1; transform: scale(1); }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .playing .step, .playing .line, .playing .target {
+    animation-name: fade-in;
+    animation-duration: 200ms;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}

@@ -54,13 +54,10 @@ function Comparison({ caseData, locale = 'ru' }: BeforeAfterShowcaseProps) {
   const copy = COPY[locale]
   const data = caseData.impactComparison.comparison
   const container = useRef<HTMLDivElement>(null)
-  const visible = useInView(container, { once: true, amount: 0.35 })
-  const reduced = useReducedMotion()
+  const visible = useInView(container, { once: true, amount: 0.15 })
   const [replay, setReplay] = useState(0)
-  const animate = (visible && !reduced) || replay > 0
-  const playLabel = reduced && !replay
-    ? (locale === 'ru' ? 'Показать анимацию' : 'Play animation')
-    : copy.replay
+  const animate = visible || replay > 0
+  const playLabel = copy.replay
 
   return (
     <div ref={container} className="mt-5">
@@ -76,7 +73,7 @@ function Comparison({ caseData, locale = 'ru' }: BeforeAfterShowcaseProps) {
       <div key={`${caseData.id}-${animate}-${replay}`} className="mt-6 space-y-6 sm:mt-7 sm:space-y-7">
         {[false, true].map(after => (
           <div key={after ? 'after' : 'before'} className="grid grid-cols-[60px_1fr] items-center gap-3 sm:grid-cols-[88px_1fr] sm:gap-4">
-            <div className={visible || reduced || replay ? '' : 'invisible'}>
+            <div>
               <ProcessDiagram id={caseData.id} after={after} animate={animate} />
             </div>
             <motion.div initial={animate ? { opacity: 0.64, y: 4 } : false} animate={{ opacity: 1, y: 0 }}
