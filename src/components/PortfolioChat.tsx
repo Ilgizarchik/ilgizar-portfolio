@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, ArrowUpRight, X, RotateCcw } from 'lucide-react'
+import { ChatAnswer } from './ChatAnswer'
 import { AssistantMark } from './AssistantMark'
 import { CaseActions, caseLink } from './cases/CaseActions'
 import { CASES_DATA_BY_LOCALE } from '@/data/cases'
@@ -130,7 +131,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
           </>}
           {turns.map((turn,i)=><div key={i} className="space-y-3 break-words">
             <p className="ml-auto w-fit max-w-[90%] max-h-32 overflow-auto rounded-2xl rounded-br-sm bg-white/10 px-4 py-2">{turn.q}</p>
-            <p className="whitespace-pre-line">{turn.text.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\*\*|__|`/g,'') || t('Ищу в проектах…','Searching…')}</p>
+            <ChatAnswer text={turn.text || t('Ищу в проектах…','Searching…')}/>
             {turn.memory && <p className="text-xs text-slate-400">{t('История этого чата','This chat’s history')}</p>}
             {turn.text && turn.ids.slice(0,2).map(id=>{
               const project = cases.find(c=>c.id===id)
