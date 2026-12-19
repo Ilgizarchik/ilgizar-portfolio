@@ -6,7 +6,7 @@
   height: 100%;
 }
 
-/* Paired cards share tracks for preview, title, copy, comparison and footer. */
+/* Paired cards share tracks for preview, attribution, title, copy, comparison and footer. */
 @supports (grid-template-rows: subgrid) {
   @media (min-width: 48rem) {
     .article, .card, .body {
@@ -16,7 +16,7 @@
       min-width: 0;
     }
 
-    .article { grid-row: span 5; }
+    .article { grid-row: span 6; }
     .card { grid-row: 1 / -1; }
     .body { grid-row: 2 / -1; }
   }
