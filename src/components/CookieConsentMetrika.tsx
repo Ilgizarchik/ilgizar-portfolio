@@ -104,7 +104,7 @@ const CONSENT_COPY: Record<
     badge: '152-ФЗ · COOKIE И АНАЛИТИКА',
     closeAria: 'Закрыть настройки cookie',
     textBefore:
-      'Сайт использует файлы cookie и сервис Яндекс.Метрика (РФ) для анализа посещаемости и улучшения интерфейса. Встроенных форм сбора персональных данных на сайте нет. Подробнее в',
+      'По умолчанию Яндекс.Метрика использует cookie и записывает клики и действия на странице через Вебвизор. Чтобы отключить аналитику, выберите «Только необходимые». Подробнее в',
     policyLink: 'Политике конфиденциальности',
     textAnd: 'и',
     cookieLink: 'Политике cookie',
@@ -116,7 +116,7 @@ const CONSENT_COPY: Record<
     badge: '152-FZ · COOKIES & ANALYTICS',
     closeAria: 'Close cookie settings',
     textBefore:
-      'This site uses cookies and Yandex.Metrika (Russia) to measure traffic and improve UX. There are no embedded personal data forms here. Learn more in the',
+      'By default, Yandex.Metrika uses cookies and records clicks and session replays. Select “Essential only” to disable analytics. Learn more in the',
     policyLink: 'Privacy Policy',
     textAnd: 'and',
     cookieLink: 'Cookie Policy',
@@ -144,12 +144,12 @@ export function CookieConsentMetrika({
         setConsent('unset')
       }
     } catch {
-      setConsent('unset')
+      setConsent('declined')
     }
   }, [])
 
   useEffect(() => {
-    if (consent === 'accepted') {
+    if (consent === 'accepted' || consent === 'unset') {
       initYandexMetrika()
     }
   }, [consent])
@@ -169,6 +169,11 @@ export function CookieConsentMetrika({
       window.localStorage.setItem(CONSENT_STORAGE_KEY, 'declined')
     } catch {
       // ignore storage restrictions
+    }
+    const win = window as MetrikaWindow
+    if (win.__ym115133656Inited) {
+      win.ym?.(YA_METRIKA_ID, 'destruct')
+      win.__ym115133656Inited = false
     }
     clearMetrikaCookies()
     setConsent('declined')

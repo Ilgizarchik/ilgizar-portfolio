@@ -164,15 +164,15 @@ export function LegalModal({ activeModal, onClose, locale = 'ru' }: LegalModalPr
                     <p>
                       The site uses <strong>Yandex.Metrika</strong> web analytics (counter ID <strong>115133656</strong>,
                       YANDEX LLC, Russia). Collection of anonymized traffic, session replay, and clickmap metrics starts{' '}
-                      <strong>only after your explicit consent</strong> via the “Accept” button on the cookie banner.
+                      <strong>by default</strong> on page load unless you have disabled analytics.
                     </p>
                     <p>
                       Analytics data is processed and stored on servers located inside the Russian Federation without
                       cross-border personal data transfers.
                     </p>
-                    <h4 className="mt-4 text-sm font-bold text-white">4. User Rights & Consent Withdrawal</h4>
+                    <h4 className="mt-4 text-sm font-bold text-white">4. User Rights & Analytics Settings</h4>
                     <p>
-                      Under Articles 9 and 14 of Law No. 152-FZ, you may withdraw consent at any time using{' '}
+                      Under Articles 9 and 14 of Law No. 152-FZ, you may disable analytics at any time using{' '}
                       <strong>“Cookie Settings”</strong> in the footer (analytics stops and <code>_ym_*</code> cookies
                       are deleted immediately) or by emailing <strong>{CONTACT_EMAIL}</strong>.
                     </p>
@@ -190,7 +190,7 @@ export function LegalModal({ activeModal, onClose, locale = 'ru' }: LegalModalPr
                     <h4 className="text-sm font-bold text-white">1. What Cookies & Local Storage Are</h4>
                     <p>
                       Cookies and <code>localStorage</code> are small pieces of data stored by your browser to remember
-                      preferences (language choice, consent status) and power opt-in web analytics.
+                      preferences (language choice, analytics settings) and power web analytics.
                     </p>
                     <h4 className="mt-4 text-sm font-bold text-white">2. Storage Keys & Cookies Used</h4>
                     <ul className="list-disc space-y-2 pl-5">
@@ -201,13 +201,13 @@ export function LegalModal({ activeModal, onClose, locale = 'ru' }: LegalModalPr
                         shared with third parties.
                       </li>
                       <li>
-                        <strong>Yandex.Metrika analytics cookies (opt-in only):</strong> <code>_ym_uid</code>,{' '}
+                        <strong>Yandex.Metrika analytics cookies (enabled by default):</strong> <code>_ym_uid</code>,{' '}
                         <code>_ym_d</code>, <code>_ym_isad</code>, <code>_ym_visorc</code> (counter{' '}
-                        <strong>115133656</strong>, YANDEX LLC, Russia), loaded strictly after consent to evaluate
+                        <strong>115133656</strong>, YANDEX LLC, Russia), used unless disabled to evaluate
                         visits and UI usability.
                       </li>
                     </ul>
-                    <h4 className="mt-4 text-sm font-bold text-white">3. How to Change or Revoke Consent</h4>
+                    <h4 className="mt-4 text-sm font-bold text-white">3. How to Change Cookie Settings</h4>
                     <p>
                       You can change your choice anytime by clicking <strong>“Cookie Settings”</strong> in the footer or
                       managing cookies in your browser settings.
@@ -255,17 +255,16 @@ export function LegalModal({ activeModal, onClose, locale = 'ru' }: LegalModalPr
                   <p>
                     На сайте подключен сервис веб-аналитики <strong>Яндекс.Метрика</strong> (счетчик №{' '}
                     <strong>115133656</strong>, ООО «ЯНДЕКС», Россия). Сбор обезличенной статистики посещаемости,
-                    вебвизора и карты кликов запускается <strong>только после вашего явного согласия</strong> по
-                    кнопке «Принять» в баннере cookie.
+                    вебвизора и карты кликов запускается <strong>по умолчанию</strong> при открытии страницы, если вы не отключили аналитику.
                   </p>
                   <p>
                     Обработка и хранение аналитических данных осуществляются на серверах на территории Российской
                     Федерации без трансграничной передачи персональных данных.
                   </p>
-                  <h4 className="mt-4 text-sm font-bold text-white">4. Права пользователя и отзыв согласия</h4>
+                  <h4 className="mt-4 text-sm font-bold text-white">4. Права пользователя и настройки аналитики</h4>
                   <p>
-                    В соответствии со ст. 9 и ст. 14 Федерального закона №152-ФЗ вы вправе в любой момент отозвать
-                    согласие на аналитику через кнопку <strong>«Настройки cookie»</strong> в подвале сайта (аналитика
+                    В соответствии со ст. 9 и ст. 14 Федерального закона №152-ФЗ вы вправе в любой момент отключить
+                    аналитику через кнопку <strong>«Настройки cookie»</strong> в подвале сайта (аналитика
                     остановится, а cookie-файлы <code>_ym_*</code> будут очищены), либо направить запрос оператору на{' '}
                     <strong>{CONTACT_EMAIL}</strong>.
                   </p>
@@ -289,12 +288,12 @@ export function LegalModal({ activeModal, onClose, locale = 'ru' }: LegalModalPr
                   <ul className="list-disc space-y-2 pl-5">
                     <li>
                       <strong>Техническое локальное хранилище (всегда активно):</strong> ключи{' '}
-                      <code>ilgizar_cookie_consent_v1</code> (выбор согласия «Принять» или «Только необходимые») и{' '}
+                      <code>ilgizar_cookie_consent_v1</code> (выбор «Принять» или «Только необходимые») и{' '}
                       <code>ilgizar_locale_v1</code> (выбранный язык интерфейса RU / EN) в <code>localStorage</code>.
                       Не передаются третьим лицам.
                     </li>
                     <li>
-                      <strong>Аналитические cookie Яндекс.Метрики (только после согласия):</strong> файлы{' '}
+                      <strong>Аналитические cookie Яндекс.Метрики (по умолчанию):</strong> файлы{' '}
                       <code>_ym_uid</code>, <code>_ym_d</code>, <code>_ym_isad</code>, <code>_ym_visorc</code> (счетчик
                       № <strong>115133656</strong>, ООО «ЯНДЕКС», РФ). Помогают оценивать посещаемость и удобство
                       интерфейса.
