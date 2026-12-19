@@ -34,7 +34,7 @@ function smooth(value: number) {
 
 // Landmarks in the same coordinate system as the sampled portrait.
 // Keep the iris still while the lids close over it.
-function drawEyes(ctx: CanvasRenderingContext2D, scale: number, top: number, blink: number, compact: boolean, opacity: number) {
+function drawEyes(ctx: CanvasRenderingContext2D, scale: number, top: number, blink: number, compact: boolean, opacity: number, relaxed: boolean) {
   if (opacity <= 0) return
   for (const center of [102, 145]) {
     ctx.save()
@@ -46,8 +46,8 @@ function drawEyes(ctx: CanvasRenderingContext2D, scale: number, top: number, bli
     const open = 1 - blink
     ctx.beginPath()
     ctx.moveTo(-10, 1)
-    ctx.quadraticCurveTo(0, 1 - 7.9 * open, 10, 1)
-    ctx.quadraticCurveTo(0, 1 + 4.5 * open, -10, 1)
+    ctx.quadraticCurveTo(0, 1 - (relaxed ? 5.55 : 7.9) * open, 10, 1)
+    ctx.quadraticCurveTo(0, 1 + (relaxed ? 3.8 : 4.5) * open, -10, 1)
     ctx.closePath()
     ctx.lineWidth = .85
     ctx.strokeStyle = '#0c1424'
@@ -55,7 +55,7 @@ function drawEyes(ctx: CanvasRenderingContext2D, scale: number, top: number, bli
     ctx.clip()
     // Shade the corners and the area under the upper lid.
     const shade = ctx.createRadialGradient(0, 3, 3, 0, 3, 10)
-    shade.addColorStop(0, compact ? '#b59a6a' : '#99835c')
+    shade.addColorStop(0, relaxed ? '#806e55' : compact ? '#b59a6a' : '#99835c')
     shade.addColorStop(1, '#403728')
     ctx.fillStyle = shade
     ctx.fill()
@@ -69,8 +69,8 @@ function drawEyes(ctx: CanvasRenderingContext2D, scale: number, top: number, bli
     ctx.strokeStyle = '#55422f'
     ctx.stroke()
     ctx.beginPath()
-    ctx.arc(1.2, -.65, compact ? 1.1 : .9, 0, Math.PI * 2)
-    ctx.fillStyle = '#c2a371'
+    ctx.arc(1.2, -.65, relaxed ? .68 : compact ? 1.1 : .9, 0, Math.PI * 2)
+    ctx.fillStyle = relaxed ? '#ad916b' : '#c2a371'
     ctx.fill()
     ctx.restore()
   }
@@ -128,6 +128,7 @@ export function AssistantPortrait({ hero = false, compact = false, lastInput, bu
       const directionY = new Float32Array(eyelids.length)
       const browLift = new Float32Array(eyelids.length)
       const lips = new Float32Array(eyelids.length)
+      const eyeGlow = hero ? new Float32Array(eyelids.length) : undefined
       for (let i = 0; i < points.length; i += 3) {
         const x = points[i], y = points[i + 1]
         const rim = Math.hypot((x - 124) / 55, (y - 95) / 91)
@@ -135,6 +136,7 @@ export function AssistantPortrait({ hero = false, compact = false, lastInput, bu
         directionX[i / 3] = Math.sin(i * 2.39996)
         directionY[i / 3] = Math.cos(i * 2.39996)
         const eyeX = Math.min(Math.abs(x - 102), Math.abs(x - 145))
+        if (eyeGlow) eyeGlow[i / 3] = smooth((17 - eyeX) / 10) * smooth((10 - Math.abs(y - 98)) / 6)
         eyelids[i / 3] = smooth((13 - eyeX) / 6) * smooth((8 - Math.abs(y - 98)) / 4)
         // Ease the inward slope of the brows without shifting the eyelids.
         browLift[i / 3] = 3.2 * smooth((24 - Math.abs(x - 124)) / 17) * smooth((12 - Math.abs(y - 88)) / 8)
@@ -208,7 +210,7 @@ export function AssistantPortrait({ hero = false, compact = false, lastInput, bu
           const yPos = Math.floor(baseY + offsetY[index])
           if (xPos < 0 || xPos >= size - 1 || yPos < 0 || yPos >= size - 1) continue
           const light = Math.max(0, 1 - Math.abs(y / 255 - sweep) * 6, ripple * .35, gust * .6, weight * weight * .19 * detail)
-          const contrast = 1 - .45 * eyelids[i / 3] + .09 * Math.abs(lips[i / 3])
+          const contrast = (1 - .45 * eyelids[index] + .09 * Math.abs(lips[index])) * (1 - .17 * (eyeGlow?.[index] ?? 0))
           const alpha = Math.min(255, contrast * points[i + 2] * (1.22 + .27 * beat + .2 * typing - .65 * lid + shimmer * .32 + light * 2) * (1 - scatter * .8))
           const k = yPos * size + xPos
           const gold = light > .45 ? 0xdffaff : 0x61cbff + (Math.round(weight * weight * detail * 45) << 16)
@@ -226,7 +228,7 @@ export function AssistantPortrait({ hero = false, compact = false, lastInput, bu
           if (compact || light > .2) pixels[k + size + 1] ||= halo
         }
         ctx!.putImageData(image, 0, 0)
-        drawEyes(ctx!, scale, top, blink, compact, assembling ? smooth((elapsed - 790) / 420) : 1)
+        drawEyes(ctx!, scale, top, blink, compact, assembling ? smooth((elapsed - 790) / 420) : 1, hero)
       }
       draw(start)
     }).catch(() => { if (!stopped) setFailed(true) })
@@ -240,7 +242,7 @@ export function AssistantPortrait({ hero = false, compact = false, lastInput, bu
       surface.removeEventListener('pointerup', release)
       window.removeEventListener('blur', release)
     }
-  }, [compact, lastInput])
+  }, [compact, hero, lastInput])
 
   return <motion.span aria-hidden layoutId={hero ? undefined : 'assistant-portrait'}
     transition={{ duration: .48, ease: [.22, 1, .36, 1] }}
