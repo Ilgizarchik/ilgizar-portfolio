@@ -25,6 +25,7 @@ import {
   Workflow,
 } from 'lucide-react'
 import { CookieConsentMetrika } from '@/components/CookieConsentMetrika'
+import { HeroPortrait } from './HeroPortrait'
 import { PortfolioChat } from './PortfolioChat'
 import { AssistantMark } from './AssistantMark'
 import { LegalModal } from '@/components/LegalModal'
@@ -768,20 +769,7 @@ export function PortfolioView() {
                       className="pointer-events-none absolute inset-0 -z-10 rounded-3xl opacity-10 blur-[42px] transition-colors duration-700"
                       style={{ backgroundColor: currentContent.accentHex }}
                     />
-                    <div className="relative size-18 overflow-hidden rounded-full border border-white/10 sm:size-24 lg:h-[300px] lg:w-[248px] lg:rounded-2xl">
-                      <img
-                        src="/ilgizar-portfolio-photo.webp"
-                        alt={copy.hero.photoAlt}
-                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/15" />
-                      <div className="pointer-events-none absolute bottom-3 left-3 right-3 hidden lg:flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/75 px-3 py-1.5 backdrop-blur-md">
-                        <span className="text-[11px] font-semibold text-slate-100">
-                          {currentContent.photoBadge}
-                        </span>
-                        <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                      </div>
-                    </div>
+                    <HeroPortrait alt={copy.hero.photoAlt} badge={currentContent.photoBadge} ru={locale === 'ru'} />
                   </div>
                 </div>
               </div>
@@ -1323,7 +1311,7 @@ export function PortfolioView() {
 
         <PortfolioChat key={locale} lang={locale} open={chatOpen}
           onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)}
-          onCase={id=>{returnToChat.current=true;openCase(id)}} hidden={!!selectedCaseId || !!activeModal || cookieSettingsOpen} />
+          onCase={id=>{returnToChat.current=true;openCase(id)}} hidden={!!selectedCaseId || !!activeModal} />
         {showBackToTop && selectedCaseId === null && !activeModal && !chatOpen && (
           <a
             href="/"

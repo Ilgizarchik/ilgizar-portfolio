@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, ArrowUpRight, X, RotateCcw } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { Play, Pause, ArrowUp, ArrowUpRight, X, RotateCcw } from 'lucide-react'
+import { AssistantPortrait } from './AssistantPortrait'
 import { ChatAnswer } from './ChatAnswer'
 import { AssistantMark } from './AssistantMark'
 import { CaseActions, caseLink } from './cases/CaseActions'
@@ -37,10 +39,17 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
   const savedScroll = useRef<number | null>(null)
   const field = useRef<HTMLTextAreaElement>(null)
   const [turns,setTurns] = useState<Turn[]>([])
+  const prefersReduced = useReducedMotion()
+  const [motionOff,setMotionOff] = useState<boolean | null>(null)
+  const reduced = open && (motionOff ?? !!prefersReduced)
+  const motionLabel = reduced ? t('Включить анимацию','Play animation') : t('Остановить анимацию','Pause animation')
+  const lastInput = useRef(-Infinity)
+  const [answer,setAnswer] = useState(0)
   const [busy,setBusy] = useState(false)
   const [job,setJob] = useState(false)
   const [draft,setDraft] = useState('')
   const [ready,setReady] = useState(false)
+  const welcome = !turns.length && !job
   const cases = CASES_DATA_BY_LOCALE[lang]
 
   useEffect(() => {
@@ -56,10 +65,10 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
   useEffect(()=>{
     const el = scroll.current
     if (open && el) {
-      el.scrollTop = savedScroll.current ?? el.scrollHeight
+      el.scrollTop = savedScroll.current ?? (welcome ? 0 : el.scrollHeight)
       savedScroll.current = null
     }
-  },[turns,open,job])
+  },[turns,open,job,welcome])
 
   async function ask(value: string) {
     const q = value.trim()
@@ -67,6 +76,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
     const turn: Turn = { q, text:'', ids:[] }
     const before = turns
     const update = () => setTurns([...before,{...turn}])
+    lastInput.current = -Infinity
     setBusy(true)
     setDraft('')
     setJob(false)
@@ -92,6 +102,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
           if (!part.startsWith('data: ')) continue
           const {text,...meta} = JSON.parse(part.slice(6))
           Object.assign(turn,meta)
+          if (text && !turn.text) setAnswer(n => n + 1)
           turn.text += text || ''
           update()
         }
@@ -107,28 +118,31 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
     ['Where did Ilgizar use RAG?', 'How did he integrate CRM?', 'How does this assistant work?']
   return <>
     {!hidden && !open && <button type="button" onClick={onOpen}
-      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 flex items-center gap-2 rounded-full bg-amber-400 px-4 h-11 font-bold text-sm text-slate-950 shadow-xl hover:bg-amber-300 cursor-pointer peer-[.cookie-banner]:hidden">
+      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 min-[760px]:bottom-6 sm:right-6 z-30 flex items-center gap-2 rounded-full bg-amber-400 px-4 h-11 font-bold text-sm text-slate-950 shadow-xl hover:bg-amber-300 cursor-pointer">
       <AssistantMark size={24} inverse />{t('Спросить о проектах','Ask about projects')}
     </button>}
     <dialog ref={dialog} onCancel={onClose} onClick={e=>{if(e.target===dialog.current)onClose()}}
       aria-label={t('Ассистент Илгизара','Portfolio assistant')}
-      className="ym-hide-content fixed inset-auto bottom-3 right-3 sm:right-6 sm:bottom-6 w-[min(420px,calc(100vw-24px))] max-w-none max-h-none m-0 overflow-hidden rounded-3xl border border-white/15 bg-[#0c1424] text-slate-100 shadow-2xl backdrop:bg-slate-950/55">
+      className="ym-hide-content fixed inset-auto bottom-3 right-3 sm:right-6 sm:bottom-6 w-[min(420px,calc(100%_-_24px))] max-w-none max-h-none m-0 overflow-hidden rounded-3xl border border-white/15 bg-[#0c1424] text-slate-100 shadow-2xl backdrop:bg-slate-950/55">
       <div className="flex flex-col h-[min(660px,calc(100dvh-24px))] text-sm">
-        <header className="flex gap-2 sm:gap-3 px-3 sm:px-4 py-4 items-center border-b border-white/10">
-          <AssistantMark />
+        <header className="flex shrink-0 gap-1 sm:gap-2 px-2 sm:px-4 py-2 items-center border-b border-white/10">
+          {open && !welcome ? <AssistantPortrait reduced={reduced} compact lastInput={lastInput} busy={busy} answering={busy && !!turns.at(-1)?.text} answer={answer} /> : <AssistantMark />}
           <div className="flex-1"><strong className="text-[15px] sm:text-base">{t('Ассистент Илгизара','Portfolio assistant')}</strong>
             <p className="text-xs text-slate-400">{ready?t('ИИ с поиском по проектам','AI with project search'):t('Поиск по портфолио','Portfolio search')}</p>
           </div>
+          <button type="button" className="p-2 cursor-pointer text-amber-300" aria-label={motionLabel} title={motionLabel}
+            onClick={()=>setMotionOff(!reduced)}>{reduced ? <Play size={16}/> : <Pause size={16}/>}</button>
           <button className="p-2 cursor-pointer" disabled={busy} aria-label={t('Начать заново','Reset')} onClick={()=>{setTurns([]);setJob(false);setDraft('')}}><RotateCcw size={17}/></button>
           <button className="p-2 cursor-pointer" aria-label={t('Закрыть чат','Close chat')} onClick={onClose}><X size={21}/></button>
         </header>
-        <div ref={scroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 space-y-4 leading-relaxed">
-          {!turns.length && !job && <>
-            <h2 className="text-2xl leading-tight font-semibold tracking-tight">{t('Что хотите узнать об Илгизаре?','What would you like to know about Ilgizar?')}</h2>
-            <p className="text-slate-300">{t('Помогу найти подходящий проект и покажу, какие технологии в нём использованы.','Find a relevant project and explore the technologies behind it.')}</p>
+        <div ref={scroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-3 space-y-3 leading-relaxed">
+          {welcome && <div className="space-y-2.5">
+            {open && <AssistantPortrait reduced={reduced} lastInput={lastInput} />}
+            <motion.h2 key={String(open)} initial={reduced ? false : {opacity: .45}} animate={{opacity: 1}} transition={{duration: .6, delay: .35}} className="text-center text-xl leading-tight font-semibold tracking-tight">{t('Что хотите узнать об Илгизаре?','What would you like to know about Ilgizar?')}</motion.h2>
+            <p className="text-center leading-snug text-slate-300">{t('Помогу найти подходящий проект и покажу, какие технологии в нём использованы.','Find a relevant project and explore the technologies behind it.')}</p>
             <div className="grid gap-2">{prompts.map(q=><button key={q} onClick={()=>ask(q)}
-              className="flex text-left items-center justify-between p-3 rounded-xl border border-white/15 hover:border-amber-400/70 cursor-pointer">{q}<ArrowUpRight size={17} className="text-amber-300"/></button>)}</div>
-          </>}
+              className="flex text-left items-center justify-between px-3 py-2 rounded-xl border border-white/15 hover:border-amber-400/70 cursor-pointer">{q}<ArrowUpRight size={17} className="text-amber-300"/></button>)}</div>
+          </div>}
           {turns.map((turn,i)=><div key={i} className="space-y-3 break-words">
             <p className="ml-auto w-fit max-w-[90%] max-h-32 overflow-auto rounded-2xl rounded-br-sm bg-white/10 px-4 py-2">{turn.q}</p>
             <ChatAnswer text={turn.text || t('Ищу в проектах…','Searching…')}/>
@@ -172,7 +186,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
             <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="text-cyan-300">Telegram ↗</a>
           </div>
           <div className="flex items-end rounded-xl bg-slate-950/70 border border-white/15 p-2 focus-within:border-amber-400">
-            <textarea ref={field} rows={job?4:2} maxLength={job?5000:800} value={draft} onChange={e=>setDraft(e.target.value)}
+            <textarea ref={field} rows={job?4:2} maxLength={job?5000:800} value={draft} onChange={e=>{lastInput.current = performance.now();setDraft(e.target.value)}}
               placeholder={job?t('Требования вакансии','Job requirements'):t('Ваш вопрос…','Your question…')}
               onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&!job){e.preventDefault();ask(draft)}}}
               className="ym-disable-keys resize-none flex-1 min-w-0 p-1 bg-transparent outline-none text-base"/>

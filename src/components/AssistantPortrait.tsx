@@ -1,0 +1,210 @@
+'use client'
+
+import { type RefObject, useEffect, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import { AssistantMark } from './AssistantMark'
+
+let cloud: Promise<Uint8Array> | undefined
+function loadCloud() {
+  // Three bytes per point: horizontal position, vertical position, brightness.
+  return cloud ??= fetch('/portrait-dots.bin').then(async response => {
+    if (!response.ok) throw Error()
+    const bytes = new Uint8Array(await response.arrayBuffer())
+    if (!bytes.length || bytes.length % 3 !== 0) throw Error()
+    return bytes
+  }).catch(error => {
+    cloud = undefined
+    throw error
+  })
+}
+
+type Props = {
+  reduced: boolean
+  hero?: boolean
+  lastInput?: RefObject<number>
+  compact?: boolean
+  busy?: boolean
+  answering?: boolean
+  answer?: number
+}
+
+function smooth(value: number) {
+  const x = Math.min(1, Math.max(0, value))
+  return x * x * (3 - 2 * x)
+}
+
+// Landmarks in the same coordinate system as the sampled portrait.
+// Keep the iris still while the lids close over it.
+function drawEyes(ctx: CanvasRenderingContext2D, scale: number, top: number, blink: number, compact: boolean, opacity: number) {
+  if (opacity <= 0) return
+  for (const center of [102, 145]) {
+    ctx.save()
+    ctx.globalAlpha = opacity
+    ctx.translate(160 + (center - 124) * scale, top + 98 * scale)
+    const unit = scale * (compact ? 1.14 : .95)
+    ctx.scale(unit, unit)
+    ctx.rotate(center === 102 ? .045 : -.045)
+    const open = 1 - blink
+    ctx.beginPath()
+    ctx.moveTo(-10, 1)
+    ctx.quadraticCurveTo(0, 1 - 8.6 * open, 10, 1)
+    ctx.quadraticCurveTo(0, 1 + 5.2 * open, -10, 1)
+    ctx.closePath()
+    ctx.lineWidth = 1.3
+    ctx.strokeStyle = '#0c1424'
+    ctx.stroke()
+    ctx.clip()
+    // Shade the corners and the area under the upper lid.
+    const shade = ctx.createRadialGradient(0, 3, 3, 0, 3, 10)
+    shade.addColorStop(0, compact ? '#c3a063' : '#ab8954')
+    shade.addColorStop(1, '#433929')
+    ctx.fillStyle = shade
+    ctx.fill()
+    ctx.beginPath()
+    ctx.arc(0, 0, 4.35, 0, Math.PI * 2)
+    ctx.fillStyle = '#101321'
+    ctx.fill()
+    ctx.beginPath()
+    ctx.arc(0, 0, 3.35, .36, 2.8)
+    ctx.lineWidth = .85
+    ctx.strokeStyle = '#78592f'
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.arc(1.2, -.8, compact ? 1.2 : .85, 0, Math.PI * 2)
+    ctx.fillStyle = '#e3c88a'
+    ctx.fill()
+    ctx.restore()
+  }
+}
+
+export function AssistantPortrait({ reduced, hero = false, compact = false, lastInput, busy, answering, answer = 0 }: Props) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [failed, setFailed] = useState(false)
+  const activity = useRef({ busy, answering, changed: 0, speech: -Infinity })
+  const lastAnswer = useRef(answer)
+
+  useEffect(() => {
+    const now = performance.now()
+    const previous = activity.current
+    activity.current = {
+      busy, answering, changed: now,
+      speech: answer !== lastAnswer.current ? now : busy && !answering ? -Infinity : previous.speech,
+    }
+    lastAnswer.current = answer
+  }, [busy, answering, answer])
+
+  useEffect(() => {
+    const ctx = canvas.current?.getContext('2d')
+    if (!ctx) { setFailed(true); return }
+    let stopped = false
+    let frame = 0
+    loadCloud().then(points => {
+      if (stopped) return
+      const size = 320
+      const image = ctx.createImageData(size, size)
+      const pixels = new Uint32Array(image.data.buffer)
+      const start = performance.now()
+      // Coordinates in the packed portrait, before scaling to the two avatar sizes.
+      const eyelids = new Float32Array(points.length / 3)
+      // Let grains escape from the silhouette while preserving facial landmarks.
+      const freedom = new Float32Array(eyelids.length)
+      const directionX = new Float32Array(eyelids.length)
+      const directionY = new Float32Array(eyelids.length)
+      const lips = new Float32Array(eyelids.length)
+      for (let i = 0; i < points.length; i += 3) {
+        const x = points[i], y = points[i + 1]
+        const rim = Math.hypot((x - 124) / 55, (y - 95) / 91)
+        freedom[i / 3] = smooth((rim - .68) / .32)
+        directionX[i / 3] = Math.sin(i * 2.39996)
+        directionY[i / 3] = Math.cos(i * 2.39996)
+        const eyeX = Math.min(Math.abs(x - 102), Math.abs(x - 145))
+        eyelids[i / 3] = smooth((13 - eyeX) / 6) * smooth((8 - Math.abs(y - 98)) / 4)
+        const mouth = smooth((19 - Math.abs(x - 124)) / 11) * smooth((17 - Math.abs(y - 150)) / 10)
+        lips[i / 3] = mouth * (y < 150 ? -2 : 5)
+      }
+      let nextBlink = start + 4000 + Math.random() * 3000
+      let last = -Infinity
+      function draw(now: number) {
+        if (stopped) return
+        const elapsed = now - start
+        const assembling = !compact && !reduced && elapsed < 1500
+        if (!reduced) frame = requestAnimationFrame(draw)
+        if (now - last < (assembling ? 30 : 40)) return
+        last = now
+        pixels.fill(0)
+        const state = activity.current
+        const thinking = !reduced && state.busy && !state.answering
+        const typing = reduced || state.busy ? 0 : smooth((950 - (now - (lastInput?.current ?? -Infinity))) / 480)
+        const speakingTime = now - state.speech
+        const speechEnd = Math.max(state.changed, state.speech + 800)
+        const speaking = reduced || thinking || !Number.isFinite(speakingTime) ? 0 :
+          smooth(speakingTime / 110) * (state.answering ? 1 : smooth((speechEnd + 240 - now) / 240))
+        const jaw = speaking ? speaking * (.5 + .31 * Math.sin(speakingTime / 47) + .19 * Math.sin(speakingTime / 29)) : 0
+        const sweep = thinking ? ((now - state.changed) % 1200) / 900 - .15 :
+          reduced ? Infinity : speakingTime / 1100
+        if (now > nextBlink + 210) nextBlink = now + 4000 + Math.random() * 3000
+        const blink = reduced ? 0 : smooth((now - nextBlink) / 85) * smooth((nextBlink + 210 - now) / 125)
+        const beat = thinking ? Math.sin(elapsed / 220) : typing * Math.sin(elapsed / 135)
+        const scale = (compact ? 1.78 : 1.47) * (1 + .014 * beat)
+        const time = elapsed / 1000
+        const wind = reduced ? 0 : (compact ? .42 : 1) * (1 + typing * .32)
+        const front = (time * 69) % 330 - 65
+        const top = (compact ? 158 : 145) - 98 * scale
+        for (let i = 0; i < points.length; i += 3) {
+          const y = points[i + 1]
+          const index = i / 3
+          const x = points[i] - 124
+          const phase = index * 2.39996
+          const edge = freedom[index]
+          const ripple = wind * smooth(1 - Math.abs(y + .48 * x - front) / 33)
+          const flutter = Math.sin(time * 2.6 + y * .065 + x * .027)
+          // Stagger the gusts, so some grains are always settling back.
+          const gust = edge * wind * smooth((flutter + .4) / 1.4)
+          const lift = index % 4 === 0 ? gust * (12 + index % 41) : 0
+          const across = wind * (.48 + 2.7 * edge) * flutter + ripple * (1 + edge * 3)
+          const driftX = across + lift * (x / 81 + .48 * Math.sin(time * 3 + phase))
+          const driftY = -.9 * lift + (.5 + edge * 3) * wind * Math.cos(time * 2.2 + x * .06 + y * .02)
+          const detail = 1 - Math.max(eyelids[index], Math.abs(lips[index]) / 5)
+          const scatter = assembling ? Math.min(1, Math.max(0, 1 - (elapsed - y * 1.65) / 1080)) ** 3 : 0
+          const radius = scatter * (60 + i % 177)
+          const shimmer = reduced ? 0 : Math.sin(phase + time * (2.1 + edge * 2))
+          const lid = blink * eyelids[i / 3]
+          const faceY = y + (99 - y) * lid + jaw * lips[i / 3]
+          const xPos = Math.floor(160 + x * scale + directionX[index] * (radius + .76) + (driftX + shimmer * (.65 + gust * 3)) * detail)
+          const yPos = Math.floor(top + faceY * scale + directionY[index] * (radius + .76) + driftY * detail)
+          if (xPos < 0 || xPos >= size - 1 || yPos < 0 || yPos >= size - 1) continue
+          const light = Math.max(0, 1 - Math.abs(y / 255 - sweep) * 6, ripple * .35, gust * .6)
+          const contrast = 1 - .56 * eyelids[i / 3] + .09 * Math.abs(lips[i / 3])
+          const alpha = Math.min(255, contrast * points[i + 2] * (1.22 + .27 * beat + .2 * typing - .65 * lid + shimmer * .32 + light * 2) * (1 - scatter * .8))
+          const k = yPos * size + xPos
+          const gold = light > .45 ? 0xdffaff : 0x61cbff
+          pixels[k] = (alpha << 24) | gold
+          if (lift > 5 && index % 12 === 0) {
+            const tail = Math.round(lift * .09)
+            for (let j = 1; j <= tail && yPos + j < size; j++) {
+              const trail = k + j * size - Math.round(j * driftX / lift)
+              pixels[trail] ||= ((alpha * .54 * (1 - j / (tail + 1))) << 24) | gold
+            }
+          }
+          const halo = ((alpha * (compact ? .94 : .38)) << 24) | gold
+          pixels[k + 1] ||= halo
+          pixels[k + size] ||= halo
+          if (compact || light > .2) pixels[k + size + 1] ||= halo
+        }
+        ctx!.putImageData(image, 0, 0)
+        drawEyes(ctx!, scale, top, blink, compact, assembling ? smooth((elapsed - 790) / 420) : 1)
+      }
+      draw(start)
+    }).catch(() => { if (!stopped) setFailed(true) })
+    return () => { stopped = true; cancelAnimationFrame(frame) }
+  }, [compact, reduced, lastInput])
+
+  return <motion.span aria-hidden layoutId={hero || reduced ? undefined : 'assistant-portrait'}
+    transition={{ duration: .48, ease: [.22, 1, .36, 1] }}
+    className={hero ? 'w-full aspect-square' : compact ? 'relative z-10 size-14 shrink-0' : 'block mx-auto size-[clamp(96px,20dvh,154px)] max-[400px]:size-[clamp(90px,16dvh,120px)]'}>
+    {failed ? <span className="grid h-full place-items-center"><AssistantMark /></span> :
+      <canvas ref={canvas} width={320} height={320}
+        className="size-full mask-b-from-87% mask-b-to-100%"
+        style={{ filter: compact ? 'drop-shadow(0 0 3px #ffb52655)' : 'drop-shadow(0 0 7px #ffb5262b)' }} />}
+  </motion.span>
+}
