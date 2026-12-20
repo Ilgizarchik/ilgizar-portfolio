@@ -876,7 +876,7 @@ export function PortfolioView() {
                 <button type="button" onClick={() => setChatOpen(true)}
                   className="relative z-10 mt-4 flex items-center gap-2 text-sm font-semibold text-amber-300 hover:text-amber-200 cursor-pointer">
                   <AssistantMark size={23} />
-                  {locale === 'ru' ? 'Спросить ассистента о проектах' : 'Ask the portfolio assistant'}
+                  {locale === 'ru' ? 'Обсудить задачу или проект с AI' : 'Discuss a task or project with AI'}
                   <ArrowUpRight size={16} />
                 </button>
               </SpotlightCard>

@@ -42,10 +42,12 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
   const lastInput = useRef(-Infinity)
   const [answer,setAnswer] = useState(0)
   const [busy,setBusy] = useState(false)
-  const [job,setJob] = useState(false)
+  const [mode,setMode] = useState<'question'|'job'|'task'>('question')
+  const job = mode === 'job'
+  const task = mode === 'task'
   const [draft,setDraft] = useState('')
   const [ready,setReady] = useState(false)
-  const welcome = !turns.length && !job
+  const welcome = !turns.length && mode === 'question'
   const cases = CASES_DATA_BY_LOCALE[lang]
 
   useEffect(() => {
@@ -64,7 +66,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
       el.scrollTop = savedScroll.current ?? (welcome ? 0 : el.scrollHeight)
       savedScroll.current = null
     }
-  },[turns,open,job,welcome])
+  },[turns,open,mode,welcome])
 
   async function ask(value: string) {
     const q = value.trim()
@@ -75,11 +77,11 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
     lastInput.current = -Infinity
     setBusy(true)
     setDraft('')
-    setJob(false)
+    setMode('question')
     update()
     try {
       const r = await fetch(api+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({q,lang,job,history:chatHistory(before),
+        body: JSON.stringify({q,lang,job,task,history:chatHistory(before),
           previous:[...before].reverse().find(item => item.ms !== undefined)?.ids[0]}),signal:AbortSignal.timeout(55000)})
       if (r.status===429) {
         turn.text=t('Лимит запросов исчерпан. Попробуйте позже или напишите в Telegram.','Limit reached. Try later or contact Ilgizar on Telegram.')
@@ -115,7 +117,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
   return <>
     {!hidden && !open && <button type="button" onClick={onOpen}
       className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 min-[760px]:bottom-6 sm:right-6 z-30 flex items-center gap-2 rounded-full bg-amber-400 px-4 h-11 font-bold text-sm text-slate-950 shadow-xl hover:bg-amber-300 cursor-pointer">
-      <AssistantMark size={24} inverse />{t('Спросить о проектах','Ask about projects')}
+      <AssistantMark size={24} inverse />{t('AI-ассистент','AI assistant')}
     </button>}
     <dialog ref={dialog} onCancel={onClose} onClick={e=>{if(e.target===dialog.current)onClose()}}
       aria-label={t('Ассистент Илгизара','Portfolio assistant')}
@@ -126,7 +128,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
           <div className="flex-1"><strong className="text-[15px] sm:text-base">{t('Ассистент Илгизара','Portfolio assistant')}</strong>
             <p className="text-xs text-slate-400">{ready?t('ИИ с поиском по проектам','AI with project search'):t('Поиск по портфолио','Portfolio search')}</p>
           </div>
-          <button className="p-2 cursor-pointer" disabled={busy} aria-label={t('Начать заново','Reset')} onClick={()=>{setTurns([]);setJob(false);setDraft('')}}><RotateCcw size={17}/></button>
+          <button className="p-2 cursor-pointer" disabled={busy} aria-label={t('Начать заново','Reset')} onClick={()=>{setTurns([]);setMode('question');setDraft('')}}><RotateCcw size={17}/></button>
           <button className="p-2 cursor-pointer" aria-label={t('Закрыть чат','Close chat')} onClick={onClose}><X size={21}/></button>
         </header>
         <div ref={scroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-3 space-y-3 leading-relaxed">
@@ -170,19 +172,29 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
               {turn.sources?.map(title => <p key={title} className="mt-1">{title}</p>)}
             </details>}
           </div>)}
+          {task && <div className="space-y-3">
+            <h2 className="text-xl font-semibold">{t('Какую задачу хотите упростить?', 'Which task would you like to simplify?')}</h2>
+            <p>{t('Расскажите, кто выполняет работу, в каких сервисах и на каком шаге теряется время. Предложу первый шаг, способ проверить результат и похожий проект, если он есть.', 'Tell me who does the work, which tools they use and where time is lost. I’ll suggest a first step, a way to measure results and a related project if available.')}</p>
+            <p className="border-l-2 border-amber-400/60 pl-3 text-sm text-slate-300">{t('Например, менеджеры переносят заявки из Telegram в CRM вручную. Часть заявок теряется.', 'For example, our team copies leads from Telegram into our CRM by hand. Some leads get lost.')}</p>
+            <p className="text-xs text-slate-400">{t('Не указывайте контакты, персональные и конфиденциальные данные.', 'Leave out contact details, personal data and confidential information.')}</p>
+          </div>}
           {job && <p>{t('Вставьте требования без имён и контактов. Подберу проекты по совпадениям в навыках.','Paste requirements without names or contact details to find matching projects.')}</p>}
         </div>
         <form className="p-4 border-t border-white/10 space-y-3" onSubmit={e=>{e.preventDefault();ask(draft)}}>
           <div className="flex justify-between gap-2 text-xs font-medium">
-            <button type="button" disabled={busy} className="cursor-pointer text-amber-300" onClick={()=>{setJob(!job);setDraft('');field.current?.focus()}}>
-              {job?t('Вернуться к вопросу','Ask a question'):t('Подобрать кейсы по вакансии','Match a job description')}
+            <button type="button" disabled={busy} className="cursor-pointer text-amber-300" onClick={()=>{setMode(job || task ? 'question' : 'job');if(job)setDraft('');field.current?.focus()}}>
+              {job || task?t('Вернуться к вопросу','Ask a question'):t('Подобрать кейсы по вакансии','Match a job description')}
             </button>
-            <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="text-cyan-300">Telegram ↗</a>
+            {!job && !task && <button type="button" disabled={busy} className="cursor-pointer text-cyan-300 hover:underline"
+              onClick={()=>{setMode('task');field.current?.focus()}}>
+              {t('Разобрать задачу компании','Explore a business task')}
+            </button>}
+            {(job || task) && <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="text-cyan-300">Telegram ↗</a>}
           </div>
           <div className="flex items-end rounded-xl bg-slate-950/70 border border-white/15 p-2 focus-within:border-amber-400">
-            <textarea ref={field} rows={job?4:2} maxLength={job?5000:800} value={draft} onChange={e=>{lastInput.current = performance.now();setDraft(e.target.value)}}
-              placeholder={job?t('Требования вакансии','Job requirements'):t('Ваш вопрос…','Your question…')}
-              onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&!job){e.preventDefault();ask(draft)}}}
+            <textarea ref={field} rows={job||task?4:2} maxLength={job?5000:800} value={draft} onChange={e=>{lastInput.current = performance.now();setDraft(e.target.value)}}
+              placeholder={task?t('Опишите процесс…','Describe your workflow…'):job?t('Требования вакансии','Job requirements'):t('Ваш вопрос…','Your question…')}
+              onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&!job&&!task){e.preventDefault();ask(draft)}}}
               className="ym-disable-keys resize-none flex-1 min-w-0 p-1 bg-transparent outline-none text-base"/>
             <button aria-label={t('Отправить','Send')} disabled={busy||!draft.trim()} className="rounded-lg p-2 bg-amber-400 text-slate-950 cursor-pointer disabled:opacity-40"><ArrowUp size={19}/></button>
           </div>
