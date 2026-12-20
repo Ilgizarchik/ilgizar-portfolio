@@ -110,8 +110,8 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
     } finally { update(); setBusy(false) }
   }
 
-  const prompts = ru ? ['Где Илгизар применял RAG?', 'Что Илгизар автоматизировал в редакции?', 'Как устроен этот ассистент?'] :
-    ['Where did Ilgizar use RAG?', 'What did Ilgizar automate in the newsroom?', 'How does this assistant work?']
+  const prompts = ru ? ['С чего Илгизар начнёт первый месяц?', 'Как работать без готового ТЗ?', 'Как проверить качество ответов ИИ?', 'Где Илгизар применял RAG?', 'Что Илгизар автоматизировал в редакции?', 'Как устроен этот ассистент?'] :
+    ['How would Ilgizar start his first month?', 'How would he work without a brief?', 'How does he check AI answer quality?', 'Where did Ilgizar use RAG?', 'What did Ilgizar automate in the newsroom?', 'How does this assistant work?']
   return <>
     {!hidden && !open && <button type="button" onClick={onOpen}
       className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 min-[760px]:bottom-6 sm:right-6 z-30 flex items-center gap-2 rounded-full bg-amber-400 px-4 h-11 font-bold text-sm text-slate-950 shadow-xl hover:bg-amber-300 cursor-pointer">
@@ -133,7 +133,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
           {welcome && <div className="space-y-2.5">
             {open && <AssistantPortrait lastInput={lastInput} />}
             <motion.h2 key={String(open)} initial={{opacity: .45}} animate={{opacity: 1}} transition={{duration: .6, delay: .35}} className="text-center text-xl leading-tight font-semibold tracking-tight">{t('Что хотите узнать об Илгизаре?','What would you like to know about Ilgizar?')}</motion.h2>
-            <p className="text-center leading-snug text-slate-300">{t('Помогу найти подходящий проект и покажу, какие технологии в нём использованы.','Find a relevant project and explore the technologies behind it.')}</p>
+            <p className="text-center leading-snug text-slate-300">{t('Расскажу о проектах и подскажу, как подойти к вашей задаче.','Explore past projects and possible approaches to your task.')}</p>
             <div className="grid gap-2">{prompts.map(q=><button key={q} onClick={()=>ask(q)}
               className="flex text-left items-center justify-between px-3 py-2 rounded-xl border border-white/15 hover:border-amber-400/70 cursor-pointer">{q}<ArrowUpRight size={17} className="text-amber-300"/></button>)}</div>
           </div>}

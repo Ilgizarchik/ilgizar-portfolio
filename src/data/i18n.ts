@@ -185,7 +185,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
         tabLabel: 'AI-интегратор',
         title: 'Внедрение ИИ и автоматизация бизнес-процессов',
         description:
-          'Связываю сайты, CRM и мессенджеры через API и вебхуки. Подключаю ИИ к документам компании, чтобы он мог отвечать на вопросы и собирать заявки. Вместе с командой определяю, что можно автоматизировать, а где решение остаётся за сотрудником.',
+          'Вместе с сотрудниками разбираю, где уходит время и что можно автоматизировать. Создаю внутренние сервисы и AI-ассистентов, связываю CRM с сайтами и мессенджерами. Веду задачу от первого интервью до запуска и проверки результата.',
         badge: 'Интеграции',
         photoBadge: 'CRM и автоматизация',
         accentHex: '#f59e0b',
@@ -194,7 +194,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
         hhButtonAria: 'Открыть резюме AI-интегратора на hh.ru',
         casesOrder: ['ainews', 'medbot', 'sales-agent', 'saas-hub', 'urfirma-ai'],
         briefSummary:
-          'Связываю CRM, мессенджеры и внутренние сервисы. Настраиваю поиск по документам компании и проверку ответов ИИ.',
+          'Изучаю процессы, собираю и проверяю прототипы. Связываю CRM, мессенджеры и внутренние сервисы через API.',
         briefBullets: [
           'Для редакции автоматизировал сбор новостей с сайтов и из RSS. ИИ отбирает материалы, делает рерайт или готовит статью по нескольким источникам и адаптирует её для 10+ площадок.',
           'Бот для клиники обрабатывал до 85% первичных обращений без участия администратора.',
@@ -409,7 +409,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
         tabLabel: 'AI integrator',
         title: 'AI integration and workflow automation',
         description:
-          'I connect websites, CRMs and messaging apps through APIs and webhooks. I build assistants that use company documents to answer questions and collect inquiries. I work with the team to decide what needs human review before we go live.',
+          'I work with staff to identify time-consuming tasks and decide what to automate. I build internal tools and AI assistants, connect CRMs to websites and messaging apps, and check results after launch.',
         badge: 'AI Integration & Automation',
         photoBadge: 'AI Integrations · B2B',
         accentHex: '#f59e0b',
@@ -418,7 +418,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
         hhButtonAria: 'View my AI integration resume on hh.ru',
         casesOrder: ['ainews', 'medbot', 'sales-agent', 'saas-hub', 'urfirma-ai'],
         briefSummary:
-          'I connect messaging apps to CRMs and build assistants that search company documents.',
+          'I map workflows, build and test prototypes, and connect CRMs, messaging apps and internal tools via APIs.',
         briefBullets: [
           'I automated website and RSS monitoring for a newsroom. AI selects stories, rewrites news or drafts features from multiple sources and adapts them for 10+ channels.',
           'A clinic bot handled up to 85% of initial inquiries without staff help.',

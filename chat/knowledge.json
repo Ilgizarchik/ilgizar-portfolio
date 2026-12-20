@@ -1,0 +1,285 @@
+{
+  "assistant": {
+    "pattern": "устроен (этот|чат|ассистент)|как (ты|работает (этот|чат|ассистент))|тво[яийё] (стек|модел|архитектур|баз)|какая модель|на какой модели|кто ты|этого ассистента|this assistant|this chat|your (model|stack|architecture)|how do you work|who are you",
+    "ru": [
+      "Как устроен ассистент",
+      "Это ассистент портфолио Илгизара. Интерфейс на Next.js и React размещён на GitHub Pages. Сервер на Python и FastAPI принимает вопрос по HTTPS. Гибридный поиск сопоставляет слова и смысл вопроса с шестью кейсами и справочными материалами на русском и английском. Эмбеддинги {embed} хранятся в SQLite, сходство векторов вычисляется в Python. Модель OpenAI {model} получает найденные материалы и формирует ответ. Текст поступает частями по SSE. Из ответа можно открыть карточку проекта. Если модель недоступна, остаётся поиск по базе."
+    ],
+    "en": [
+      "How this assistant works",
+      "Ilgizar's portfolio assistant uses Next.js and React on GitHub Pages. A Python FastAPI service receives questions over HTTPS. Hybrid retrieval combines keywords and semantic matching across six cases and reference notes in Russian and English. SQLite stores {embed} embeddings. Python computes cosine similarity. OpenAI {model} answers using retrieved evidence. SSE streams the response with links to relevant cases. Search remains available if generation fails."
+    ]
+  },
+  "career": {
+    "pattern": "карьер|руководил|командой|сколько лет|с какого|когда начал|опыт работы|experience|career|leadership",
+    "ru": [
+      "Опыт и команда",
+      "С октября 2025 года Илгизар занимается коммерческими ИИ-проектами и интеграциями. С января 2022 по октябрь 2025 руководил группой до шести человек и автоматизировал отчётность. С августа 2019 по январь 2022 руководил IT-проектом в WWMobile Agency. До этого продавал корпоративное ПО в СКБ Контур. Управленческий стаж и опыт ИИ-разработки считаются отдельно."
+    ],
+    "en": [
+      "Experience and team",
+      "Ilgizar has worked on commercial AI integrations since October 2025. He managed a team of up to six and automated reporting from January 2022 to October 2025. He led an IT project at WWMobile Agency from August 2019 to January 2022, after selling business software at SKB Kontur. Management tenure is separate from AI experience."
+    ]
+  },
+  "work": {
+    "pattern": "город|где жив|удал[её]н|часов|формат работы|гпх|связаться|контакт|remote|location|time zone|contact",
+    "ru": [
+      "Формат работы",
+      "Илгизар живёт в Набережных Челнах. Рассматривает удалённую работу по московскому времени, штат или ГПХ. Связаться можно в Telegram через кнопку в чате."
+    ],
+    "en": [
+      "Work arrangements",
+      "Ilgizar lives in Naberezhnye Chelny. He is open to remote employment or contract work on Moscow time. The Telegram link in this chat is the contact channel."
+    ]
+  },
+  "education": {
+    "pattern": "образован|английск|язык|диплом|english|degree|education|language",
+    "ru": [
+      "Образование и языки",
+      "Среднее профессиональное образование, КГАМТ, 2013 год. Специальность «Программное обеспечение вычислительной техники и автоматизированных систем». Высшего образования нет. Английский A1, техническую документацию читает с помощью ИИ."
+    ],
+    "en": [
+      "Education and languages",
+      "Secondary vocational diploma in computer software and automated systems, KGAMT, 2013. No university degree. English A1. He uses AI to read technical documentation."
+    ]
+  },
+  "demo": {
+    "pattern": "демо|показать|посмотреть код|демонстрац|demo|show the code",
+    "ru": [
+      "Демонстрация проектов",
+      "AI News Control Center передан заказчику в закрытый контур. На встрече Илгизар может разобрать архитектуру, код и схему базы данных. Демо конкретного проекта нужно согласовать заранее в Telegram."
+    ],
+    "en": [
+      "Project demos",
+      "AI News Control Center was delivered to a private client environment. Ilgizar can discuss architecture, code and database design on a call. Arrange a specific demo in advance via Telegram."
+    ]
+  },
+  "business_analysis": {
+    "pattern": "аудит|изуч.*процесс|без тз|без готового|discovery|without a brief|process audit",
+    "ru": [
+      "Аудит процессов",
+      "Прошу сотрудника показать одну операцию от начала до конца. Отмечаю ручной перенос данных, ожидание и частые ошибки."
+    ],
+    "en": [
+      "Process audit",
+      "I ask someone to walk me through one task and identify manual transfers, delays and recurring errors."
+    ],
+    "kind": "method"
+  },
+  "economics": {
+    "pattern": "эконом|окупаем|эффект|приоритет|стоимост.*операц|roi|savings|prioriti|impact",
+    "ru": [
+      "Приоритеты и эффект",
+      "Сравниваю частоту и длительность операций. Из стоимости сэкономленного времени вычитаю расходы на модели, инфраструктуру и поддержку."
+    ],
+    "en": [
+      "Cost and impact",
+      "I compare task frequency and duration, then subtract model, hosting and support costs from the value of time saved."
+    ],
+    "kind": "method"
+  },
+  "requirements": {
+    "pattern": "требован|техзадан|без тз|без готового|requirements|without a brief",
+    "ru": [
+      "Требования",
+      "Согласую с командой пример входных данных, ожидаемый результат и действия сотрудника при ошибке."
+    ],
+    "en": [
+      "Requirements",
+      "I agree on a sample input, the expected result and what staff should do when something goes wrong."
+    ],
+    "kind": "method"
+  },
+  "prototyping": {
+    "pattern": "прототип|пилот|гипотез|mvp|pilot|prototype",
+    "ru": [
+      "Пилот",
+      "Собираю один рабочий сценарий и проверяю его с будущими пользователями на типовых и сложных примерах."
+    ],
+    "en": [
+      "Pilot",
+      "I build one workflow and test routine and difficult examples with the people who will use it."
+    ],
+    "kind": "method"
+  },
+  "implementation": {
+    "pattern": "внедр|запуск|интеграц|rollout|integration|deploy",
+    "ru": [
+      "Запуск",
+      "Подключаю сервисы через API, проверяю права доступа и повторную обработку после сбоя. Передаю команде инструкции."
+    ],
+    "en": [
+      "Rollout",
+      "I connect services via APIs, check permissions and retries after failures, and hand over operating instructions."
+    ],
+    "kind": "method"
+  },
+  "quality": {
+    "pattern": "качеств|тестир|контрол.*ии|quality|testing|accuracy",
+    "ru": [
+      "Проверка результата",
+      "Сравниваю время обработки и число ошибок до и после запуска. Разбираю с командой случаи, где понадобилась ручная правка."
+    ],
+    "en": [
+      "Review",
+      "I compare processing times and error counts before and after launch, then review cases that needed manual corrections with the team."
+    ],
+    "kind": "method"
+  },
+  "crm_automation": {
+    "pattern": "crm|срм|продаж|лид|заявк|sales|lead capture",
+    "ru": [
+      "Продажи",
+      "Можно перенести данные из чата в карточку CRM, проверить дубли и передать менеджеру историю обращения."
+    ],
+    "en": [
+      "Sales",
+      "A workflow could check for duplicates, populate a CRM record and pass the conversation to a sales rep."
+    ],
+    "kind": "scenario"
+  },
+  "knowledge_bases": {
+    "pattern": "баз.*знани|поддержк|регламент|knowledge base|customer support",
+    "ru": [
+      "Поддержка",
+      "Ассистент может найти ответ в регламенте, показать источник и передать вопрос специалисту, если данных мало."
+    ],
+    "en": [
+      "Customer support",
+      "An assistant could cite the relevant policy and route unanswered questions to a specialist."
+    ],
+    "kind": "scenario"
+  },
+  "marketing": {
+    "pattern": "маркетинг|контент|публикац|marketing|content|publishing",
+    "ru": [
+      "Маркетинг",
+      "Из исходных материалов можно подготовить версии публикации для разных площадок и отправить редактору на согласование."
+    ],
+    "en": [
+      "Marketing",
+      "A workflow could draft channel-specific posts and send them to an editor for approval."
+    ],
+    "kind": "scenario"
+  },
+  "reporting": {
+    "pattern": "отч[её]т|сводк|аналитик|reporting|dashboard",
+    "ru": [
+      "Руководство",
+      "Можно собрать показатели из нескольких систем, рассчитать их в SQL и выделить отклонения в ежедневной сводке."
+    ],
+    "en": [
+      "Management",
+      "A daily report could combine sources, calculate metrics in SQL and highlight unusual changes."
+    ],
+    "kind": "scenario"
+  },
+  "document_processing": {
+    "pattern": "документооборот|накладн|реквизит|ocr|invoice|document processing",
+    "ru": [
+      "Документооборот",
+      "Из счетов можно извлекать суммы и реквизиты, сверять их с реестром и показывать расхождения сотруднику."
+    ],
+    "en": [
+      "Document processing",
+      "A tool could extract invoice details and totals, compare them with records and flag discrepancies for review."
+    ],
+    "kind": "scenario"
+  },
+  "internal_tools": {
+    "pattern": "внутренн.*сервис|согласовани|internal tool|approval workflow",
+    "ru": [
+      "Операционный отдел",
+      "Вместо нескольких таблиц можно вести единый реестр задач со статусами, ответственными и историей согласования."
+    ],
+    "en": [
+      "Operations",
+      "A shared task register could replace multiple spreadsheets and track owners, status and approvals."
+    ],
+    "kind": "scenario"
+  },
+  "training": {
+    "pattern": "обучени.*сотруд|адаптац|staff training|employee onboarding",
+    "ru": [
+      "Обучение сотрудников",
+      "Новичок сможет задать вопрос по инструкции и сразу открыть нужный раздел актуального документа."
+    ],
+    "en": [
+      "Staff training",
+      "New hires could ask questions and open the relevant section of the current handbook."
+    ],
+    "kind": "scenario"
+  },
+  "onboarding": {
+    "pattern": "перв.*месяц|с чего нач|что.*автоматизир|first month|where.*start|what.*automate",
+    "ru": [
+      "Первый месяц",
+      "Предлагаю выбрать одну частую операцию, измерить затраты времени, собрать пилот и проверить его с сотрудниками. Срок зависит от доступов и данных."
+    ],
+    "en": [
+      "First month",
+      "I would pick a recurring task, measure time spent, build a pilot and review it with staff. Timing depends on data and access."
+    ],
+    "kind": "profile"
+  },
+  "ai_development": {
+    "pattern": "codex|вайбкод|пишет код|разработк.*ии|ai.assisted|coding",
+    "ru": [
+      "Разработка с ИИ",
+      "Илгизар задаёт требования и структуру данных, разбивает разработку на шаги, проверяет изменения AI-помощника и тестирует результат."
+    ],
+    "en": [
+      "AI-assisted development",
+      "Ilgizar defines requirements and data structures, breaks work into steps, reviews AI-generated changes and tests the result."
+    ],
+    "kind": "profile"
+  },
+  "security": {
+    "pattern": "безопас|доступ|конфиденц|privacy|security|permissions",
+    "ru": [
+      "Доступ к данным",
+      "До пилота нужно согласовать разрешённые источники, модели и роли. Проверить, что закрытые документы недоступны через поиск."
+    ],
+    "en": [
+      "Data access",
+      "Agree on allowed sources, models and roles before a pilot. Test that search respects document permissions."
+    ],
+    "kind": "profile"
+  },
+  "ai_agents": {
+    "pattern": "агент|agent",
+    "ru": [
+      "AI-агенты",
+      "Для агента стоит ограничить доступные действия и число попыток, записывать ошибки и согласовывать важные действия с человеком."
+    ],
+    "en": [
+      "AI agents",
+      "Limit agent actions and retries, log errors and require approval for consequential actions."
+    ],
+    "kind": "profile"
+  },
+  "limitations": {
+    "pattern": "ограничени|не умеет|битрикс|amocrm|bitrix|limitations|skill gaps",
+    "ru": [
+      "Границы опыта",
+      "Интеграция чата с CRM подтверждена проектом юридической компании. Опыт настройки конкретной CRM и доработки 1С нужно уточнить отдельно."
+    ],
+    "en": [
+      "Experience limits",
+      "The law firm project demonstrates chat-to-CRM integration. Configuration of a specific CRM or custom 1C development requires separate verification."
+    ],
+    "kind": "profile"
+  },
+  "positioning": {
+    "pattern": "кто такой|чем занимается|who is ilgizar|what does ilgizar",
+    "ru": [
+      "Роль",
+      "Илгизар занимается AI-интеграцией и разработкой внутренних сервисов. Связывает задачи сотрудников с техническими требованиями, подключает API и проверяет результат."
+    ],
+    "en": [
+      "Role",
+      "Ilgizar builds AI integrations and internal tools, translates staff needs into requirements, connects APIs and checks outcomes."
+    ],
+    "kind": "profile"
+  }
+}

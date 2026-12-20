@@ -29,6 +29,7 @@ import { HeroPortrait } from './HeroPortrait'
 import { PortfolioChat } from './PortfolioChat'
 import { AssistantMark } from './AssistantMark'
 import { LegalModal } from '@/components/LegalModal'
+import { IntegrationProcess } from '@/components/IntegrationProcess'
 import { StrengthsShowcase } from '@/components/StrengthsShowcase'
 import { TeamValueMatrix } from '@/components/TeamValueMatrix'
 import { TechStackMatrix } from '@/components/TechStackMatrix'
@@ -900,6 +901,7 @@ export function PortfolioView() {
                 onRoleChange={handleRoleChange}
                 locale={locale}
               />
+              {activeRole === 'ai-automation' && <IntegrationProcess locale={locale} />}
             </section>
 
             <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
