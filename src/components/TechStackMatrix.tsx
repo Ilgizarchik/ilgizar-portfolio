@@ -213,7 +213,7 @@ const STACK_COPY: Record<
     legendCoreText: 'выбираю подход и проектирую решение.',
     legendAssistedLabel: 'С помощью ИИ',
     legendAssistedText: 'пишу код. Сам проверяю изменения и тестирую сервис.',
-    legendHint: 'Выберите проект, чтобы открыть его',
+    legendHint: 'Нажмите на технологию, чтобы увидеть проекты',
   },
   en: {
     headerBadge: `${TOTAL_COUNT} TOOLS`,
@@ -230,7 +230,7 @@ const STACK_COPY: Record<
     legendCoreText: 'I design the solution myself.',
     legendAssistedLabel: 'AI-assisted:',
     legendAssistedText: 'I use AI to write code and review and test the changes myself.',
-    legendHint: 'Select a project for details',
+    legendHint: 'Select a technology to see projects',
   },
 }
 
@@ -242,15 +242,13 @@ interface TechStackMatrixProps {
 export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixProps) {
   const [tierFilter, setTierFilter] = useState<TierFilter>('all')
   const [selectedTechName, setSelectedTechName] = useState<string | null>(null)
-  const [hoveredTechName, setHoveredTechName] = useState<string | null>(null)
 
   const categories = TECH_CATEGORIES_BY_LOCALE[locale]
   const allItems = categories.flatMap((c) => c.items)
   const caseLabels = CASE_LABELS_BY_LOCALE[locale]
   const copy = STACK_COPY[locale]
 
-  const activeName = hoveredTechName ?? selectedTechName
-  const activeTech = activeName ? allItems.find((item) => item.name === activeName) ?? null : null
+  const activeTech = selectedTechName ? allItems.find((item) => item.name === selectedTechName) ?? null : null
 
   return (
     <SpotlightCard
@@ -337,7 +335,7 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span className="font-mono text-xs font-bold text-slate-400">{cat.code}</span>
                     <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${cat.dotClass}`} />
-                    <h3 className="font-display text-sm font-semibold text-slate-50 sm:text-[15px] sm:whitespace-nowrap">
+                    <h3 className="font-display text-sm font-semibold text-slate-50 sm:text-[15px]">
                       {cat.title}
                     </h3>
                   </div>
@@ -352,22 +350,19 @@ export function TechStackMatrix({ onOpenCase, locale = 'ru' }: TechStackMatrixPr
                   {cat.items.map((tech) => {
                     const isMatch = tierFilter === 'all' || tech.tier === tierFilter
                     const isSelected = selectedTechName === tech.name
-                    const isActive = activeName === tech.name
 
                     return (
                       <button
                         key={tech.name}
                         type="button"
                         aria-pressed={isSelected}
-                        onMouseEnter={() => setHoveredTechName(tech.name)}
-                        onMouseLeave={() => setHoveredTechName(null)}
                         onClick={() =>
                           setSelectedTechName((prev) => (prev === tech.name ? null : tech.name))
                         }
                         className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer ${
                           !isMatch
                             ? 'border-white/[0.04] bg-slate-950/40 text-slate-500 opacity-25 hover:opacity-75'
-                            : isActive
+                            : isSelected
                               ? tech.tier === 'core'
                                 ? 'border-amber-400/50 bg-amber-400/15 text-amber-100 shadow-[0_0_16px_rgba(251,191,36,0.16)]'
                                 : 'border-cyan-400/50 bg-cyan-400/15 text-cyan-100 shadow-[0_0_16px_rgba(34,211,238,0.16)]'
