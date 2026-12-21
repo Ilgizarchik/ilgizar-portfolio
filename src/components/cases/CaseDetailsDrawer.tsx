@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, CheckCircle2, Mail, Send, Server, Sparkles, X } from 'lucide-react'
+import { ArrowRight, Briefcase, CheckCircle2, Mail, Send, Server, X } from 'lucide-react'
 import type { CaseStudy } from '@/data/cases'
 import { CONTACT_EMAIL, TELEGRAM_URL, type Locale } from '@/lib/site'
 import { AnimatedMetric } from '@/components/ui/MotionPrimitives'
@@ -222,7 +222,7 @@ export function CaseDetailsDrawer({
               <div className="relative z-10">
                 <div className="mb-3 flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-200 backdrop-blur-md">
-                    {caseData.isFlagship && <Sparkles className="h-3 w-3 text-amber-400" />}
+                    {caseData.isFlagship && <Briefcase className="h-3 w-3 text-amber-400" />}
                     {caseData.category}
                   </span>
                 </div>

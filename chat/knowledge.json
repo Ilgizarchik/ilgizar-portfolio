@@ -3,11 +3,11 @@
     "pattern": "устроен (этот|чат|ассистент)|как (ты|работает (этот|чат|ассистент))|тво[яийё] (стек|модел|архитектур|баз)|какая модель|на какой модели|кто ты|этого ассистента|this assistant|this chat|your (model|stack|architecture)|how do you work|who are you",
     "ru": [
       "Как устроен ассистент",
-      "Это ассистент портфолио Илгизара. Интерфейс на Next.js и React размещён на GitHub Pages. Сервер на Python и FastAPI принимает вопрос по HTTPS. Гибридный поиск сопоставляет слова и смысл вопроса с шестью кейсами и справочными материалами на русском и английском. Эмбеддинги {embed} хранятся в SQLite, сходство векторов вычисляется в Python. Модель OpenAI {model} получает найденные материалы и формирует ответ. Текст поступает частями по SSE. Из ответа можно открыть карточку проекта. Если модель недоступна, остаётся поиск по базе."
+      "Это ассистент портфолио Илгизара. Интерфейс на Next.js и React размещён на GitHub Pages. Сервер на Python и FastAPI принимает вопрос по HTTPS. Шесть стартовых вопросов и быстрые запросы отвечают мгновенно локально без вызова ИИ. Поиск по шести кейсам и справочным материалам выполняется локально без отправки вопроса в эмбеддинги. Серверный фильтр блокирует чувствительные данные и маскирует простые контакты. Для свободных вопросов модель OpenAI формирует ответ поверх найденных материалов (при недоступности или тайм-ауте остаётся локальный поиск). SQLite локально хранит технические счётчики лимитов и кэш векторов публичного корпуса."
     ],
     "en": [
       "How this assistant works",
-      "Ilgizar's portfolio assistant uses Next.js and React on GitHub Pages. A Python FastAPI service receives questions over HTTPS. Hybrid retrieval combines keywords and semantic matching across six cases and reference notes in Russian and English. SQLite stores {embed} embeddings. Python computes cosine similarity. OpenAI {model} answers using retrieved evidence. SSE streams the response with links to relevant cases. Search remains available if generation fails."
+      "Ilgizar's portfolio assistant uses Next.js and React on GitHub Pages. A Python FastAPI service receives questions over HTTPS. The six starter questions and quick requests answer instantly locally without calling AI. Search across six cases and reference notes runs locally without sending queries to embeddings. A server-side filter blocks sensitive data and masks simple contacts. For free-form questions, an OpenAI model answers using retrieved materials (falling back to local search on timeout or failure). SQLite locally stores technical rate-limit counters and public corpus vectors."
     ]
   },
   "career": {

@@ -11,26 +11,28 @@ import { CASES_DATA_BY_LOCALE } from '@/data/cases'
 import { TELEGRAM_URL, type Locale } from '@/lib/site'
 
 const api = 'https://141.98.163.111:9443'
-type Turn = { q: string; text: string; ids: string[]; sources?: string[]; ai?: boolean; hybrid?: boolean; ms?: number; memory?: boolean; action?: 'hire'|'discuss'|'demo' }
+type Turn = { q: string; text: string; ids: string[]; sources?: string[]; ai?: boolean; hybrid?: boolean; ms?: number; search_ms?: number; preset?: string; memory?: boolean; blocked?: boolean; action?: 'hire'|'discuss'|'demo' }
 
 function chatHistory(turns: Turn[]) {
+  const safeTurns = turns.filter(turn => !turn.blocked && turn.q)
+  if (!safeTurns.length) return []
   // Keep the opening question even when older answers leave the context window.
-  const first = turns[0]?.q ?? ''
+  const first = safeTurns[0]?.q ?? ''
   let remaining = 16000 - first.length
   const recent = []
-  for (const turn of turns.slice(1).slice(-6).reverse()) {
+  for (const turn of safeTurns.slice(1).slice(-6).reverse()) {
     if (turn.q.length > remaining) break
     const text = turn.text.slice(0, Math.min(3000, remaining - turn.q.length))
     recent.unshift({q: turn.q, text})
     remaining -= turn.q.length + text.length
   }
-  if (first) recent.unshift({q: first, text: turns.length <= 6 ? turns[0].text.slice(0, Math.min(3000,remaining)) : ''})
+  if (first) recent.unshift({q: first, text: safeTurns.length <= 6 ? safeTurns[0].text.slice(0, Math.min(3000,remaining)) : ''})
   return recent
 }
 
-export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
+export function PortfolioChat({lang, open, onOpen, onClose, onCase, onOpenPolicy, hidden}: {
   lang: Locale; open: boolean; onOpen: () => void; onClose: () => void
-  onCase: (id: string) => void; hidden: boolean
+  onCase: (id: string) => void; onOpenPolicy: () => void; hidden: boolean
 }) {
   const ru = lang === 'ru'
   const t = (a: string,b: string) => ru ? a : b
@@ -68,7 +70,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
     }
   },[turns,open,mode,welcome])
 
-  async function ask(value: string) {
+  async function ask(value: string, preset?: string) {
     const q = value.trim()
     if (!q || busy) return
     const turn: Turn = { q, text:'', ids:[] }
@@ -81,7 +83,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
     update()
     try {
       const r = await fetch(api+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({q,lang,job,task,history:chatHistory(before),
+        body: JSON.stringify({q,lang,job,task,...(preset ? {preset} : {}),history:chatHistory(before),
           previous:[...before].reverse().find(item => item.ms !== undefined)?.ids[0]}),signal:AbortSignal.timeout(55000)})
       if (r.status===429) {
         turn.text=t('Лимит запросов исчерпан. Попробуйте позже или напишите в Telegram.','Limit reached. Try later or contact Ilgizar on Telegram.')
@@ -100,6 +102,10 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
           if (!part.startsWith('data: ')) continue
           const {text,...meta} = JSON.parse(part.slice(6))
           Object.assign(turn,meta)
+          if (meta.blocked) {
+            turn.q = ''
+            turn.ids = []
+          }
           if (text && !turn.text) setAnswer(n => n + 1)
           turn.text += text || ''
           update()
@@ -112,8 +118,23 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
     } finally { update(); setBusy(false) }
   }
 
-  const prompts = ru ? ['С чего Илгизар начнёт первый месяц?', 'Как работать без готового ТЗ?', 'Как проверить качество ответов ИИ?', 'Где Илгизар применял RAG?', 'Что Илгизар автоматизировал в редакции?', 'Как устроен этот ассистент?'] :
-    ['How would Ilgizar start his first month?', 'How would he work without a brief?', 'How does he check AI answer quality?', 'Where did Ilgizar use RAG?', 'What did Ilgizar automate in the newsroom?', 'How does this assistant work?']
+  const prompts: { id: 'first-month' | 'no-brief' | 'ai-quality' | 'rag' | 'newsroom' | 'assistant'; label: string }[] = ru
+    ? [
+        { id: 'first-month', label: 'С чего Илгизар начнёт первый месяц?' },
+        { id: 'no-brief', label: 'Как работать без готового ТЗ?' },
+        { id: 'ai-quality', label: 'Как проверить качество ответов ИИ?' },
+        { id: 'rag', label: 'Где Илгизар применял RAG?' },
+        { id: 'newsroom', label: 'Что Илгизар автоматизировал в редакции?' },
+        { id: 'assistant', label: 'Как устроен этот ассистент?' },
+      ]
+    : [
+        { id: 'first-month', label: 'How would Ilgizar start his first month?' },
+        { id: 'no-brief', label: 'How would he work without a brief?' },
+        { id: 'ai-quality', label: 'How does he check AI answer quality?' },
+        { id: 'rag', label: 'Where did Ilgizar use RAG?' },
+        { id: 'newsroom', label: 'What did Ilgizar automate in the newsroom?' },
+        { id: 'assistant', label: 'How does this assistant work?' },
+      ]
   return <>
     {!hidden && !open && <button type="button" onClick={onOpen}
       className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 min-[760px]:bottom-6 sm:right-6 z-30 flex items-center gap-2 rounded-full bg-amber-400 px-4 h-11 font-bold text-sm text-slate-950 shadow-xl hover:bg-amber-300 cursor-pointer">
@@ -128,7 +149,7 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
           <div className="flex-1"><strong className="text-[15px] sm:text-base">{t('Ассистент Илгизара','Portfolio assistant')}</strong>
             <p className="text-xs text-slate-400">{ready?t('ИИ с поиском по проектам','AI with project search'):t('Поиск по портфолио','Portfolio search')}</p>
           </div>
-          <button className="p-2 cursor-pointer" disabled={busy} aria-label={t('Начать заново','Reset')} onClick={()=>{setTurns([]);setMode('question');setDraft('')}}><RotateCcw size={17}/></button>
+          <button className="p-2 cursor-pointer" disabled={busy} aria-label={t('Начать заново','Reset')} onClick={()=>{savedScroll.current=null;setAnswer(0);setTurns([]);setMode('question');setDraft('')}}><RotateCcw size={17}/></button>
           <button className="p-2 cursor-pointer" aria-label={t('Закрыть чат','Close chat')} onClick={onClose}><X size={21}/></button>
         </header>
         <div ref={scroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-3 space-y-3 leading-relaxed">
@@ -136,11 +157,11 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
             {open && <AssistantPortrait lastInput={lastInput} />}
             <motion.h2 key={String(open)} initial={{opacity: .45}} animate={{opacity: 1}} transition={{duration: .6, delay: .35}} className="text-center text-xl leading-tight font-semibold tracking-tight">{t('Что хотите узнать об Илгизаре?','What would you like to know about Ilgizar?')}</motion.h2>
             <p className="text-center leading-snug text-slate-300">{t('Расскажу о проектах и подскажу, как подойти к вашей задаче.','Explore past projects and possible approaches to your task.')}</p>
-            <div className="grid gap-2">{prompts.map(q=><button key={q} onClick={()=>ask(q)}
-              className="flex text-left items-center justify-between px-3 py-2 rounded-xl border border-white/15 hover:border-amber-400/70 cursor-pointer">{q}<ArrowUpRight size={17} className="text-amber-300"/></button>)}</div>
+            <div className="grid gap-2">{prompts.map(item=><button key={item.id} onClick={()=>ask(item.label, item.id)}
+              className="flex text-left items-center justify-between px-3 py-2 rounded-xl border border-white/15 hover:border-amber-400/70 cursor-pointer">{item.label}<ArrowUpRight size={17} className="text-amber-300"/></button>)}</div>
           </div>}
           {turns.map((turn,i)=><div key={i} className="space-y-3 break-words">
-            <p className="ml-auto w-fit max-w-[90%] max-h-32 overflow-auto rounded-2xl rounded-br-sm bg-white/10 px-4 py-2">{turn.q}</p>
+            {!turn.blocked && turn.q && <p className="ml-auto w-fit max-w-[90%] max-h-32 overflow-auto rounded-2xl rounded-br-sm bg-white/10 px-4 py-2">{turn.q}</p>}
             <ChatAnswer text={turn.text || t('Ищу в проектах…','Searching…')}/>
             {turn.memory && <p className="text-xs text-slate-400">{t('История этого чата','This chat’s history')}</p>}
             {turn.text && turn.ids.slice(0,2).map(id=>{
@@ -178,9 +199,15 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, hidden}: {
             <p className="border-l-2 border-amber-400/60 pl-3 text-sm text-slate-300">{t('Например, менеджеры переносят заявки из Telegram в CRM вручную. Часть заявок теряется.', 'For example, our team copies leads from Telegram into our CRM by hand. Some leads get lost.')}</p>
             <p className="text-xs text-slate-400">{t('Не указывайте контакты, персональные и конфиденциальные данные.', 'Leave out contact details, personal data and confidential information.')}</p>
           </div>}
-          {job && <p>{t('Вставьте требования без имён и контактов. Подберу проекты по совпадениям в навыках.','Paste requirements without names or contact details to find matching projects.')}</p>}
+          {job && <p>{t('Укажите только обязанности и стек без контактов, имён и внутренних данных. Подберу проекты по совпадениям в навыках.','Enter only responsibilities and tech stack without contacts, names or internal data to find matching projects.')}</p>}
         </div>
         <form className="p-4 border-t border-white/10 space-y-3" onSubmit={e=>{e.preventDefault();ask(draft)}}>
+          <p className="text-[11px] leading-snug text-slate-400">
+            {t('Не указывайте контакты, персональные и конфиденциальные данные. ','Do not enter contacts, personal or confidential data. ')}
+            <button type="button" onClick={onOpenPolicy} className="text-amber-300 underline decoration-amber-400/40 underline-offset-2 hover:text-amber-200 cursor-pointer">
+              {t('Политика конфиденциальности','Privacy Policy')}
+            </button>
+          </p>
           <div className="flex justify-between gap-2 text-xs font-medium">
             <button type="button" disabled={busy} className="cursor-pointer text-amber-300" onClick={()=>{setMode(job || task ? 'question' : 'job');if(job)setDraft('');field.current?.focus()}}>
               {job || task?t('Вернуться к вопросу','Ask a question'):t('Подобрать кейсы по вакансии','Match a job description')}

@@ -6,22 +6,23 @@ import {
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
-  Bot,
+  AudioLines,
   Briefcase,
   Check,
   Code2,
   Copy,
-  Cpu,
   Download,
+  GitFork,
+  Globe,
   GraduationCap,
   HeartHandshake,
   Layers,
-  Layers3,
   Mail,
   MapPin,
   MessageCircleMore,
+  Newspaper,
   Play,
-  Terminal,
+  SearchCheck,
   Workflow,
 } from 'lucide-react'
 import { CookieConsentMetrika } from '@/components/CookieConsentMetrika'
@@ -61,7 +62,7 @@ import {
 const resumeDownloadUrl = '/files/resume-ilgizar-mukhamadiev.pdf'
 
 const ROLE_ICONS: Record<RoleType, React.ComponentType<{ className?: string }>> = {
-  'ai-automation': Bot,
+  'ai-automation': Workflow,
   'ai-builder': Code2,
 }
 
@@ -100,22 +101,22 @@ const CASE_VISUALS: Record<
   }
 > = {
   ainews: {
-    icon: Terminal,
+    icon: Newspaper,
     colorClass: 'text-amber-300 bg-slate-950/85 border-amber-400/35',
     spotlightColor: 'rgba(245, 158, 11, 0.16)',
   },
   medbot: {
-    icon: Cpu,
+    icon: AudioLines,
     colorClass: 'text-cyan-300 bg-slate-950/85 border-cyan-400/35',
     spotlightColor: 'rgba(34, 211, 238, 0.15)',
   },
   'sales-agent': {
-    icon: Bot,
+    icon: SearchCheck,
     colorClass: 'text-violet-300 bg-slate-950/85 border-violet-400/35',
     spotlightColor: 'rgba(167, 139, 250, 0.15)',
   },
   'saas-hub': {
-    icon: Layers3,
+    icon: Globe,
     colorClass: 'text-emerald-300 bg-slate-950/85 border-emerald-400/35',
     spotlightColor: 'rgba(52, 211, 153, 0.15)',
   },
@@ -125,7 +126,7 @@ const CASE_VISUALS: Record<
     spotlightColor: 'rgba(251, 191, 36, 0.15)',
   },
   drevo: {
-    icon: Layers,
+    icon: GitFork,
     colorClass: 'text-teal-300 bg-slate-950/85 border-teal-400/35',
     spotlightColor: 'rgba(45, 212, 191, 0.15)',
   },
@@ -1313,7 +1314,9 @@ export function PortfolioView() {
 
         <PortfolioChat key={locale} lang={locale} open={chatOpen}
           onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)}
-          onCase={id=>{returnToChat.current=true;openCase(id)}} hidden={!!selectedCaseId || !!activeModal} />
+          onCase={id=>{returnToChat.current=true;openCase(id)}}
+          onOpenPolicy={() => { setChatOpen(false); setActiveModal('policy') }}
+          hidden={!!selectedCaseId || !!activeModal} />
         {showBackToTop && selectedCaseId === null && !activeModal && !chatOpen && (
           <a
             href="/"

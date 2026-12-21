@@ -155,6 +155,13 @@ export function LegalModal({ activeModal, onClose, locale = 'ru' }: LegalModalPr
                       <strong>{CONTACT_EMAIL}</strong>).
                     </p>
                     <p>
+                      The site also includes a portfolio assistant chat with local search and a server-side privacy
+                      filter. Do not enter personal, contact, or confidential information into the chat. Simple contacts
+                      are masked and sensitive documents are blocked; regular project questions may be processed by an
+                      external AI model to generate a reply. Chat content and input fields are excluded from
+                      Yandex.Metrika Webvisor recording.
+                    </p>
+                    <p>
                       Web fonts (Manrope, Rubik, JetBrains Mono) are self-hosted inside the static bundle with zero
                       third-party font requests.
                     </p>
@@ -244,6 +251,12 @@ export function LegalModal({ activeModal, onClose, locale = 'ru' }: LegalModalPr
                     персональных данных. Прямая связь по вопросам найма и проектов происходит по инициативе посетителя
                     через внешние каналы (Telegram <strong>@ilgizarchik</strong> или почтовый клиент на{' '}
                     <strong>{CONTACT_EMAIL}</strong>).
+                  </p>
+                  <p>
+                    На сайте доступен чат-ассистент с локальным поиском и серверным фильтром данных. Не вводите в чат
+                    персональные, контактные или конфиденциальные данные. Простые контакты маскируются, а чувствительные
+                    документы блокируются; обычные вопросы о проектах и задачах могут обрабатываться внешней AI-моделью
+                    для формирования ответа. Содержимое чата и поле ввода исключены из записи Вебвизора Яндекс.Метрики.
                   </p>
                   <p>
                     Веб-шрифты (Manrope, Rubik, JetBrains Mono) встроены локально в сборку сайта без обращения к

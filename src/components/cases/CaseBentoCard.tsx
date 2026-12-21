@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, Sparkles } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import type { CaseStudy } from '@/data/cases'
 import type { Locale } from '@/lib/site'
 import { SpotlightCard } from '@/components/ui/MotionPrimitives'
@@ -96,7 +96,7 @@ export function CaseBentoCard({
             <div className="flex flex-wrap items-center gap-2">
               {project.isFlagship ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-slate-950/85 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-amber-300 backdrop-blur-md">
-                  <Sparkles className="h-3 w-3" />
+                  <Icon className="h-3 w-3" />
                   {copy.flagshipBadge}
                 </span>
               ) : (
