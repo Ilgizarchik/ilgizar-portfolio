@@ -4,17 +4,13 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import type { Locale } from '@/lib/site'
+import { CONSENT_STORAGE_KEY, YA_METRIKA_ID, type MetrikaWindow } from '@/lib/metrika'
 
-export const YA_METRIKA_ID = 115133656
-const CONSENT_STORAGE_KEY = 'ilgizar_cookie_consent_v1'
+export { YA_METRIKA_ID } from '@/lib/metrika'
+
 const METRIKA_SCRIPT_URL = `https://mc.yandex.ru/metrika/tag.js?id=${YA_METRIKA_ID}`
 
 type ConsentState = 'loading' | 'unset' | 'accepted' | 'declined'
-
-interface MetrikaWindow extends Window {
-  ym?: ((...args: unknown[]) => void) & { a?: unknown[]; l?: number }
-  __ym115133656Inited?: boolean
-}
 
 function initYandexMetrika() {
   if (typeof window === 'undefined') return
@@ -139,8 +135,10 @@ export function CookieConsentMetrika({
     try {
       const saved = window.localStorage.getItem(CONSENT_STORAGE_KEY)
       if (saved === 'accepted' || saved === 'declined') {
+        if (saved === 'accepted') initYandexMetrika()
         setConsent(saved)
       } else {
+        initYandexMetrika()
         setConsent('unset')
       }
     } catch {

@@ -50,6 +50,7 @@ import {
   CONTACT_EMAIL,
   DEFAULT_ROLE,
   LOCALE_STORAGE_KEY,
+  MAX_URL,
   parseRoleParam,
   resolveClientLocale,
   resolveClientRole,
@@ -59,6 +60,12 @@ import {
   TELEGRAM_URL,
   type Locale,
 } from '@/lib/site'
+import {
+  trackContactClick,
+  trackOpenCase,
+  trackScrollToCases,
+  type CaseOpenSource,
+} from '@/lib/metrika'
 
 const resumeDownloadUrl = '/files/resume-ilgizar-mukhamadiev.pdf'
 
@@ -200,6 +207,19 @@ export function PortfolioView() {
   const [experienceActiveIdx, setExperienceActiveIdx] = useState(0)
   const processListRef = useRef<HTMLDivElement>(null)
   const [processActiveIdx, setProcessActiveIdx] = useState(0)
+  const casesHeaderRef = useRef<HTMLDivElement>(null)
+  const casesViewedRef = useRef(false)
+  const trackedCaseIdRef = useRef<string | null>(null)
+  const activeRoleRef = useRef<RoleType>(activeRole)
+  const localeRef = useRef<Locale>(locale)
+
+  useEffect(() => {
+    activeRoleRef.current = activeRole
+  }, [activeRole])
+
+  useEffect(() => {
+    localeRef.current = locale
+  }, [locale])
 
   const resetCopyStatus = useCallback(() => {
     copyRequestIdRef.current += 1
@@ -214,6 +234,8 @@ export function PortfolioView() {
     const syncFromLocation = () => {
       const resolvedLocale = resolveClientLocale()
       const resolvedRole = resolveClientRole()
+      localeRef.current = resolvedLocale
+      activeRoleRef.current = resolvedRole
       setLocale(resolvedLocale)
       setActiveRole(resolvedRole)
       document.documentElement.lang = resolvedLocale
@@ -413,13 +435,16 @@ export function PortfolioView() {
 
   const returnToChat = useRef(false)
   const caseOrigin = useRef('')
-  const openCase = useCallback((id:string) => {
+  const openCase = useCallback((id: string, source: CaseOpenSource = 'cases_grid') => {
     if (!CASES_DATA_BY_LOCALE.ru.some(item=>item.id===id)) return
     caseOrigin.current = window.location.hash
+    trackedCaseIdRef.current = id
+    trackOpenCase(id, source, activeRoleRef.current, localeRef.current)
     window.history.pushState({portfolioCase:id}, '', '#' + id)
     setSelectedCaseId(id)
   }, [])
   const closeCase = useCallback(() => {
+    trackedCaseIdRef.current = null
     setSelectedCaseId(null)
     if (returnToChat.current) setChatOpen(true)
     returnToChat.current = false
@@ -438,6 +463,10 @@ export function PortfolioView() {
     function syncCase() {
       const id = window.location.hash.slice(1)
       if (CASES_DATA_BY_LOCALE.ru.some(item=>item.id===id)) {
+        if (trackedCaseIdRef.current !== id) {
+          trackedCaseIdRef.current = id
+          trackOpenCase(id, 'direct_hash', activeRoleRef.current, localeRef.current)
+        }
         setChatOpen(false)
         setSelectedCaseId(id)
       } else closeCase()
@@ -446,6 +475,25 @@ export function PortfolioView() {
     window.addEventListener('hashchange',syncCase)
     return () => window.removeEventListener('hashchange',syncCase)
   },[closeCase])
+
+  useEffect(() => {
+    const target = casesHeaderRef.current
+    if (!target || casesViewedRef.current || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting) && !casesViewedRef.current) {
+          casesViewedRef.current = true
+          trackScrollToCases(activeRoleRef.current, localeRef.current)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.35 }
+    )
+
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [])
 
   const handleCloseLegalModal = useCallback(() => {
     setActiveModal(null)
@@ -624,11 +672,23 @@ export function PortfolioView() {
               <a
                 href={TELEGRAM_URL}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
+                onClick={() => trackContactClick('telegram', 'header', locale)}
                 className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-400 px-2.5 py-1.5 text-xs font-extrabold text-slate-950 transition hover:bg-amber-300 sm:px-3"
               >
                 <MessageCircleMore className="h-3.5 w-3.5 shrink-0" />
                 <span>{copy.header.telegramLabel}</span>
+              </a>
+
+              <a
+                href={MAX_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackContactClick('max', 'header', locale)}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-sky-400/35 bg-sky-500/15 px-2.5 py-1.5 text-xs font-bold text-sky-200 transition hover:border-sky-300/60 hover:bg-sky-500/25 hover:text-white sm:px-3"
+              >
+                <MessageCircleMore className="h-3.5 w-3.5 shrink-0 text-sky-300" />
+                <span>{copy.header.maxLabel}</span>
               </a>
             </div>
           </div>
@@ -903,7 +963,7 @@ export function PortfolioView() {
             {/* 02. STRENGTHS SECTION */}
             <section id="strengths" className="scroll-mt-20 py-14 md:py-18 lg:pt-11">
               <StrengthsShowcase
-                onOpenCase={openCase}
+                onOpenCase={(id) => openCase(id, 'strengths')}
                 activeRole={activeRole}
                 onRoleChange={handleRoleChange}
                 locale={locale}
@@ -915,6 +975,7 @@ export function PortfolioView() {
 
             {/* 03. CASES BENTO GRID SECTION */}
             <section id="cases" tabIndex={-1} className="scroll-mt-20 py-14 md:py-18">
+              <div ref={casesHeaderRef}>
               <Reveal>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                   <div>
@@ -938,6 +999,7 @@ export function PortfolioView() {
                   </button>
                 </div>
               </Reveal>
+              </div>
 
               <LayoutGroup>
                 <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -958,7 +1020,7 @@ export function PortfolioView() {
                         icon={visual.icon}
                         iconColorClass={visual.colorClass}
                         spotlightColor={visual.spotlightColor}
-                        onOpen={openCase}
+                        onOpen={(id) => openCase(id, 'cases_grid')}
                         featured={isFeatured}
                         locale={locale}
                       />
@@ -1195,7 +1257,7 @@ export function PortfolioView() {
               </Reveal>
 
               <Reveal delay={60}>
-                <TechStackMatrix onOpenCase={openCase} locale={locale} />
+                <TechStackMatrix onOpenCase={(id) => openCase(id, 'tech_stack')} locale={locale} />
               </Reveal>
             </section>
 
@@ -1222,8 +1284,9 @@ export function PortfolioView() {
                     <a
                       href={TELEGRAM_URL}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       title={TELEGRAM_HANDLE}
+                      onClick={() => trackContactClick('telegram', 'contacts', locale)}
                       className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amber-400 px-3 text-sm font-bold text-slate-950 transition hover:bg-amber-300"
                     >
                       <MessageCircleMore className="size-4" />
@@ -1231,8 +1294,20 @@ export function PortfolioView() {
                       <ArrowUpRight className="size-4" />
                     </a>
                     <a
+                      href={MAX_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackContactClick('max', 'contacts', locale)}
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-sky-400/35 bg-sky-500/15 px-3 text-sm font-bold text-sky-100 transition hover:border-sky-300/60 hover:bg-sky-500/25 hover:text-white"
+                    >
+                      <MessageCircleMore className="size-4 text-sky-300" />
+                      {copy.ctaSection.maxCta}
+                      <ArrowUpRight className="size-4" />
+                    </a>
+                    <a
                       href={`mailto:${CONTACT_EMAIL}`}
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-sm font-semibold text-slate-100 transition hover:border-white/30 hover:bg-white/10"
+                      onClick={() => trackContactClick('email', 'contacts', locale)}
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-sm font-semibold text-slate-100 transition hover:border-white/30 hover:bg-white/10 sm:col-span-2 xl:col-span-1"
                     >
                       <Mail className="size-4" />
                       {CONTACT_EMAIL}
@@ -1271,6 +1346,10 @@ export function PortfolioView() {
                     href={profile.href}
                     target="_blank"
                     rel="me noopener noreferrer"
+                    onClick={() => {
+                      if (profile.label === 'Telegram') trackContactClick('telegram', 'footer', locale)
+                      else if (profile.label === 'MAX') trackContactClick('max', 'footer', locale)
+                    }}
                     className="text-slate-400 transition hover:text-amber-300"
                   >
                     {profile.label}
@@ -1321,7 +1400,7 @@ export function PortfolioView() {
 
         <PortfolioChat festive={winter.active} key={locale} lang={locale} open={chatOpen}
           onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)}
-          onCase={id=>{returnToChat.current=true;openCase(id)}}
+          onCase={id=>{returnToChat.current=true;openCase(id,'chat')}}
           onOpenPolicy={() => { setChatOpen(false); setActiveModal('policy') }}
           hidden={!!selectedCaseId || !!activeModal} />
         {showBackToTop && selectedCaseId === null && !activeModal && !chatOpen && (

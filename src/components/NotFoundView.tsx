@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation'
 import { ArrowLeft, Home, MessageCircleMore } from 'lucide-react'
 import { ConstellationCanvas } from '@/components/ui/ConstellationCanvas'
 import { SpotlightCard } from '@/components/ui/MotionPrimitives'
-import { resolveClientLocale, TELEGRAM_URL, type Locale } from '@/lib/site'
+import { MAX_URL, resolveClientLocale, TELEGRAM_URL, type Locale } from '@/lib/site'
+import { trackContactClick } from '@/lib/metrika'
 
 const NOT_FOUND_COPY: Record<
   Locale,
@@ -264,11 +265,22 @@ export function NotFoundView() {
             <a
               href={TELEGRAM_URL}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
+              onClick={() => trackContactClick('telegram', 'not_found', locale)}
               className="inline-flex items-center gap-1.5 transition hover:text-white"
             >
               <MessageCircleMore className="h-3.5 w-3.5 text-amber-400" />
               Telegram
+            </a>
+            <a
+              href={MAX_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackContactClick('max', 'not_found', locale)}
+              className="inline-flex items-center gap-1.5 transition hover:text-white"
+            >
+              <MessageCircleMore className="h-3.5 w-3.5 text-sky-300" />
+              MAX
             </a>
           </div>
         </div>

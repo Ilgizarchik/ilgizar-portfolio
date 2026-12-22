@@ -8,7 +8,8 @@ import { ChatAnswer } from './ChatAnswer'
 import { AssistantMark } from './AssistantMark'
 import { CaseActions, caseLink } from './cases/CaseActions'
 import { CASES_DATA_BY_LOCALE } from '@/data/cases'
-import { TELEGRAM_URL, type Locale } from '@/lib/site'
+import { MAX_URL, TELEGRAM_URL, type Locale } from '@/lib/site'
+import { trackChatQuestion, trackContactClick } from '@/lib/metrika'
 
 const api = 'https://141.98.163.111:9443'
 type Turn = { q: string; text: string; ids: string[]; sources?: string[]; ai?: boolean; hybrid?: boolean; ms?: number; search_ms?: number; preset?: string; memory?: boolean; blocked?: boolean; action?: 'hire'|'discuss'|'demo' }
@@ -76,6 +77,7 @@ export function PortfolioChat({festive, lang, open, onOpen, onClose, onCase, onO
   async function ask(value: string, preset?: string) {
     const q = value.trim()
     if (!q || busy) return
+    trackChatQuestion({ mode, preset, locale: lang })
     const turn: Turn = { q, text:'', ids:[] }
     const before = turns
     const update = () => setTurns([...before,{...turn}])
@@ -89,7 +91,7 @@ export function PortfolioChat({festive, lang, open, onOpen, onClose, onCase, onO
         body: JSON.stringify({q,lang,job,task,...(preset ? {preset} : {}),history:chatHistory(before),
           previous:[...before].reverse().find(item => item.ms !== undefined)?.ids[0]}),signal:AbortSignal.timeout(55000)})
       if (r.status===429) {
-        turn.text=t('Лимит запросов исчерпан. Попробуйте позже или напишите в Telegram.','Limit reached. Try later or contact Ilgizar on Telegram.')
+        turn.text=t('Лимит запросов исчерпан. Попробуйте позже или напишите в Telegram или MAX.','Limit reached. Try later or contact Ilgizar on Telegram or MAX.')
         return
       }
       if (!r.ok || !r.body) throw Error()
@@ -116,7 +118,7 @@ export function PortfolioChat({festive, lang, open, onOpen, onClose, onCase, onO
       }
       if (!turn.text) throw Error()
     } catch {
-      turn.text += t('\nСвязь прервалась. Можно открыть проекты ниже или написать в Telegram.','\nConnection lost. Browse the projects below or contact Ilgizar on Telegram.')
+      turn.text += t('\nСвязь прервалась. Можно открыть проекты ниже или написать в Telegram или MAX.','\nConnection lost. Browse the projects below or contact Ilgizar on Telegram or MAX.')
       turn.action = 'discuss'
     } finally { update(); setBusy(false) }
   }
@@ -186,8 +188,13 @@ export function PortfolioChat({festive, lang, open, onOpen, onClose, onCase, onO
             })}
             {turn.action && turn.text && <div className="flex flex-wrap gap-2 text-xs font-semibold">
               {turn.action==='hire' && <a className="rounded-lg px-3 py-2 bg-amber-400 text-slate-950" href="/files/resume-ilgizar-mukhamadiev.pdf" download>{t('Скачать PDF','Download PDF')}</a>}
-              <a className="rounded-lg px-3 py-2 bg-cyan-300/10 text-cyan-200" href={TELEGRAM_URL} target="_blank" rel="noreferrer">
+              <a className="rounded-lg px-3 py-2 bg-cyan-300/10 text-cyan-200" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer"
+                onClick={() => trackContactClick('telegram', 'chat_action', lang)}>
                 {turn.action==='hire'?t('Написать Илгизару','Message Ilgizar'):turn.action==='demo'?t('Запросить демо','Request a demo'):t('Обсудить задачу','Discuss the project')} ↗
+              </a>
+              <a className="rounded-lg border border-sky-400/25 bg-sky-400/10 px-3 py-2 text-sky-200" href={MAX_URL} target="_blank" rel="noopener noreferrer"
+                onClick={() => trackContactClick('max', 'chat_action', lang)}>
+                {t('Написать в MAX','Message on MAX')} ↗
               </a>
             </div>}
             {turn.text && turn.ms!==undefined && <details className="text-xs text-slate-400">
@@ -219,7 +226,12 @@ export function PortfolioChat({festive, lang, open, onOpen, onClose, onCase, onO
               onClick={()=>{setMode('task');field.current?.focus()}}>
               {t('Разобрать задачу компании','Explore a business task')}
             </button>}
-            {(job || task) && <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="text-cyan-300">Telegram ↗</a>}
+            {(job || task) && <span className="inline-flex items-center gap-3">
+              <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="text-cyan-300"
+                onClick={() => trackContactClick('telegram', 'chat_mode', lang)}>Telegram ↗</a>
+              <a href={MAX_URL} target="_blank" rel="noopener noreferrer" className="text-sky-300"
+                onClick={() => trackContactClick('max', 'chat_mode', lang)}>MAX ↗</a>
+            </span>}
           </div>
           <div className="flex items-end rounded-xl bg-slate-950/70 border border-white/15 p-2 focus-within:border-amber-400">
             <textarea ref={field} rows={job||task?4:2} maxLength={job?5000:800} value={draft} onChange={e=>{lastInput.current = performance.now();setDraft(e.target.value)}}

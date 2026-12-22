@@ -10,6 +10,8 @@ export const SITE_NAME = 'Илгизар Мухамадиев | Портфоли
 export const CONTACT_EMAIL = 'ilgizarchik@gmail.com'
 export const TELEGRAM_URL = 'https://t.me/ilgizarchik'
 export const TELEGRAM_HANDLE = '@ilgizarchik'
+export const MAX_URL = 'https://max.ru/u/f9LHodD0cOLu9l7hdpfzWdgz5t8iJHnN3jRnGSRXHLaB0qR9BGD9SBRsgOM'
+export const MAX_LABEL = 'MAX'
 
 export const ROLE_HH_URLS: Record<RoleType, string> = {
   'ai-automation': 'https://naberezhnye.hh.ru/resume/03e2bc9aff10a0da690039ed1f484f346d6844',
@@ -34,6 +36,7 @@ export const SOCIAL_PROFILES = [
   { label: 'VC.ru', href: 'https://vc.ru/id190210' },
   { label: 'GitHub', href: 'https://github.com/Ilgizarchik' },
   { label: 'Telegram', href: TELEGRAM_URL },
+  { label: 'MAX', href: MAX_URL },
 ] as const
 
 export function parseRoleParam(raw: string | null | undefined): RoleType | null {

@@ -4,7 +4,8 @@ import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Briefcase, CheckCircle2, Mail, Send, Server, X } from 'lucide-react'
 import type { CaseStudy } from '@/data/cases'
-import { CONTACT_EMAIL, TELEGRAM_URL, type Locale } from '@/lib/site'
+import { CONTACT_EMAIL, MAX_URL, TELEGRAM_URL, type Locale } from '@/lib/site'
+import { trackContactClick } from '@/lib/metrika'
 import { AnimatedMetric } from '@/components/ui/MotionPrimitives'
 import { BeforeAfterShowcase } from './BeforeAfterShowcase'
 import { CaseVisualPreview } from './CaseVisualPreview'
@@ -31,6 +32,7 @@ const DRAWER_COPY: Record<
     ctaTitle: string
     ctaText: string
     telegram: string
+    max: string
     email: string
   }
 > = {
@@ -45,6 +47,7 @@ const DRAWER_COPY: Record<
     ctaText:
       'Могу показать схему базы данных и разобрать код на встрече. Если хотите увидеть демо, напишите заранее.',
     telegram: 'Написать в Telegram',
+    max: 'Написать в MAX',
     email: 'Написать на почту',
   },
   en: {
@@ -58,6 +61,7 @@ const DRAWER_COPY: Record<
     ctaText:
       'I can walk you through the database and code. Let me know in advance if you would like a demo.',
     telegram: 'Message on Telegram',
+    max: 'Message on MAX',
     email: 'Send Email',
   },
 }
@@ -347,18 +351,30 @@ export function CaseDetailsDrawer({
               <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-slate-900/90 to-slate-950 p-6 linear-specular">
                 <h3 className="font-display text-lg font-semibold text-slate-50">{copy.ctaTitle}</h3>
                 <p className="mt-2 mb-5 text-[15px] leading-relaxed text-slate-200">{copy.ctaText}</p>
-                <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                   <a
                     href={TELEGRAM_URL}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackContactClick('telegram', 'case_drawer', locale, caseData.id)}
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-amber-300"
                   >
                     <Send className="h-4 w-4" />
                     {copy.telegram}
                   </a>
                   <a
+                    href={MAX_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackContactClick('max', 'case_drawer', locale, caseData.id)}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-sky-400/35 bg-sky-500/15 px-5 py-3 text-sm font-bold text-sky-100 transition-colors hover:border-sky-300/60 hover:bg-sky-500/25 hover:text-white"
+                  >
+                    <Send className="h-4 w-4 text-sky-300" />
+                    {copy.max}
+                  </a>
+                  <a
                     href={`mailto:${CONTACT_EMAIL}`}
+                    onClick={() => trackContactClick('email', 'case_drawer', locale, caseData.id)}
                     className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-cyan-400/40 hover:bg-white/[0.1]"
                   >
                     <Mail className="h-4 w-4 text-cyan-400" />

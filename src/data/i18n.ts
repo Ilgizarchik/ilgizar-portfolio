@@ -1,6 +1,7 @@
 import {
   buildPortfolioShareUrl,
   CONTACT_EMAIL,
+  MAX_URL,
   ROLE_HH_URLS,
   TELEGRAM_HANDLE,
   TELEGRAM_URL,
@@ -55,6 +56,7 @@ export interface PortfolioCopy {
     resumePdfLabel: string
     resumePdfAria: string
     telegramLabel: string
+    maxLabel: string
     localeSwitchAria: string
   }
   toc: {
@@ -123,6 +125,7 @@ export interface PortfolioCopy {
     heading: string
     description: string
     telegramCta: string
+    maxCta: string
   }
   footer: {
     brandLine: string
@@ -142,6 +145,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       resumePdfLabel: 'Резюме PDF',
       resumePdfAria: 'Скачать резюме PDF',
       telegramLabel: 'Telegram',
+      maxLabel: 'MAX',
       localeSwitchAria: 'Переключение языка интерфейса',
     },
     toc: {
@@ -350,6 +354,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       description:
         'Пришлите ссылку на вакансию или коротко опишите задачу. К встрече подберу похожий проект и при необходимости подготовлю демо.',
       telegramCta: 'Написать в Telegram',
+      maxCta: 'Написать в MAX',
     },
     footer: {
       brandLine: 'Мухамадиев Илгизар Булатович · ilgizar.ru',
@@ -366,6 +371,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       resumePdfLabel: 'Resume PDF',
       resumePdfAria: 'Download resume as PDF',
       telegramLabel: 'Telegram',
+      maxLabel: 'MAX',
       localeSwitchAria: 'Switch interface language',
     },
     toc: {
@@ -574,6 +580,7 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       description:
         'Send me a job description or a short outline. I can prepare a demo before we talk.',
       telegramCta: 'Message on Telegram',
+      maxCta: 'Message on MAX',
     },
     footer: {
       brandLine: 'Ilgizar Mukhamadiev · ilgizar.ru',
@@ -604,7 +611,7 @@ export function buildHrBrief(locale: Locale, role: RoleType): string {
       '',
       `Portfolio: ${shareUrl}`,
       `HH.ru Resume: ${roleCopy.hhResumeUrl}`,
-      `Contacts: Telegram ${TELEGRAM_HANDLE} (${TELEGRAM_URL}) | ${CONTACT_EMAIL}`,
+      `Contacts: Telegram ${TELEGRAM_HANDLE} (${TELEGRAM_URL}) | MAX (${MAX_URL}) | ${CONTACT_EMAIL}`,
     ].join('\n')
   }
 
@@ -622,6 +629,6 @@ export function buildHrBrief(locale: Locale, role: RoleType): string {
     '',
     `Портфолио: ${shareUrl}`,
     `Резюме на HH.ru: ${roleCopy.hhResumeUrl}`,
-    `Контакты: Telegram ${TELEGRAM_HANDLE} (${TELEGRAM_URL}) | ${CONTACT_EMAIL}`,
+    `Контакты: Telegram ${TELEGRAM_HANDLE} (${TELEGRAM_URL}) | MAX (${MAX_URL}) | ${CONTACT_EMAIL}`,
   ].join('\n')
 }

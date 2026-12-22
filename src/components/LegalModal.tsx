@@ -151,8 +151,8 @@ export function LegalModal({ activeModal, onClose, locale = 'ru' }: LegalModalPr
                     <p>
                       This website is a personal portfolio and <strong>does not contain any web forms</strong> that
                       collect personal data. Direct contact regarding hiring or collaboration happens solely on your
-                      initiative via external channels (Telegram <strong>@ilgizarchik</strong> or email at{' '}
-                      <strong>{CONTACT_EMAIL}</strong>).
+                      initiative via external channels (Telegram <strong>@ilgizarchik</strong>,{' '}
+                      <strong>MAX</strong> messenger, or email at <strong>{CONTACT_EMAIL}</strong>).
                     </p>
                     <p>
                       The site also includes a portfolio assistant chat with local search and a server-side privacy
@@ -249,8 +249,8 @@ export function LegalModal({ activeModal, onClose, locale = 'ru' }: LegalModalPr
                   <p>
                     Сайт является личным портфолио и <strong>не содержит встроенных веб-форм</strong> сбора
                     персональных данных. Прямая связь по вопросам найма и проектов происходит по инициативе посетителя
-                    через внешние каналы (Telegram <strong>@ilgizarchik</strong> или почтовый клиент на{' '}
-                    <strong>{CONTACT_EMAIL}</strong>).
+                    через внешние каналы (Telegram <strong>@ilgizarchik</strong>, мессенджер{' '}
+                    <strong>MAX</strong> или почтовый клиент на <strong>{CONTACT_EMAIL}</strong>).
                   </p>
                   <p>
                     На сайте доступен чат-ассистент с локальным поиском и серверным фильтром данных. Не вводите в чат
