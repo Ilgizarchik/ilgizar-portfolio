@@ -1,3 +1,6 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
 import { Snowflake } from 'lucide-react'
 import type { useWinter } from './useWinter'
 import './winter.css'
@@ -22,10 +25,45 @@ export function Hat() {
 }
 
 const lights = ['#ffc45c','#fff0bc','#86dafa','#ffd381','#73dfc1','#ffbc47']
+const SEGMENT_WIDTH = 200
 export function Garland() {
-  return <div aria-hidden="true" className="winter-wire">
-    {Array.from({length: 12}, (_, i) =>
-      <svg key={i} width="200" height="28" viewBox="0 0 200 28">
+  const wireRef = useRef<HTMLDivElement>(null)
+  const [segments, setSegments] = useState(() =>
+    typeof window !== 'undefined' ? Math.max(1, Math.ceil(window.innerWidth / SEGMENT_WIDTH)) : 12,
+  )
+
+  useEffect(() => {
+    const el = wireRef.current
+    if (!el) return
+
+    const update = (width: number) => {
+      const next = Math.max(1, Math.ceil(width / SEGMENT_WIDTH))
+      setSegments((prev) => (prev === next ? prev : next))
+    }
+
+    update(el.clientWidth || window.innerWidth)
+
+    const onResize = () => update(el.clientWidth || window.innerWidth)
+    window.addEventListener('resize', onResize)
+
+    let observer: ResizeObserver | undefined
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver((entries) => {
+        const entry = entries[0]
+        if (entry) update(entry.contentRect.width || el.clientWidth || window.innerWidth)
+      })
+      observer.observe(el)
+    }
+
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', onResize)
+    }
+  }, [])
+
+  return <div ref={wireRef} aria-hidden="true" className="winter-wire">
+    {Array.from({length: segments}, (_, i) =>
+      <svg key={i} width={SEGMENT_WIDTH} height="28" viewBox="0 0 200 28">
         <path d="M0 1 Q100 28 200 1" stroke="#847455" fill="none"/>
         {lights.map((color,j) => {
           const t = (j+.5)/6
