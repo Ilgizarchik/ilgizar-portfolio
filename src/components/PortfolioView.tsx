@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -27,17 +28,35 @@ import {
 } from 'lucide-react'
 import { CookieConsentMetrika } from '@/components/CookieConsentMetrika'
 import { HeroPortrait } from './HeroPortrait'
-import { Garland, Hat, NetworkTree, Snow, useWinter, WinterToggle } from './seasonal'
-import { PortfolioChat } from './PortfolioChat'
+import { useWinter } from './seasonal/useWinter'
 import { AssistantMark } from './AssistantMark'
-import { LegalModal } from '@/components/LegalModal'
 import { IntegrationProcess } from '@/components/IntegrationProcess'
 import { StrengthsShowcase } from '@/components/StrengthsShowcase'
 import { TeamValueMatrix } from '@/components/TeamValueMatrix'
 import { TechStackMatrix } from '@/components/TechStackMatrix'
 import { CaseBentoCard } from '@/components/cases/CaseBentoCard'
-import { CaseDetailsDrawer } from '@/components/cases/CaseDetailsDrawer'
-import { ConstellationCanvas } from '@/components/ui/ConstellationCanvas'
+
+const ConstellationCanvas = dynamic(
+  () => import('@/components/ui/ConstellationCanvas').then((m) => m.ConstellationCanvas),
+  { ssr: false }
+)
+const PortfolioChat = dynamic(
+  () => import('./PortfolioChat').then((m) => m.PortfolioChat),
+  { ssr: false }
+)
+const CaseDetailsDrawer = dynamic(
+  () => import('@/components/cases/CaseDetailsDrawer').then((m) => m.CaseDetailsDrawer),
+  { ssr: false }
+)
+const LegalModal = dynamic(
+  () => import('@/components/LegalModal').then((m) => m.LegalModal),
+  { ssr: false }
+)
+const Garland = dynamic(() => import('./seasonal').then((m) => m.Garland), { ssr: false })
+const Hat = dynamic(() => import('./seasonal').then((m) => m.Hat), { ssr: false })
+const NetworkTree = dynamic(() => import('./seasonal').then((m) => m.NetworkTree), { ssr: false })
+const Snow = dynamic(() => import('./seasonal').then((m) => m.Snow), { ssr: false })
+const WinterToggle = dynamic(() => import('./seasonal').then((m) => m.WinterToggle), { ssr: false })
 import {
   Reveal,
   ScrollProgressBar,
@@ -190,7 +209,11 @@ function scrollToSection(event: React.MouseEvent<HTMLAnchorElement>) {
 
 export function PortfolioView() {
   const winter = useWinter()
+  const [decorReady, setDecorReady] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
+  const [chatMounted, setChatMounted] = useState(false)
+  const [caseDrawerMounted, setCaseDrawerMounted] = useState(false)
+  const [legalModalMounted, setLegalModalMounted] = useState(false)
   const [locale, setLocale] = useState<Locale>('ru')
   const [activeRole, setActiveRole] = useState<RoleType>(DEFAULT_ROLE)
   const [copyBriefStatus, setCopyBriefStatus] = useState<'idle' | 'copied' | 'error'>('idle')
@@ -220,6 +243,31 @@ export function PortfolioView() {
   useEffect(() => {
     localeRef.current = locale
   }, [locale])
+
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    if (win.requestIdleCallback) {
+      const id = win.requestIdleCallback(() => setDecorReady(true), { timeout: 1200 })
+      return () => win.cancelIdleCallback?.(id)
+    }
+    const timer = window.setTimeout(() => setDecorReady(true), 700)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
+    if (chatOpen) setChatMounted(true)
+  }, [chatOpen])
+
+  useEffect(() => {
+    if (selectedCaseId !== null) setCaseDrawerMounted(true)
+  }, [selectedCaseId])
+
+  useEffect(() => {
+    if (activeModal !== null) setLegalModalMounted(true)
+  }, [activeModal])
 
   const resetCopyStatus = useCallback(() => {
     copyRequestIdRef.current += 1
@@ -584,17 +632,19 @@ export function PortfolioView() {
                 'radial-gradient(ellipse 85% 55% at 50% 0%, #000 35%, transparent 100%)',
             }}
           />
-          <ConstellationCanvas
-            primaryRgb={constellationColors.primary}
-            accentRgb={constellationColors.accent}
-          />
+          {decorReady && (
+            <ConstellationCanvas
+              primaryRgb={constellationColors.primary}
+              accentRgb={constellationColors.accent}
+            />
+          )}
           <div
             className="absolute -top-36 left-1/2 h-[420px] w-[760px] -translate-x-1/2 rounded-full blur-[140px] opacity-15 transition-colors duration-700"
             style={{ backgroundColor: currentContent.accentHex }}
           />
           <div className="absolute top-[45%] left-[4%] h-[360px] w-[360px] rounded-full bg-cyan-500/[0.06] blur-[140px]" />
           <div className="absolute bottom-[10%] right-[6%] h-[360px] w-[360px] rounded-full bg-emerald-500/[0.05] blur-[140px]" />
-          {winter.active && <Snow />}
+          {decorReady && winter.active && <Snow />}
         </div>
 
         {/* Sticky Header */}
@@ -605,7 +655,7 @@ export function PortfolioView() {
               onClick={scrollToSection}
               className="relative inline-flex min-w-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-white transition hover:opacity-90"
             >
-              {winter.active && <span className="absolute left-0 size-8"><Hat /></span>}
+              {decorReady && winter.active && <span className="absolute left-0 size-8"><Hat /></span>}
               <img
                 src="/brand-logo.svg"
                 alt=""
@@ -622,7 +672,7 @@ export function PortfolioView() {
                 {copy.header.openToOffers}
               </span>
 
-              <WinterToggle winter={winter} lang={locale} />
+              {decorReady && winter.available && <WinterToggle winter={winter} lang={locale} />}
               <div
                 role="group"
                 aria-label={copy.header.localeSwitchAria}
@@ -692,7 +742,7 @@ export function PortfolioView() {
               </a>
             </div>
           </div>
-          {winter.active && <Garland />}
+          {decorReady && winter.active && <Garland />}
         </header>
 
         {/* Main Layout */}
@@ -850,7 +900,7 @@ export function PortfolioView() {
                 spotlightColor={`${currentContent.accentHex}24`}
                 className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/55 p-5 sm:p-7 lg:mt-[18px] lg:px-6 lg:py-5"
               >
-                <AnimatePresence mode="wait">
+                <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={activeRole}
                     initial={{ opacity: 0, y: 8 }}
@@ -1266,7 +1316,7 @@ export function PortfolioView() {
             {/* FINAL CTA */}
             <section className="pt-14">
               <Reveal>
-                {winter.active && <NetworkTree />}
+                {decorReady && winter.active && <NetworkTree />}
                 <div id="contacts" className="grid items-center gap-6 rounded-2xl border border-white/10 bg-slate-900/55 p-5 sm:p-8 xl:grid-cols-[1fr_17rem] xl:gap-10">
                   <div>
                     <span className="inline-flex items-center gap-2 text-sm font-medium text-emerald-300">
@@ -1382,12 +1432,14 @@ export function PortfolioView() {
         </footer>
 
         {/* Case Details Drawer */}
-        <CaseDetailsDrawer
-          caseData={selectedCaseObj}
-          isOpen={selectedCaseId !== null}
-          onClose={handleCloseDrawer}
-          locale={locale}
-        />
+        {caseDrawerMounted && (
+          <CaseDetailsDrawer
+            caseData={selectedCaseObj}
+            isOpen={selectedCaseId !== null}
+            onClose={handleCloseDrawer}
+            locale={locale}
+          />
+        )}
 
         {/* 152-ФЗ Cookie Consent & Yandex.Metrika 115133656 */}
         <CookieConsentMetrika
@@ -1398,11 +1450,38 @@ export function PortfolioView() {
           locale={locale}
         />
 
-        <PortfolioChat festive={winter.active} key={locale} lang={locale} open={chatOpen}
-          onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)}
-          onCase={id=>{returnToChat.current=true;openCase(id,'chat')}}
-          onOpenPolicy={() => { setChatOpen(false); setActiveModal('policy') }}
-          hidden={!!selectedCaseId || !!activeModal} />
+        {!selectedCaseId && !activeModal && !chatOpen && (
+          <button
+            type="button"
+            onClick={() => setChatOpen(true)}
+            data-winter-chat={(decorReady && winter.active) || undefined}
+            className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 min-[760px]:bottom-6 sm:right-6 z-30 flex items-center gap-2 rounded-full bg-amber-400 px-4 h-11 font-bold text-sm text-slate-950 shadow-xl hover:bg-amber-300 cursor-pointer"
+          >
+            <span className="relative">
+              {decorReady && winter.active && <Hat />}
+              <AssistantMark size={24} inverse />
+            </span>
+            <span className={decorReady && winter.active ? 'sr-only sm:not-sr-only' : undefined}>
+              {locale === 'ru' ? 'AI-ассистент' : 'AI assistant'}
+            </span>
+          </button>
+        )}
+        {chatMounted && (
+          <PortfolioChat
+            key={locale}
+            lang={locale}
+            open={chatOpen}
+            onClose={() => setChatOpen(false)}
+            onCase={(id) => {
+              returnToChat.current = true
+              openCase(id, 'chat')
+            }}
+            onOpenPolicy={() => {
+              setChatOpen(false)
+              setActiveModal('policy')
+            }}
+          />
+        )}
         {showBackToTop && selectedCaseId === null && !activeModal && !chatOpen && (
           <a
             href="/"
@@ -1416,7 +1495,9 @@ export function PortfolioView() {
         )}
 
         {/* Policy / Cookie Modal */}
-        <LegalModal activeModal={activeModal} onClose={handleCloseLegalModal} locale={locale} />
+        {legalModalMounted && (
+          <LegalModal activeModal={activeModal} onClose={handleCloseLegalModal} locale={locale} />
+        )}
       </div>
     </MotionConfig>
   )

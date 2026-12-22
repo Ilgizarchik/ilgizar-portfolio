@@ -1,8 +1,13 @@
 'use client'
 
 import { useRef, useState, type PointerEvent } from 'react'
+import dynamic from 'next/dynamic'
 import { Rotate3D } from 'lucide-react'
-import { AssistantPortrait } from './AssistantPortrait'
+
+const AssistantPortrait = dynamic(
+  () => import('./AssistantPortrait').then((m) => m.AssistantPortrait),
+  { ssr: false }
+)
 
 type Props = { alt: string; badge: string; ru: boolean }
 
@@ -60,8 +65,18 @@ export function HeroPortrait({ alt, badge, ru }: Props) {
       style={{ transformStyle: 'preserve-3d', transform: back ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
       onTransitionEnd={e=>{if (e.target === e.currentTarget && !back) setMounted(false)}}>
       <span className="absolute inset-0 overflow-hidden rounded-[inherit] border border-white/10 backface-hidden">
-        <img src="/ilgizar-portfolio-photo.webp" alt={alt} draggable={false}
-          className="size-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-105" />
+        <img
+          src="/ilgizar-portfolio-photo.webp"
+          srcSet="/ilgizar-portfolio-photo-sm.webp 240w, /ilgizar-portfolio-photo.webp 800w"
+          sizes="(min-width: 1024px) 248px, (min-width: 640px) 96px, 72px"
+          width={248}
+          height={300}
+          fetchPriority="high"
+          decoding="async"
+          alt={alt}
+          draggable={false}
+          className="size-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-105"
+        />
         <span className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/15" />
       </span>
       <span className="absolute inset-0 grid place-items-center overflow-hidden rounded-[inherit] border border-amber-300/25 bg-[#0c1424] backface-hidden lg:pb-7"

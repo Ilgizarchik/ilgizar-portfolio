@@ -31,12 +31,9 @@ function chatHistory(turns: Turn[]) {
   return recent
 }
 
-import { Hat } from './seasonal'
-
-export function PortfolioChat({festive, lang, open, onOpen, onClose, onCase, onOpenPolicy, hidden}: {
-  festive?: boolean
-  lang: Locale; open: boolean; onOpen: () => void; onClose: () => void
-  onCase: (id: string) => void; onOpenPolicy: () => void; hidden: boolean
+export function PortfolioChat({lang, open, onClose, onCase, onOpenPolicy}: {
+  lang: Locale; open: boolean; onClose: () => void
+  onCase: (id: string) => void; onOpenPolicy: () => void
 }) {
   const ru = lang === 'ru'
   const t = (a: string,b: string) => ru ? a : b
@@ -140,11 +137,7 @@ export function PortfolioChat({festive, lang, open, onOpen, onClose, onCase, onO
         { id: 'newsroom', label: 'What did Ilgizar automate in the newsroom?' },
         { id: 'assistant', label: 'How does this assistant work?' },
       ]
-  return <>
-    {!hidden && !open && <button type="button" onClick={onOpen}
-      data-winter-chat={festive || undefined} className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 min-[760px]:bottom-6 sm:right-6 z-30 flex items-center gap-2 rounded-full bg-amber-400 px-4 h-11 font-bold text-sm text-slate-950 shadow-xl hover:bg-amber-300 cursor-pointer">
-      <span className="relative">{festive && <Hat />}<AssistantMark size={24} inverse /></span><span className={festive ? 'sr-only sm:not-sr-only' : undefined}>{t('AI-ассистент','AI assistant')}</span>
-    </button>}
+  return (
     <dialog ref={dialog} onCancel={onClose} onClick={e=>{if(e.target===dialog.current)onClose()}}
       aria-label={t('Ассистент Илгизара','Portfolio assistant')}
       className="ym-hide-content fixed inset-auto bottom-3 right-3 sm:right-6 sm:bottom-6 w-[min(420px,calc(100%_-_24px))] max-w-none max-h-none m-0 overflow-hidden rounded-3xl border border-white/15 bg-[#0c1424] text-slate-100 shadow-2xl backdrop:bg-slate-950/55">
@@ -243,5 +236,5 @@ export function PortfolioChat({festive, lang, open, onOpen, onClose, onCase, onO
         </form>
       </div>
     </dialog>
-  </>
+  )
 }
