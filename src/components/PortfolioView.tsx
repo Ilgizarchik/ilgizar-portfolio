@@ -27,6 +27,7 @@ import {
 } from 'lucide-react'
 import { CookieConsentMetrika } from '@/components/CookieConsentMetrika'
 import { HeroPortrait } from './HeroPortrait'
+import { Garland, Hat, NetworkTree, Snow, useWinter, WinterToggle } from './seasonal'
 import { PortfolioChat } from './PortfolioChat'
 import { AssistantMark } from './AssistantMark'
 import { LegalModal } from '@/components/LegalModal'
@@ -181,6 +182,7 @@ function scrollToSection(event: React.MouseEvent<HTMLAnchorElement>) {
 }
 
 export function PortfolioView() {
+  const winter = useWinter()
   const [chatOpen, setChatOpen] = useState(false)
   const [locale, setLocale] = useState<Locale>('ru')
   const [activeRole, setActiveRole] = useState<RoleType>(DEFAULT_ROLE)
@@ -544,6 +546,7 @@ export function PortfolioView() {
           />
           <div className="absolute top-[45%] left-[4%] h-[360px] w-[360px] rounded-full bg-cyan-500/[0.06] blur-[140px]" />
           <div className="absolute bottom-[10%] right-[6%] h-[360px] w-[360px] rounded-full bg-emerald-500/[0.05] blur-[140px]" />
+          {winter.active && <Snow />}
         </div>
 
         {/* Sticky Header */}
@@ -552,8 +555,9 @@ export function PortfolioView() {
             <a
               href="/"
               onClick={scrollToSection}
-              className="inline-flex min-w-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-white transition hover:opacity-90"
+              className="relative inline-flex min-w-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-white transition hover:opacity-90"
             >
+              {winter.active && <span className="absolute left-0 size-8"><Hat /></span>}
               <img
                 src="/brand-logo.svg"
                 alt=""
@@ -570,6 +574,7 @@ export function PortfolioView() {
                 {copy.header.openToOffers}
               </span>
 
+              <WinterToggle winter={winter} lang={locale} />
               <div
                 role="group"
                 aria-label={copy.header.localeSwitchAria}
@@ -627,6 +632,7 @@ export function PortfolioView() {
               </a>
             </div>
           </div>
+          {winter.active && <Garland />}
         </header>
 
         {/* Main Layout */}
@@ -1198,6 +1204,7 @@ export function PortfolioView() {
             {/* FINAL CTA */}
             <section className="pt-14">
               <Reveal>
+                {winter.active && <NetworkTree />}
                 <div id="contacts" className="grid items-center gap-6 rounded-2xl border border-white/10 bg-slate-900/55 p-5 sm:p-8 xl:grid-cols-[1fr_17rem] xl:gap-10">
                   <div>
                     <span className="inline-flex items-center gap-2 text-sm font-medium text-emerald-300">
@@ -1312,7 +1319,7 @@ export function PortfolioView() {
           locale={locale}
         />
 
-        <PortfolioChat key={locale} lang={locale} open={chatOpen}
+        <PortfolioChat festive={winter.active} key={locale} lang={locale} open={chatOpen}
           onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)}
           onCase={id=>{returnToChat.current=true;openCase(id)}}
           onOpenPolicy={() => { setChatOpen(false); setActiveModal('policy') }}

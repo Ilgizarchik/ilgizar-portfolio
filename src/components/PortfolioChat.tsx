@@ -30,7 +30,10 @@ function chatHistory(turns: Turn[]) {
   return recent
 }
 
-export function PortfolioChat({lang, open, onOpen, onClose, onCase, onOpenPolicy, hidden}: {
+import { Hat } from './seasonal'
+
+export function PortfolioChat({festive, lang, open, onOpen, onClose, onCase, onOpenPolicy, hidden}: {
+  festive?: boolean
   lang: Locale; open: boolean; onOpen: () => void; onClose: () => void
   onCase: (id: string) => void; onOpenPolicy: () => void; hidden: boolean
 }) {
@@ -137,8 +140,8 @@ export function PortfolioChat({lang, open, onOpen, onClose, onCase, onOpenPolicy
       ]
   return <>
     {!hidden && !open && <button type="button" onClick={onOpen}
-      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 min-[760px]:bottom-6 sm:right-6 z-30 flex items-center gap-2 rounded-full bg-amber-400 px-4 h-11 font-bold text-sm text-slate-950 shadow-xl hover:bg-amber-300 cursor-pointer">
-      <AssistantMark size={24} inverse />{t('AI-ассистент','AI assistant')}
+      data-winter-chat={festive || undefined} className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 min-[760px]:bottom-6 sm:right-6 z-30 flex items-center gap-2 rounded-full bg-amber-400 px-4 h-11 font-bold text-sm text-slate-950 shadow-xl hover:bg-amber-300 cursor-pointer">
+      <span className="relative">{festive && <Hat />}<AssistantMark size={24} inverse /></span><span className={festive ? 'sr-only sm:not-sr-only' : undefined}>{t('AI-ассистент','AI assistant')}</span>
     </button>}
     <dialog ref={dialog} onCancel={onClose} onClick={e=>{if(e.target===dialog.current)onClose()}}
       aria-label={t('Ассистент Илгизара','Portfolio assistant')}

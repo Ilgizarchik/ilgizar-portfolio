@@ -1,0 +1,35 @@
+.winter-switch {
+  display:grid; place-items:center; width:34px; height:34px;
+  color:#afbaca; border:1px solid #ffffff24; border-radius:50%; cursor:pointer;
+}
+.winter-switch[aria-pressed=true] { color:#bdeaff; background:#133049; border-color:#83d6ff66 }
+.winter-switch:hover { border-color:currentColor }
+.winter-hat {
+  pointer-events:none; position:absolute; width:92%; top:-46%; left:-21%;
+  transform:rotate(-20deg); filter:drop-shadow(0 1px 2px #0006)
+}
+.winter-wire {
+  display:flex; position:absolute; top:100%; left:0; width:100%;
+  overflow:hidden; pointer-events:none
+}
+.winter-wire svg { flex:none }
+.winter-light { filter:drop-shadow(0 0 4px currentColor) drop-shadow(0 0 7px currentColor); animation:winter-glow 3.6s ease-in-out infinite alternate }
+@keyframes winter-glow { from {opacity:.55} to {opacity:1} }
+.winter-snow { position:absolute; inset:0; overflow:hidden }
+.winter-snow i { position:absolute; top:-8px; border-radius:50%; background:#ecf8ff; animation:winter-fall linear infinite }
+@keyframes winter-fall {
+  0% { transform:translate(0,0) }
+  45% { transform:translate(32px,46vh) }
+  100% { transform:translate(-12px,103vh) }
+}
+.winter-tree { width:156px; margin:0 auto 12px; background:radial-gradient(ellipse,#0e958326,transparent 70%) }
+@media(max-width:640px) {
+  .winter-snow i:nth-child(n+34) { display:none }
+  .winter-switch {width:30px;height:30px}
+  .winter-tree {width:124px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .winter-light { animation:none }
+  .winter-snow { display:none }
+}
+@media(max-width:639px) { button[data-winter-chat] { width:44px; padding:0; justify-content:center } }
