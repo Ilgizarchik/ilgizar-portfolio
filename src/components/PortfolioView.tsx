@@ -15,7 +15,6 @@ import {
   Download,
   GitFork,
   Globe,
-  GraduationCap,
   HeartHandshake,
   Layers,
   Mail,
@@ -1178,18 +1177,6 @@ export function PortfolioView() {
                   )
                 })}
               </div>
-
-              <Reveal delay={120}>
-                <div className="mt-5 flex items-start gap-3.5 rounded-2xl border border-white/[0.08] bg-slate-900/75 px-5 py-4 text-[15px] leading-relaxed text-slate-200">
-                  <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" />
-                  <span>
-                    <strong className="text-white">{copy.experienceSection.educationLabel}</strong>{' '}
-                    {copy.experienceSection.educationText}{' '}
-                    <strong className="text-white">{copy.experienceSection.englishLabel}</strong>{' '}
-                    {copy.experienceSection.englishText}
-                  </span>
-                </div>
-              </Reveal>
             </section>
 
             <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />

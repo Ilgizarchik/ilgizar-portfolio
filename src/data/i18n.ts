@@ -98,10 +98,6 @@ export interface PortfolioCopy {
     eyebrow: string
     heading: string
     description: string
-    educationLabel: string
-    educationText: string
-    englishLabel: string
-    englishText: string
     items: readonly ExperienceItem[]
   }
   teamValueSection: {
@@ -250,11 +246,6 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       heading: 'Опыт работы',
       description:
         'Начинал с продаж корпоративного ПО. Потом руководил командой разработки и автоматизировал работу своего отдела. С октября 2025 года занимаюсь ИИ и интеграциями.',
-      educationLabel: 'Образование:',
-      educationText:
-        'среднее профессиональное, КГАМТ, 2013. Специальность «Программное обеспечение вычислительной техники и автоматизированных систем».',
-      englishLabel: 'Английский:',
-      englishText: 'A1. Читаю техническую документацию с помощью ИИ.',
       items: [
         {
           year: '2025',
@@ -476,11 +467,6 @@ export const UI_COPY: Record<Locale, PortfolioCopy> = {
       heading: 'Work experience',
       description:
         'I started in software sales, then led a development team and automated reporting for my group. I moved into AI integration in October 2025.',
-      educationLabel: 'Education:',
-      educationText:
-        'Vocational diploma in computer software and automated systems, KGAMT, 2013.',
-      englishLabel: 'English:',
-      englishText: 'A1. I use AI to read technical documentation.',
       items: [
         {
           year: '2025',
