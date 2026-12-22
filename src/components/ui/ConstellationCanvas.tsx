@@ -338,7 +338,7 @@ export function ConstellationCanvas({
       ref={canvasRef}
       aria-hidden="true"
       data-constellation-canvas="true"
-      className="block h-full w-full opacity-60 md:opacity-70"
+      className="block h-full w-full opacity-75 md:opacity-90"
     />
   )
 }
